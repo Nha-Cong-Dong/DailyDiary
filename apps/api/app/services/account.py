@@ -1,7 +1,7 @@
 """Xóa toàn bộ dữ liệu và xóa tài khoản (F-07, Bước 12).
 
 Xóa toàn bộ dữ liệu: mọi trang (cả trang trong thùng rác), link chia sẻ, ảnh nhật ký trong kho. Giữ tài khoản,
-phiên đăng nhập, hồ sơ, cài đặt, ảnh đại diện và góp ý.
+phiên đăng nhập, hồ sơ, cài đặt, ảnh đại diện, góp ý, thư, bạn bè và sổ chung (kể cả ảnh sổ chung).
 
 Xóa tài khoản, theo thứ tự để chạy lại được nếu đứt giữa chừng:
 1. trong request: đòi phiên mới đăng nhập (REAUTH_WINDOW), đặt `users.deleted_at` (khóa đăng nhập ngay),
@@ -48,6 +48,10 @@ def user_prefix(user_id: UUID) -> str:
 
 def avatar_prefix(user_id: UUID) -> str:
     return f"{user_id}/avatar/"
+
+
+def shared_prefix(user_id: UUID) -> str:
+    return f"{user_id}/shared/"
 
 
 async def _totals(db: AsyncDatabase, match: dict) -> tuple[int, int]:
@@ -108,10 +112,11 @@ async def wipe_journal(db: AsyncDatabase, user: User) -> WipeOut:
 
 async def purge_journal_photos(storage: Storage | None, user_id: UUID) -> None:
     """Tác vụ nền sau khi xóa toàn bộ dữ liệu: mọi ảnh nhật ký (kể cả ảnh tải lên mà chưa xác nhận),
-    trừ ảnh đại diện."""
+    trừ ảnh đại diện và ảnh sổ chung (mục chung không bị xóa theo)."""
     if storage is None:
         return
-    removed = await storage.delete_prefix(user_prefix(user_id), keep=avatar_prefix(user_id))
+    keep = (avatar_prefix(user_id), shared_prefix(user_id))
+    removed = await storage.delete_prefix(user_prefix(user_id), keep=keep)
     logger.info("đã dọn %d object ảnh nhật ký", removed)
 
 
@@ -128,12 +133,31 @@ async def _anonymize_feedback(db: AsyncDatabase, user_id: UUID) -> int:
     return len(ids)
 
 
+async def _close_journals(db: AsyncDatabase, user_id: UUID) -> int:
+    """Sổ còn người đồng sổ thì kết thúc (họ vẫn đọc mục của mình, ADR 0007 hiệu đính 30/11/2026);
+    không còn ai thì xóa. Chạy lại được. Trả số sổ vừa đổi."""
+    changed = 0
+    now = datetime.now(UTC)
+    async for journal in db[c.SHARED_JOURNALS].find({"members.user_id": user_id}, {"members.user_id": 1}):
+        others = [m["user_id"] for m in journal["members"] if m["user_id"] != user_id]
+        if await db[c.USERS].find_one({"_id": {"$in": others}, "deleted_at": None}, {"_id": 1}):
+            result = await db[c.SHARED_JOURNALS].update_one(
+                {"_id": journal["_id"], "status": "active"},
+                {"$set": {"status": "ended", "ended_at": now, "updated_at": now}},
+            )
+            changed += result.modified_count
+        else:
+            result = await db[c.SHARED_JOURNALS].delete_one({"_id": journal["_id"]})
+            changed += result.deleted_count
+    return changed
+
+
 async def _delete_user_data(db: AsyncDatabase, user_id: UUID) -> int:
     """Phần trong DB, chạy lại được: phiên, trang, link chia sẻ, user_items, dữ liệu xã hội (ADR 0007);
     góp ý ẩn danh (trả số góp ý).
 
-    Dữ liệu xã hội: xóa mọi sổ chung tôi là thành viên, mọi mục chung tôi viết, mọi quan hệ liên quan
-    đến tôi. Ảnh sổ chung nằm dưới tiền tố `{user_id}/shared/` → được `purge_account` dọn trong kho.
+    Dữ liệu xã hội: xóa mọi mục chung tôi viết, mọi quan hệ liên quan đến tôi; sổ chung xem
+    `_close_journals`. Ảnh sổ chung nằm dưới tiền tố `{user_id}/shared/` → được `purge_account` dọn trong kho.
     """
     await db[c.USER_SESSIONS].delete_many({"user_id": user_id})
     await db[c.ENTRIES].delete_many({"user_id": user_id})
@@ -142,7 +166,7 @@ async def _delete_user_data(db: AsyncDatabase, user_id: UUID) -> int:
     # GĐ2 giữ chân: thư gửi tương lai (chỉ chữ, không ảnh → không cần dọn storage).
     await db[c.LETTERS].delete_many({"user_id": user_id})
     # ADR 0007: sổ chung, mục chung, quan hệ kết bạn, lời mời mở sổ.
-    journals = await db[c.SHARED_JOURNALS].delete_many({"members.user_id": user_id})
+    journals = await _close_journals(db, user_id)
     shared = await db[c.SHARED_ENTRIES].delete_many({"author_id": user_id})
     friendships = await db[c.FRIENDSHIPS].delete_many(
         {"$or": [{"requester_id": user_id}, {"addressee_id": user_id}]}
@@ -150,7 +174,7 @@ async def _delete_user_data(db: AsyncDatabase, user_id: UUID) -> int:
     invites = await db[c.JOURNAL_REQUESTS].delete_many(
         {"$or": [{"requester_id": user_id}, {"addressee_id": user_id}]}
     )
-    if journals.deleted_count or shared.deleted_count or friendships.deleted_count or invites.deleted_count:
+    if journals or shared.deleted_count or friendships.deleted_count or invites.deleted_count:
         await db[c.DELETION_LOG].insert_one(
             {
                 "_id": uuid4(),
@@ -159,7 +183,7 @@ async def _delete_user_data(db: AsyncDatabase, user_id: UUID) -> int:
                 "pages": 0,
                 "photos": 0,
                 "share_links": 0,
-                "journals": journals.deleted_count,
+                "journals": journals,
                 "shared_entries": shared.deleted_count,
                 "friendships": friendships.deleted_count,
                 "journal_invites": invites.deleted_count,

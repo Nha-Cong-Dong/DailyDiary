@@ -89,15 +89,9 @@ def _turn_owner_id(journal: dict, day: date) -> UUID | None:
 async def _profiles(db: AsyncDatabase, ids: set[UUID]) -> dict[UUID, dict]:
     if not ids:
         return {}
-    fields = {
-        "_id": 1,
-        "display_name": 1,
-        "avatar_url": 1,
-        "avatar_key": 1,
-        "deleted_at": 1,
-        "last_active": 1,
-    }
-    return {p["_id"]: p async for p in db[c.USERS].find({"_id": {"$in": sorted(ids)}}, fields)}
+    fields = {"_id": 1, "display_name": 1, "avatar_url": 1, "avatar_key": 1, "last_active": 1}
+    query = {"_id": {"$in": sorted(ids)}, "deleted_at": None}
+    return {p["_id"]: p async for p in db[c.USERS].find(query, fields)}
 
 
 def _avatar(doc: dict, storage: Storage | None) -> str | None:
@@ -201,7 +195,7 @@ async def _journal_out(db: AsyncDatabase, journal: dict, user: User, storage: St
         generation=journal.get("generation", 1),
         partner_display_name=(profile or {}).get("display_name", "") if profile else "",
         partner_avatar_url=_avatar(profile or {}, storage),
-        partner_last_active=(profile or {}).get("last_active"),
+        partner_last_active=(profile or {}).get("last_active") if active else None,
         created_at=journal["created_at"],
         ended_at=journal.get("ended_at"),
         warm_streak=warm,
@@ -427,6 +421,9 @@ async def save_entry(
         if old is None:
             raise _conflict() from err
         revived = {**old, **fields, "photos": [], "created_at": now}
+        if storage is not None:
+            gone = [k for p in old.get("photos", []) for k in (p["storage_key"], p["thumb_key"])]
+            await storage.delete(*gone)
         author = await _profiles(db, {user.id})
         return shared_entry_out(revived, author.get(user.id), True, storage)
 

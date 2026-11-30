@@ -17,8 +17,8 @@ from app.core.storage import UPLOAD_EXPIRES, Storage
 from app.db import collections as c
 from app.schemas.social import SharedPhotoUploadOut
 from app.schemas.users import User
-from app.services.photos import EXT, MAGIC
-from app.services.shared_journals import ACTIVE, find_entry
+from app.services.photos import EXT, MAGIC, quota_error, used_bytes
+from app.services.shared_journals import ACTIVE, find_entry, find_member_journal
 
 _RETRIES = 5
 
@@ -39,6 +39,15 @@ def _limit_error(max_photos: int) -> ApiError:
     return ApiError(422, "ENTRY_LIMIT_PHOTOS", f"Mỗi mục chung tối đa {max_photos} ảnh")
 
 
+def _ended_error() -> ApiError:
+    return ApiError(422, "JOURNAL_ENDED", "Sổ chung đã kết thúc, không viết thêm được")
+
+
+async def _is_ended(db: AsyncDatabase, user: User, journal_id: UUID) -> bool:
+    journal = await find_member_journal(db, user, journal_id, {"status": 1})
+    return journal is not None and journal.get("status") == "ended"
+
+
 async def _entry_for_write(db: AsyncDatabase, user: User, journal_id: UUID, day: date) -> dict:
     """Mục chung của tôi để gắn ảnh; không có → 404."""
     entry = await find_entry(db, user, journal_id, day)
@@ -55,9 +64,13 @@ async def create_upload(
         raise ApiError(422, "PHOTO_INVALID", "Định dạng ảnh không hợp lệ")
     limits = get_limits().tier(user.account_tier)
     entry = await _entry_for_write(db, user, journal_id, day)
+    if await _is_ended(db, user, journal_id):
+        raise _ended_error()
     max_photos = limits.shared.photos_per_entry_max
     if len(entry.get("photos", [])) >= max_photos:
         raise _limit_error(max_photos)
+    if await used_bytes(db, user.id) >= limits.storage.quota_bytes:
+        raise quota_error()
     photo_id = uuid4()
     ext = EXT[content_type]
     return SharedPhotoUploadOut(
@@ -123,6 +136,8 @@ async def confirm_upload(
         await storage.delete(main_key, thumb_key)
         return error
 
+    if await _is_ended(db, user, journal_id):
+        raise await reject(_ended_error())
     edge = limits.photos.main_max_edge_px
     if width > edge or height > edge:
         raise await reject(ApiError(422, "PHOTO_INVALID", f"Ảnh tối đa {edge} px mỗi cạnh"))
@@ -130,6 +145,8 @@ async def confirm_upload(
     thumb_size = await _verified_size(storage, thumb_key, content_type, limits.photos.thumb_max_bytes)
     if main_size is None or thumb_size is None:
         raise await reject(ApiError(422, "PHOTO_INVALID", "Ảnh chưa tải lên đủ hoặc không đúng định dạng"))
+    if await used_bytes(db, user.id) + main_size + thumb_size > limits.storage.quota_bytes:
+        raise await reject(quota_error())
 
     for _ in range(_RETRIES):
         entry = await _entry_for_write(db, user, journal_id, day)

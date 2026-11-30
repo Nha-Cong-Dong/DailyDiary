@@ -11,7 +11,7 @@ import { tierLimits } from '@/lib/limits'
  * Chưa được rà soát pháp lý: làm trước khi ra mắt công khai (đặc tả 4.1, mục Pháp lý).
  */
 export const CONTACT_EMAIL = 'bachvuongtri@gmail.com'
-const UPDATED = '16/11/2026'
+const UPDATED = '30/11/2026'
 const MIN_AGE = 16
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -92,6 +92,12 @@ export function PrivacyPolicy() {
               biểu tượng, cờ hiệu, ảnh), mã bạn để người khác mời kết bạn, và thông tin ai là thành viên của sổ.
             </li>
             <li>
+              <strong>Thư gửi tương lai</strong>: nội dung và ngày mở thư; chỉ bạn xem được.
+            </li>
+            <li>
+              <strong>Lần hoạt động</strong>: thời điểm gần nhất bạn dùng Jotly.
+            </li>
+            <li>
               <strong>Góp ý</strong> bạn gửi qua nút Góp ý.
             </li>
             <li>
@@ -121,7 +127,12 @@ export function PrivacyPolicy() {
           <p>
             Nếu bạn kết bạn và cùng mở một cuốn sổ chung, người bạn có thể xem các mục chung mà bạn viết vào sổ ấy —
             và bạn xem các mục của họ. Hai bên không bao giờ xem được nhật ký cá nhân của nhau. Kết thúc sổ chung thì
-            mỗi người chỉ còn thấy các mục mình đã viết; các mục cũ không bị xóa.
+            mỗi người chỉ còn thấy các mục mình đã viết; các mục cũ không bị xóa, sổ đã kết thúc vẫn hiện tên và ảnh đại
+            diện của nhau.
+          </p>
+          <p>
+            Người có mã bạn của bạn gửi được lời mời kết bạn và thấy tên, ảnh đại diện của bạn. Bạn bè thấy thêm lần hoạt
+            động gần nhất của bạn; hủy kết bạn thì họ không còn thấy nữa.
           </p>
         </Section>
 
@@ -169,17 +180,20 @@ export function PrivacyPolicy() {
         <Section id="pv-xoa" title="6. Thời gian lưu và cách xóa">
           <List>
             <li>
-              Trang bạn xóa nằm trong thùng rác {restore_days} ngày để khôi phục được, sau đó bị xóa hẳn cùng ảnh.
+              Trang bạn xóa nằm trong thùng rác {restore_days} ngày để khôi phục được, sau đó bị xóa hẳn cùng ảnh. Mục
+              chung bạn xóa ẩn ngay và cũng bị xóa hẳn cùng ảnh sau {restore_days} ngày.
             </li>
             <li>
-              <strong>Xóa toàn bộ dữ liệu</strong> (trong Hồ sơ): xóa mọi trang, ảnh nhật ký và link chia sẻ; giữ tài khoản và
-              cài đặt. Sổ chung và mục chung không bị xóa theo; muốn dừng quan hệ, kết thúc từng sổ chung trong mục Bạn bè.
+              <strong>Xóa toàn bộ dữ liệu</strong> (trong Hồ sơ): xóa mọi trang, ảnh nhật ký và link chia sẻ; giữ tài khoản,
+              cài đặt và thư gửi tương lai. Bạn bè, sổ chung, mục chung và ảnh trong sổ không bị xóa theo; muốn dừng quan
+              hệ, kết thúc từng sổ chung hoặc hủy kết bạn trong mục Bạn bè.
             </li>
             <li>
-              <strong>Xóa tài khoản</strong> (trong Hồ sơ): đăng xuất ngay, xóa nhật ký, ảnh, link chia sẻ, phiên đăng nhập và
-              hồ sơ; các sổ chung, mục chung và quan hệ bạn bè liên quan đến bạn cũng bị xóa cùng, và người bạn không còn xem
-              được các mục chung của bạn trong sổ. Góp ý bạn từng gửi được giữ lại nhưng tách khỏi tài khoản; bản email góp ý
-              đã gửi tới hộp thư của người vận hành không tự xóa được.
+              <strong>Xóa tài khoản</strong> (trong Hồ sơ): đăng xuất ngay, xóa nhật ký, thư, ảnh, link chia sẻ, phiên đăng
+              nhập, hồ sơ, quan hệ bạn bè và mọi mục chung bạn viết. Sổ chung chuyển sang đã kết thúc để người kia vẫn đọc
+              được mục của chính họ (sổ chỉ còn mã nội bộ của bạn, không còn tên hay email); khi cả hai đã xóa tài khoản
+              thì sổ bị xóa. Góp ý bạn từng gửi được giữ lại nhưng tách khỏi tài khoản; bản email góp ý đã gửi tới hộp thư
+              của người vận hành không tự xóa được.
             </li>
             <li>
               Bản sao lưu được giữ tối đa 7 ngày, nên dữ liệu đã xóa có thể còn trong bản sao lưu đến 7 ngày rồi mới mất hẳn.

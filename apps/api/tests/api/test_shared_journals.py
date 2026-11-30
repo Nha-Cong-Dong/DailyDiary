@@ -6,7 +6,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from app.core.limits import get_limits
 from app.db import collections as c
+from app.services import shared_photos
 from app.services.entries import user_today
 from tests.fakes import WEBP
 
@@ -409,3 +411,87 @@ async def test_write_without_csrf_is_forbidden(alice, bob, db):
     jid = await _journal(alice, bob, db)
     del alice.headers["X-CSRF-Token"]
     assert (await alice.put(f"/journals/{jid}/entries/{DAY}", json={"score": 4})).status_code == 403
+
+
+async def _upload_shared(client, s3, jid, day=DAY) -> dict:
+    """Xin link và PUT hai ảnh; trả body xác nhận."""
+    r = await client.post(f"/journals/{jid}/photos/upload-url?day={day}", json={"content_type": "image/webp"})
+    assert r.status_code == 200, r.text
+    up = r.json()
+    s3.put(_key(up["upload_url"]), WEBP)
+    s3.put(_key(up["thumb_upload_url"]), WEBP)
+    return {"photo_id": up["photo_id"], "content_type": "image/webp", "width": 640, "height": 480}
+
+
+async def test_ended_journal_rejects_photos_and_hides_last_active(alice, bob, db, s3):
+    jid = await _journal(alice, bob, db)
+    await _write(alice, jid)
+    body = await _upload_shared(alice, s3, jid)  # tải lên trước khi sổ kết thúc
+    assert (await alice.delete(f"/friends/{jid}")).status_code == 204
+
+    r = await alice.post(f"/journals/{jid}/photos?day={DAY}", json=body)
+    assert r.status_code == 422 and r.json()["error"]["code"] == "JOURNAL_ENDED"
+    assert s3.objects == {}
+    r = await alice.post(f"/journals/{jid}/photos/upload-url?day={DAY}", json={"content_type": "image/webp"})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "JOURNAL_ENDED"
+    assert (await bob.get("/journals")).json()["journals"][0]["partner_last_active"] is None
+    assert (await bob.get(f"/journals/{jid}")).json()["partner_last_active"] is None
+
+
+async def test_shared_photos_count_toward_quota_and_survive_wipe(alice, bob, db, s3, monkeypatch):
+    jid = await _journal(alice, bob, db)
+    await _write(alice, jid)
+    body = await _upload_shared(alice, s3, jid)
+    assert (await alice.post(f"/journals/{jid}/photos?day={DAY}", json=body)).status_code == 200
+    used = len(WEBP) * 2
+    assert (await alice.get("/me/data-summary")).json()["used_bytes"] == used
+
+    assert (await alice.request("DELETE", "/entries", json={"confirm": "XÓA"})).status_code == 200
+    assert len(s3.objects) == 2  # ảnh sổ chung còn nguyên
+
+    body = await _upload_shared(alice, s3, jid)
+    real = get_limits()
+    tier = real.tier("beta")
+
+    def with_quota(quota: int) -> None:
+        small = tier.model_copy(update={"storage": tier.storage.model_copy(update={"quota_bytes": quota})})
+        fake = real.model_copy(update={"tiers": {**real.tiers, "beta": small}})
+        monkeypatch.setattr(shared_photos, "get_limits", lambda: fake)
+
+    with_quota(used + 1)
+    r = await alice.post(f"/journals/{jid}/photos?day={DAY}", json=body)
+    assert r.status_code == 422 and r.json()["error"]["code"] == "STORAGE_QUOTA"
+    assert len(s3.objects) == 2
+    with_quota(used)
+    r = await alice.post(f"/journals/{jid}/photos/upload-url?day={DAY}", json={"content_type": "image/webp"})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "STORAGE_QUOTA"
+
+
+async def test_rewriting_a_deleted_entry_removes_its_photos(alice, bob, db, s3):
+    jid = await _journal(alice, bob, db)
+    await _write(alice, jid)
+    body = await _upload_shared(alice, s3, jid)
+    assert (await alice.post(f"/journals/{jid}/photos?day={DAY}", json=body)).status_code == 200
+    assert (await alice.delete(f"/journals/{jid}/entries/{DAY}")).status_code == 204
+    assert (await _write(alice, jid)).status_code == 200
+    assert s3.objects == {}
+
+
+async def test_deleting_account_keeps_partner_entries_in_an_ended_journal(alice, bob, db, s3):
+    jid = await _journal(alice, bob, db)
+    await _write(alice, jid, title="Của Alice")
+    await _write(bob, jid, title="Của Bob")
+    r = await alice.request("DELETE", "/me", json={"confirm_email": "alice@example.com"})
+    assert r.status_code == 204
+
+    card = (await bob.get(f"/journals/{jid}")).json()
+    assert card["status"] == "ended" and card["partner_display_name"] == ""
+    assert card["partner_last_active"] is None
+    entries = (await bob.get(f"/journals/{jid}/entries")).json()["entries"]
+    assert [e["title"] for e in entries] == ["Của Bob"]
+    assert await db[c.SHARED_ENTRIES].count_documents({"author_id": alice.user["_id"]}) == 0
+
+    r = await bob.request("DELETE", "/me", json={"confirm_email": "bob@example.com"})
+    assert r.status_code == 204
+    assert await db[c.SHARED_JOURNALS].count_documents({}) == 0  # không còn ai → xóa sổ
+    assert await db[c.SHARED_ENTRIES].count_documents({}) == 0

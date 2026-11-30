@@ -155,6 +155,7 @@ export function DeleteAccountDialog({
         </li>
         {shareCount ? <li>{t('profile:delete.account.shares', { count: shareCount })}</li> : null}
         <li>{t('profile:delete.account.profile')}</li>
+        <li>{t('profile:delete.account.social')}</li>
       </ul>
       <p className="text-sm leading-[22px] text-ink-soft">
         {t('profile:delete.account.note', { email })}

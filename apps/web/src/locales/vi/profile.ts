@@ -54,7 +54,7 @@ export default {
     unreadable: 'Chưa đọc được dung lượng. Kiểm tra kết nối rồi tải lại trang.',
     full: 'Đã hết dung lượng ảnh: ảnh mới sẽ không tải lên được. Bỏ bớt ảnh trong các trang cũ để có thêm chỗ.',
     warn: 'Đã dùng {{percent}}% dung lượng ảnh. Bỏ bớt ảnh trong các trang cũ để còn chỗ cho ảnh mới.',
-    normal: 'Ảnh đã nén của mọi trang, kể cả trang trong thùng rác. Ảnh đại diện không tính.',
+    normal: 'Ảnh đã nén của mọi trang và mục chung, kể cả bản đang chờ xóa hẳn. Ảnh đại diện không tính.',
   },
   timeZone: {
     label: 'Múi giờ',
@@ -73,7 +73,7 @@ export default {
       photos_other: '{{count}} ảnh',
       photosWord: 'ảnh',
       description:
-        '{{pages}}, kèm mọi điểm, {{photos}} và link chia sẻ, sẽ bị xóa vĩnh viễn (cả trang đang trong thùng rác). Tài khoản, cài đặt và ảnh đại diện vẫn giữ để bạn viết tiếp. Bản sao lưu tự động có thể còn dữ liệu tối đa 7 ngày rồi bị ghi đè.',
+        '{{pages}}, kèm mọi điểm, {{photos}} và link chia sẻ, sẽ bị xóa vĩnh viễn (cả trang đang trong thùng rác). Tài khoản, cài đặt, ảnh đại diện, thư gửi tương lai, bạn bè và sổ chung (kể cả ảnh trong sổ) vẫn giữ. Bản sao lưu tự động có thể còn dữ liệu tối đa 7 ngày rồi bị ghi đè.',
       // Từ phải gõ để xác nhận. Máy chủ luôn nhận "XÓA" (useJournalData.ts), chữ này chỉ để người dùng gõ.
       word: 'XÓA',
       confirmLabel: 'Gõ <b>{{word}}</b> để xác nhận',
@@ -88,6 +88,8 @@ export default {
       empty: 'Hồ sơ trống, không còn trang nhật ký nào',
       shares_other: '{{count}} link chia sẻ, người nhận sẽ không mở được nữa',
       profile: 'Hồ sơ, ảnh đại diện, bộ icon, múi giờ và cài đặt',
+      social:
+        'Thư gửi tương lai, bạn bè, mục và ảnh bạn viết trong sổ chung. Sổ chuyển sang đã kết thúc, người kia chỉ còn thấy mục của họ',
       note: 'Góp ý bạn từng gửi được giữ lại nhưng không còn tên hay email của bạn. Bản sao lưu tự động có thể còn dữ liệu tối đa 7 ngày rồi bị ghi đè, không dùng để khôi phục tài khoản. Tài khoản Google của bạn không bị ảnh hưởng; đăng nhập lại sau này sẽ bắt đầu một cuốn nhật ký mới. Jotly gửi email xác nhận về {{email}} sau khi xóa.',
       confirmLabel: 'Gõ email <b>{{email}}</b> để xác nhận',
       action: 'Xóa tài khoản',
@@ -95,7 +97,7 @@ export default {
     done: {
       title: 'Tài khoản đã được xóa',
       description:
-        'Cảm ơn bạn đã viết cùng Jotly. Nhật ký, link chia sẻ và hồ sơ của bạn đã được xóa; ảnh được dọn khỏi kho trong ít phút.',
+        'Cảm ơn bạn đã viết cùng Jotly. Nhật ký, thư, mục chung, link chia sẻ và hồ sơ của bạn đã được xóa; ảnh được dọn khỏi kho trong ít phút.',
       home: 'Về trang chủ',
     },
   },
@@ -136,10 +138,10 @@ export default {
     noExport: 'Jotly không có tính năng xuất dữ liệu. Hai thao tác dưới đây không thể hoàn tác.',
     noExportMobile: 'Jotly không có tính năng xuất dữ liệu. Các thao tác xóa không thể hoàn tác.',
     wipeTitle: 'Xóa toàn bộ dữ liệu',
-    wipeHint: 'Xóa mọi trang, điểm và ảnh. Tài khoản vẫn giữ để bạn viết tiếp.',
+    wipeHint: 'Xóa mọi trang, điểm và ảnh nhật ký. Tài khoản, thư và sổ chung vẫn giữ.',
     wipeButton: 'Xóa dữ liệu',
     deleteAccountTitle: 'Xóa tài khoản',
-    deleteAccountHint: 'Xóa mọi trang, link chia sẻ và hồ sơ của bạn. Jotly không còn lưu gì gắn với bạn.',
+    deleteAccountHint: 'Xóa mọi trang, thư, link chia sẻ, mục chung bạn viết và hồ sơ của bạn.',
     wiped: 'Đã xóa toàn bộ dữ liệu. Trang Hôm nay đang chờ bạn.',
     reauth: 'Để bảo vệ tài khoản, hãy đăng nhập lại bằng Google rồi xóa trong vòng 10 phút. Chưa có gì bị xóa.',
     reauthButton: 'Đăng nhập lại',

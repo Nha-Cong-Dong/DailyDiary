@@ -66,9 +66,12 @@ async def _purge_trash(_: argparse.Namespace) -> int:
         r = await purge_trash(client[settings.mongodb_db], make_storage())
     finally:
         await client.close()
-    print(f"Dọn thùng rác: {r.pages} trang, {r.photos} ảnh, {r.share_links} link chia sẻ.")
+    print(
+        f"Dọn thùng rác: {r.pages} trang, {r.shared_entries} mục chung, {r.photos} ảnh,"
+        f" {r.share_links} link chia sẻ."
+    )
     if r.skipped:
-        print(f"{r.skipped} trang có ảnh chưa xóa được (kho ảnh thiếu hoặc lỗi), lần sau làm lại.")
+        print(f"{r.skipped} trang/mục có ảnh chưa xóa được (kho ảnh thiếu hoặc lỗi), lần sau làm lại.")
     return 0
 
 

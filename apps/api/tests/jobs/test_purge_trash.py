@@ -134,3 +134,26 @@ async def test_does_not_delete_page_restored_during_purge(db, monkeypatch):
     r = await purge_trash(db, s3)
     assert r.pages == 0
     assert await db[c.ENTRIES].find_one({"_id": entry["_id"]}) is not None
+
+
+async def test_purges_expired_shared_entries_with_photos(db):
+    s3 = FakeStorage()
+    uid, journal = await add_user(db), uuid4()
+    keys = {}
+    shared_fields = ("_id", "entry_date", "score", "icon_set_id", "photos")
+    shared_fields += ("created_at", "updated_at", "deleted_at")
+    for day, ago in (("2026-08-01", DAYS + 1), ("2026-08-02", DAYS - 1), ("2026-08-03", None)):
+        entry = await add_entry(db, uid, day, deleted_days_ago=ago, photos=1)  # mượn hình dạng trang
+        await db[c.ENTRIES].delete_one({"_id": entry["_id"]})
+        doc = {k: entry[k] for k in shared_fields}
+        await db[c.SHARED_ENTRIES].insert_one({**doc, "journal_id": journal, "author_id": uid})
+        keys[day] = _put_photos(s3, entry)
+
+    assert (await purge_trash(db, None)).skipped == 1  # thiếu kho: giữ lại
+    r = await purge_trash(db, s3)
+
+    assert (r.shared_entries, r.photos, r.skipped) == (1, 1, 0)
+    assert await db[c.SHARED_ENTRIES].count_documents({}) == 2
+    assert set(s3.objects) == set(keys["2026-08-02"] + keys["2026-08-03"])
+    log = await db[c.DELETION_LOG].find_one({"kind": "trash"})
+    assert log["shared_entries"] == 1

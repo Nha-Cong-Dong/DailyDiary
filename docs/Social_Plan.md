@@ -285,8 +285,9 @@ Mọi thao tác nhiều collection chạy **theo thứ tự và chạy lại đ�
 
 Phải bổ sung vào `services/account.py` (hiện xóa `entries`, `share_links`, `user_sessions`, `user_items`):
 
-- Xóa tài khoản → xóa `shared_journals` mà tôi là thành viên, xóa `shared_entries` tôi viết, xóa `friendships` liên
-  quan, xóa ảnh dưới `{user_id}/shared/` (nền, qua `delete_prefix` sẵn có).
+- Xóa tài khoản → xóa `shared_entries` tôi viết, xóa `friendships` liên quan, xóa ảnh dưới `{user_id}/shared/` (nền,
+  qua `delete_prefix` sẵn có). Hiệu đính 30/11/2026: **không** xóa `shared_journals` còn người đồng sổ mà chuyển sang
+  `ended` (họ vẫn đọc mục của mình); sổ không còn ai mới xóa.
 - Xóa nhật ký / xóa dữ liệu → **giữ** sổ chung và mục chung (không phải dữ liệu nhật ký cá nhân) — nhưng phải nói
   rõ trong hộp thoại xác nhận, và cân nhắc cho người dùng chọn "kèm sổ chung".
 - `deletion_log` (`additionalProperties: false`) thêm loại `"social"` — chỉ loại, thời điểm, số lượng, **không** có

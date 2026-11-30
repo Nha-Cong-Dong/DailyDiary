@@ -43,22 +43,26 @@ def _limit_error(max_photos: int) -> ApiError:
     return ApiError(422, "ENTRY_LIMIT_PHOTOS", f"Mỗi ngày tối đa {max_photos} ảnh")
 
 
-def _quota_error() -> ApiError:
+def quota_error() -> ApiError:
     return ApiError(422, "STORAGE_QUOTA", "Đã hết dung lượng lưu ảnh")
 
 
 async def used_bytes(db: AsyncDatabase, user_id: UUID) -> int:
-    """Dung lượng ảnh đang chiếm, gồm cả trang đã xóa mềm (ảnh còn trong kho tới khi dọn)."""
-    rows = await (
-        await db[c.ENTRIES].aggregate(
-            [
-                {"$match": {"user_id": user_id}},
-                {"$unwind": "$photos"},
-                {"$group": {"_id": None, "total": {"$sum": "$photos.size_bytes"}}},
-            ]
-        )
-    ).to_list()
-    return rows[0]["total"] if rows else 0
+    """Dung lượng ảnh đang chiếm (nhật ký và mục chung), gồm cả bản đã xóa mềm (ảnh còn trong kho
+    tới khi dọn)."""
+    total = 0
+    for name, owner in ((c.ENTRIES, "user_id"), (c.SHARED_ENTRIES, "author_id")):
+        rows = await (
+            await db[name].aggregate(
+                [
+                    {"$match": {owner: user_id}},
+                    {"$unwind": "$photos"},
+                    {"$group": {"_id": None, "total": {"$sum": "$photos.size_bytes"}}},
+                ]
+            )
+        ).to_list()
+        total += rows[0]["total"] if rows else 0
+    return total
 
 
 async def create_upload(
@@ -72,7 +76,7 @@ async def create_upload(
     if len(entry.get("photos", [])) >= limits.photos.per_day_max:
         raise _limit_error(limits.photos.per_day_max)
     if await used_bytes(db, user.id) >= limits.storage.quota_bytes:
-        raise _quota_error()
+        raise quota_error()
     photo_id = uuid4()
     ext = EXT[content_type]
     return PhotoUploadOut(
@@ -138,7 +142,7 @@ async def confirm_upload(
         raise await reject(ApiError(422, "PHOTO_INVALID", "Ảnh chưa tải lên đủ hoặc không đúng định dạng"))
     size = main_size + thumb_size
     if await used_bytes(db, user.id) + size > limits.storage.quota_bytes:
-        raise await reject(_quota_error())
+        raise await reject(quota_error())
 
     for _ in range(_RETRIES):
         entry = await find_active(db, user.id, day)

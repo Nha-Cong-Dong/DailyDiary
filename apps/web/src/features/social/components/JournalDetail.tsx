@@ -41,7 +41,8 @@ export function JournalDetail({ journal, onBack }: { journal: Journal; onBack: (
   const endJournal = useEndJournal()
   const setMode = useSetJournalMode(journal.id)
   const [confirmEnd, setConfirmEnd] = useState(false)
-  const partner = detail.data?.partner_display_name ?? journal.partner_display_name
+  // Tên rỗng: người kia đã xóa tài khoản.
+  const partner = (detail.data?.partner_display_name ?? journal.partner_display_name) || t('social:journals.deletedPartner')
 
   if (detail.isPending) return <Card className="p-6"><span className="skeleton block h-7 w-48" /></Card>
   if (detail.isError || !detail.data)
@@ -123,9 +124,11 @@ export function JournalDetail({ journal, onBack }: { journal: Journal; onBack: (
           </div>
         ) : null}
 
-        <div className="border-t border-line-soft p-5">
-          <SharedPhotos journalId={journal.id} day={today} entry={myToday} onChanged={refresh} />
-        </div>
+        {active || myToday?.photos.length ? (
+          <div className="border-t border-line-soft p-5">
+            <SharedPhotos journalId={journal.id} day={today} entry={myToday} canAdd={active} onChanged={refresh} />
+          </div>
+        ) : null}
       </Card>
 
       <AlertDialog open={confirmEnd} onOpenChange={setConfirmEnd}>
@@ -293,47 +296,49 @@ function PhotoGrid({ photos, onRemove }: { photos: SharedEntry['photos']; onRemo
   )
 }
 
-function SharedPhotos({ journalId, day, entry, onChanged }: { journalId: string; day: string; entry: SharedEntry | null; onChanged: () => void }) {
+function SharedPhotos({ journalId, day, entry, canAdd, onChanged }: { journalId: string; day: string; entry: SharedEntry | null; canAdd: boolean; onChanged: () => void }) {
   const t = useT()
   const photos = entry?.photos ?? []
   const upload = useMemo(() => makeSharedPhotoUpload(journalId, day), [journalId, day])
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
   const maxPhotos = tierLimits().shared.photos_per_entry_max
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="font-semibold">{t('social:photos.title')}</h3>
-          <p className="text-label text-ink-soft">{!entry ? t('social:photos.needsEntry') : t('social:photos.limit', { count: maxPhotos })}</p>
+          {canAdd ? <p className="text-label text-ink-soft">{!entry ? t('social:photos.needsEntry') : t('social:photos.limit', { count: maxPhotos })}</p> : null}
         </div>
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-stroke px-3 py-2 text-sm font-semibold">
-          <Camera className="size-4" />
-          {busy ? t('social:photos.uploading') : t('social:photos.add')}
-          <input
-            className="sr-only"
-            type="file"
-            accept="image/*"
-            disabled={busy || photos.length >= maxPhotos || !entry}
-            onChange={async (e) => {
-              const file = e.target.files?.[0]
-              if (!file) return
-              setBusy(true)
-              setFailed(false)
-              try {
-                await upload(file, () => undefined, new AbortController().signal)
-                onChanged()
-              } catch {
-                setFailed(true)
-              } finally {
-                setBusy(false)
-                e.target.value = ''
-              }
-            }}
-          />
-        </label>
+        {canAdd ? (
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-stroke px-3 py-2 text-sm font-semibold">
+            <Camera className="size-4" />
+            {busy ? t('social:photos.uploading') : t('social:photos.add')}
+            <input
+              className="sr-only"
+              type="file"
+              accept="image/*"
+              disabled={busy || photos.length >= maxPhotos || !entry}
+              onChange={async (e) => {
+                const file = e.target.files?.[0]
+                if (!file) return
+                setBusy(true)
+                setFailed(null)
+                try {
+                  await upload(file, () => undefined, new AbortController().signal)
+                  onChanged()
+                } catch (error) {
+                  setFailed(error instanceof ApiError ? error.message : t('social:photos.failed'))
+                } finally {
+                  setBusy(false)
+                  e.target.value = ''
+                }
+              }}
+            />
+          </label>
+        ) : null}
       </div>
-      {failed ? <p className="mt-2 text-label text-danger">{t('social:photos.failed')}</p> : null}
+      {failed ? <p role="alert" className="mt-2 text-label text-danger">{failed}</p> : null}
       <PhotoGrid
         photos={photos}
         onRemove={async (id) => {

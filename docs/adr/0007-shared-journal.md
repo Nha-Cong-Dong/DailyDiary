@@ -62,8 +62,9 @@ lối vào khóa "Nhật ký chung, sắp có" ở thanh điều hướng và H�
   `journal_requests`); thêm `users.friend_code` (unique, sparse) và `users.last_active` (hiệu đính 21/11/2026).
   Migration `m0010` theo mẫu `m0005`/`m0006` (copy validator cũ rồi `collMod`).
 - `deletion_log` thêm loại `"social"` — chỉ loại, thời điểm, số lượng; không `user_id`/email/nội dung.
-- Xóa tài khoản phải dọn thêm `shared_journals` (mình là thành viên), `shared_entries` mình viết,
-  `friendships` liên quan và ảnh dưới `{user_id}/shared/`.
+- Xóa tài khoản phải dọn thêm `shared_entries` mình viết, `friendships` liên quan và ảnh dưới `{user_id}/shared/`.
+  Hiệu đính 30/11/2026: sổ còn người đồng sổ thì **không xóa** mà chuyển `ended`, để họ vẫn đọc được mục của mình
+  (document sổ còn giữ mã nội bộ của người đã xóa); sổ không còn ai mới xóa.
 - **Pháp lý**: `Project_Specs.md` mục 4.1 đã ghi rà soát chuyển dữ liệu xuyên biên là bắt buộc trước khi ra mắt
   công khai; tính năng này làm dữ liệu nhật ký có liên quan với người khác → phải rà soát **trước khi mở rộng**
   ra ngoài nhóm beta. `/privacy` mục "Ai xem được nhật ký" phải viết lại.

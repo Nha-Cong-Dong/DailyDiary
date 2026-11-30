@@ -57,7 +57,7 @@ const en: Shape<typeof vi> = {
     unreadable: 'Couldn’t read storage. Check your connection and reload the page.',
     full: 'Photo storage is full: new photos can’t be uploaded. Remove some photos from older pages to free up space.',
     warn: 'You’ve used {{percent}}% of your photo storage. Remove some photos from older pages to make room for new ones.',
-    normal: 'Compressed photos from all pages, including pages in the trash. Profile photo not counted.',
+    normal: 'Compressed photos from all pages and shared entries, including ones awaiting permanent deletion. Profile photo not counted.',
   },
   timeZone: {
     label: 'Time zone',
@@ -78,7 +78,7 @@ const en: Shape<typeof vi> = {
       photos_other: '{{count}} photos',
       photosWord: 'photos',
       description:
-        '{{pages}}, along with every rating, {{photos}} and share links, will be permanently deleted (including pages in the trash). Your account, settings and profile photo stay so you can keep writing. Automatic backups may still hold your data for up to 7 days before being overwritten.',
+        '{{pages}}, along with every rating, {{photos}} and share links, will be permanently deleted (including pages in the trash). Your account, settings, profile photo, letters to the future, friends and shared journals (including their photos) stay. Automatic backups may still hold your data for up to 7 days before being overwritten.',
       word: 'DELETE',
       confirmLabel: 'Type <b>{{word}}</b> to confirm',
       action: 'Delete permanently',
@@ -93,6 +93,8 @@ const en: Shape<typeof vi> = {
       shares_one: '{{count}} share link, people who have it won’t be able to open it anymore',
       shares_other: '{{count}} share links, people who have them won’t be able to open them anymore',
       profile: 'Profile, profile photo, icon set, time zone and settings',
+      social:
+        'Letters to the future, friends, and the entries and photos you wrote in shared journals. Those journals end, and the other person only sees their own entries',
       note: 'Feedback you sent is kept, but without your name or email. Automatic backups may still hold your data for up to 7 days before being overwritten, and aren’t used to restore accounts. Your Google account isn’t affected; signing in again later starts a new journal. Jotly will email a confirmation to {{email}} after deleting.',
       confirmLabel: 'Type the email <b>{{email}}</b> to confirm',
       action: 'Delete account',
@@ -100,7 +102,7 @@ const en: Shape<typeof vi> = {
     done: {
       title: 'Account deleted',
       description:
-        'Thanks for writing with Jotly. Your journal, share links and profile have been deleted; photos will be cleared from storage within a few minutes.',
+        'Thanks for writing with Jotly. Your journal, letters, shared entries, share links and profile have been deleted; photos will be cleared from storage within a few minutes.',
       home: 'Back to home',
     },
   },
@@ -143,10 +145,10 @@ const en: Shape<typeof vi> = {
     noExport: 'Jotly has no data export. The two actions below can’t be undone.',
     noExportMobile: 'Jotly has no data export. Deleting can’t be undone.',
     wipeTitle: 'Delete all data',
-    wipeHint: 'Deletes every page, rating and photo. Your account stays so you can keep writing.',
+    wipeHint: 'Deletes every journal page, rating and photo. Your account, letters and shared journals stay.',
     wipeButton: 'Delete data',
     deleteAccountTitle: 'Delete account',
-    deleteAccountHint: 'Deletes every page, share link and your profile. Jotly keeps nothing tied to you.',
+    deleteAccountHint: 'Deletes every page, letter, share link, the shared entries you wrote and your profile.',
     wiped: 'All data deleted. Your Today page is waiting for you.',
     reauth: 'To protect your account, sign in with Google again, then delete within 10 minutes. Nothing has been deleted.',
     reauthButton: 'Sign in again',

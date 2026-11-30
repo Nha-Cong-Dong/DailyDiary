@@ -143,7 +143,7 @@ Người dùng từ 16 tuổi.
 
 - **Thùng rác:** trang đã xóa trong 30 ngày, khôi phục từng trang; quá hạn → `purge_trash` xóa hẳn (ảnh → link → trang).
 - **Xóa toàn bộ dữ liệu:** gõ `XÓA`; xóa mọi trang (cả thùng rác), ảnh nhật ký, link chia sẻ; giữ tài khoản, cài đặt,
-  ảnh đại diện, góp ý.
+  ảnh đại diện, góp ý, thư, bạn bè, sổ chung và ảnh sổ chung.
 - **Xóa tài khoản:** gõ đúng email; chỉ khi đăng nhập **trong 10 phút** (quá → 403 `REAUTH_REQUIRED`, có nút đăng nhập
   lại). Đăng xuất mọi thiết bị, xóa nhật ký, ảnh, ảnh đại diện, link, hồ sơ, phiên; kho dọn trong nền, dở dang thì
   `purge_accounts` làm nốt (đang dọn → đăng nhập báo "đang chờ xóa", 403 `ACCOUNT_DELETED`). Góp ý giữ nội dung, **ẩn
@@ -196,7 +196,8 @@ email người gửi, Reply-To = người gửi; form ghi rõ). Gửi thư lỗi
 - **Kết thúc sổ**: ai cũng bấm được, hiệu lực tức thì, không xóa gì. Mỗi người chỉ còn thấy **mục của chính mình**;
   không viết thêm được. Kết thúc sổ không hủy kết bạn.
 - Ảnh nằm dưới tiền tố `{user_id}/shared/`; người kia xem qua link ký 1 giờ. Xóa mục là xóa mềm; **chưa có** khôi
-  phục và tác vụ dọn.
+  phục; `purge_trash` xóa hẳn sau `entry.restore_days` của người viết. Ảnh tính vào hạn mức dung lượng của người viết;
+  sổ đã kết thúc không nhận thêm ảnh.
 - Trần theo cấp tài khoản (`limits.json`, mục `shared`): **20 bạn, 10 sổ chung**.
 
 **Riêng tư**
@@ -204,8 +205,9 @@ email người gửi, Reply-To = người gửi; form ghi rõ). Gửi thư lỗi
 - Nhật ký cá nhân (`entries`) **không ai trong sổ chung thấy**.
 - Mọi truy vấn chéo người dùng đi qua quan hệ đã chấp nhận; tài nguyên không thuộc người dùng → 404.
 - `author_id` lấy từ phiên, không lấy từ body. Mã bạn, nội dung mục chung không ghi log.
-- Xóa tài khoản xóa sổ chung mình là thành viên, mục mình viết, quan hệ, lời mời và ảnh `shared/`; `deletion_log`
-  loại `"social"` chỉ ghi loại, thời điểm, số lượng.
+- Xóa tài khoản xóa mục mình viết, quan hệ, lời mời và ảnh `shared/`; sổ còn người đồng sổ chuyển sang đã kết thúc,
+  không còn ai thì xóa. `deletion_log` loại `"social"` chỉ ghi loại, thời điểm, số lượng.
+- Lần hoạt động chỉ hiện ở danh sách bạn và thẻ sổ **đang hoạt động**.
 
 ### F-12. Ngày này năm trước, thư gửi tương lai
 
@@ -519,7 +521,7 @@ hạn · `1` lỗi · `2` sai cú pháp.
 | Tác vụ                                       | Lịch                     | Việc                                                                                                      |
 | -------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `purge_accounts`                             | mỗi lần chạy             | Hoàn tất xóa tài khoản (kho, hồ sơ), gửi email xác nhận                                                   |
-| `purge_trash`                                | mỗi lần chạy             | Xóa hẳn trang quá 30 ngày trong thùng rác (ảnh → link → trang); kho lỗi thì giữ trang; ghi `deletion_log` |
+| `purge_trash`                                | mỗi lần chạy             | Xóa hẳn trang quá 30 ngày trong thùng rác (ảnh → link → trang) và mục chung đã xóa quá hạn (ảnh → mục); kho lỗi thì giữ lại; ghi `deletion_log` |
 | `backup_db --if-due`                         | 8 giờ một lần            | Mọi collection → `.tar.gz` ở `db/YYYY/MM/DD/…`; giữ `BACKUP_KEEP` = 21; hạn tính từ tên bản mới nhất      |
 | `backup_photos --if-due`                     | 24 giờ một lần           | Chép tăng dần ảnh (cả ảnh đại diện) sang `photos/`; ảnh mất ở kho chính > 7 ngày thì xóa bản sao; lượt không lỗi ghi mốc `state/backup_photos.json` |
 | `restore_db --target <db> [--key] [--force]` | khi cần                  | Chạy migration rồi nạp vào DB khác; từ chối DB đang chạy hoặc có dữ liệu nếu không `--force`              |
