@@ -57,9 +57,7 @@ export function PublicFrame({ title, cta = true, children }: { title: string; ct
             </span>
           </div>
           <div className="flex flex-wrap gap-5 text-[13px] leading-[18px] max-sm:gap-4">
-            <a href="#" className={cn('link-underline', focusRing)}>
-              {t('share:public.terms')}
-            </a>
+            {/* Link Điều khoản sử dụng thêm lại khi có nội dung thật (MVP Bước 14). */}
             <Link to="/privacy" className={cn('link-underline', focusRing)}>
               {t('share:public.privacy')}
             </Link>

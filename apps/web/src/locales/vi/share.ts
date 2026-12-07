@@ -103,7 +103,6 @@ export default {
     ctaDesktop: 'Viết nhật ký của bạn',
     ctaMobile: 'Viết nhật ký',
     tagline: 'Jot it down, keep it forever.',
-    terms: '[Điều khoản sử dụng]',
     privacy: 'Chính sách quyền riêng tư',
     opening: 'Đang mở trang…',
     openError: 'Chưa mở được trang này. Thử tải lại sau ít phút nhé.',

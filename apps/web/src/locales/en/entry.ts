@@ -164,7 +164,6 @@ const en: Shape<typeof vi> = {
     nextDay: 'Next day: {{label}}',
     pageAria: 'Journal page for {{weekday}} {{date}}',
     sharing: 'Sharing',
-    deleteAria: "Delete this day's page",
     emptyText: 'Score only, nothing written yet.',
     savedAt: 'Saved at {{time}}',
     meta: 'Created {{created}} · Last edited {{updated}}',

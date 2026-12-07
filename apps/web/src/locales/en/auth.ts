@@ -25,8 +25,6 @@ const en: Shape<typeof vi> = {
     waitingGoogle: 'Waiting for Google…',
     cancel: 'Cancel',
     termsPrefix: 'By continuing, you agree to the',
-    terms: '[Terms of use]',
-    and: 'and the',
     privacy: 'Privacy policy',
     devLogin: 'Test sign-in (dev only)',
     devLoginFailed: "Couldn't do the test sign-in. Set DEV_LOGIN=true in apps/api/.env and restart the API.",

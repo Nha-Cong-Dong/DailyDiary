@@ -60,6 +60,7 @@ export default {
       ariaLabel: 'Trang nhật ký mẫu, Chủ nhật 18/10/2026',
       todayDate: 'Chủ nhật · 18/10/2026',
       todayName: 'Hôm nay · {{name}}',
+      sampleName: 'Trang mẫu · {{name}}',
       scoreLabel: 'Điểm {{score}}, {{name}}',
       tapToChange: 'Chạm để đổi điểm',
       savedAt: 'Đã lưu lúc 21:04',
@@ -151,7 +152,6 @@ export default {
   },
   footer: {
     tagline: 'Chạm để ghi chú, mở để nhìn lại.',
-    terms: '[Điều khoản sử dụng]',
     privacy: 'Chính sách quyền riêng tư',
   },
 } as const

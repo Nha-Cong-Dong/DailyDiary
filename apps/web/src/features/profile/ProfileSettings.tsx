@@ -442,9 +442,7 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
       </p>
 
       <footer className="flex flex-wrap gap-x-5 gap-y-2 px-1 text-sm leading-[22px] text-ink-soft max-sm:mt-2 max-sm:justify-center max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:text-label max-sm:leading-[18px] max-sm:font-normal">
-        <a href="#" className="link-underline">
-          {t('profile:settings.terms')}
-        </a>
+        {/* Link Điều khoản sử dụng thêm lại khi có nội dung thật (MVP Bước 14). */}
         <Link to="/privacy" className="link-underline">
           {t('profile:settings.privacy')}
         </Link>

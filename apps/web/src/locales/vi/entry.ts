@@ -158,7 +158,6 @@ export default {
     nextDay: 'Ngày sau: {{label}}',
     pageAria: 'Trang nhật ký {{weekday}} {{date}}',
     sharing: 'Đang chia sẻ',
-    deleteAria: 'Xóa nhật ký ngày này',
     emptyText: 'Chỉ chấm điểm, chưa viết thêm.',
     savedAt: 'Đã lưu lúc {{time}}',
     meta: 'Tạo {{created}} · Sửa lần cuối {{updated}}',

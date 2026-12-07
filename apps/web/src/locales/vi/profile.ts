@@ -18,7 +18,7 @@ export default {
     nameStep: {
       title: 'Chào bạn! Jotly nên gọi bạn là gì?',
       desc: 'Lấy sẵn từ tài khoản Google, bạn có thể sửa.',
-      googlePhoto: '[Ảnh đại diện từ Google]',
+      googlePhoto: 'Đổi ảnh đại diện sau trong Hồ sơ.',
     },
     iconStep: {
       title: 'Chọn bộ icon chấm điểm',
@@ -148,7 +148,6 @@ export default {
     wipeFailed: 'Chưa xóa được dữ liệu.',
     deleteFailed: 'Chưa xóa được tài khoản.',
     retryNote: 'Kiểm tra kết nối rồi thử lại; chưa có gì bị xóa.',
-    terms: '[Điều khoản sử dụng]',
     privacy: 'Chính sách quyền riêng tư',
     devBuild: 'Jotly · bản dev',
     editSheet: 'Sửa hồ sơ',

@@ -18,7 +18,7 @@ test('chấm điểm hôm nay → tải lại vẫn còn → xóa trang → hoà
   await expect(page.getByRole('button', { name: 'Điểm 4, Hé nở' })).toHaveAttribute('aria-pressed', 'true')
 
   await page.goto(`/day/${today}`)
-  // Máy tính: nút thùng rác cạnh Sửa; điện thoại: nút "Xóa trang này" cuối trang.
+  // Máy tính: nút "Xóa trang này" cạnh Sửa; điện thoại: cùng nút đó ở cuối trang.
   // Xóa không hỏi lại (canvas): trang vào thùng rác ngay, thông báo có "Hoàn tác" trong 6 giây.
   await page.getByRole('button', { name: /^Xóa (nhật ký ngày này|trang này)$/ }).filter({ visible: true }).click()
   await expect(page.getByRole('button', { name: 'Khôi phục trang' })).toBeVisible()

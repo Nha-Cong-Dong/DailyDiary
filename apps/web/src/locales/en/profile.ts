@@ -21,7 +21,7 @@ const en: Shape<typeof vi> = {
     nameStep: {
       title: 'Hi! What should Jotly call you?',
       desc: 'Taken from your Google account. You can change it.',
-      googlePhoto: '[Profile photo from Google]',
+      googlePhoto: 'You can change your photo later in Profile.',
     },
     iconStep: {
       title: 'Pick an icon set for rating',
@@ -155,7 +155,6 @@ const en: Shape<typeof vi> = {
     wipeFailed: 'Couldn’t delete your data.',
     deleteFailed: 'Couldn’t delete your account.',
     retryNote: 'Check your connection and try again; nothing has been deleted.',
-    terms: '[Terms of use]',
     privacy: 'Privacy policy',
     devBuild: 'Jotly · dev build',
     editSheet: 'Edit profile',

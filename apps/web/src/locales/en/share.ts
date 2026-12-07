@@ -111,7 +111,6 @@ const en: Shape<typeof vi> = {
     ctaDesktop: 'Write your own journal',
     ctaMobile: 'Write a journal',
     tagline: 'Jot it down, keep it forever.',
-    terms: '[Terms of use]',
     privacy: 'Privacy policy',
     opening: 'Opening page…',
     openError: "Couldn't open this page. Try reloading in a few minutes.",

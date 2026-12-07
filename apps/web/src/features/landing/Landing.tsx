@@ -194,7 +194,7 @@ function Holes({ className, rings }: { className?: string; rings?: boolean }) {
 }
 
 /** Hai trang sổ MẪU bên phải hero: trang hôm qua phía sau, trang hôm nay phía trước, chạm thử đổi điểm tại chỗ. */
-function HeroNotebook() {
+function HeroNotebook({ signed }: { signed: boolean }) {
   const t = useT()
   const [score, setScore] = useState<Score>(4)
   const name = scoreLabel(DEMO_ICON_SET, score)
@@ -218,7 +218,8 @@ function HeroNotebook() {
         <div className="flex items-center justify-between gap-3">
           <span className="flex flex-col">
             <span className="text-label text-ink-soft">{t('landing:hero.notebook.todayDate')}</span>
-            <span className="text-label">{t('landing:hero.notebook.todayName', { name })}</span>
+            {/* Đã đăng nhập: lời chào và số liệu bên trái là thật, nên trang này phải nói rõ là trang mẫu. */}
+            <span className="text-label">{t(signed ? 'landing:hero.notebook.sampleName' : 'landing:hero.notebook.todayName', { name })}</span>
           </span>
           <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-stroke bg-card shadow-sm">
             <span role="img" aria-label={t('landing:hero.notebook.scoreLabel', { score, name })} className="flex">
@@ -350,7 +351,7 @@ function Hero({ account, summary }: { account?: LandingAccount; summary?: HomeSu
           </p>
         </div>
         <div className="flex min-w-0 justify-end md:col-start-2 md:row-start-1 md:self-end min-[1180px]:col-start-3">
-          <HeroNotebook />
+          <HeroNotebook signed={Boolean(account)} />
         </div>
       </div>
     </section>
@@ -704,10 +705,7 @@ function SiteFooter() {
           <span className="text-label font-normal text-ink-soft">{t('landing:footer.tagline')}</span>
           <LanguageSwitch className="sm:hidden" />
           <div className="flex flex-wrap gap-5 text-label font-normal">
-            {/* Chờ nội dung điều khoản thật trước khi ra mắt. */}
-            <a href="#" className="link-underline">
-              {t('landing:footer.terms')}
-            </a>
+            {/* Link Điều khoản sử dụng thêm lại khi có nội dung thật (MVP Bước 14). */}
             <Link to="/privacy" className="link-underline">
               {t('landing:footer.privacy')}
             </Link>

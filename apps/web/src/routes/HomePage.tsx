@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import { saveErrorMessage, useSaveEntry } from '@/features/entry/entries'
 import { draftOf, toWrite } from '@/features/entry/entryDraft'
 import { useDay } from '@/features/entry/useDay'
@@ -27,6 +27,8 @@ export function HomePage() {
   const me = signedOut ? undefined : data
   const shareCount = useShareCount(Boolean(me))
   if (!me) return <Landing />
+  // Bỏ dở onboarding: chưa chọn múi giờ thì không cho chấm điểm nhanh ở đây (ngày có thể rơi sai).
+  if (!me.onboarded) return <Navigate to="/onboarding" replace />
   const p = toProfile(me)
   return (
     <SignedHome

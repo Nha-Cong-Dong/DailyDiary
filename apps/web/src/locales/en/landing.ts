@@ -65,6 +65,7 @@ const en: Shape<typeof vi> = {
       ariaLabel: 'Sample journal page, Sunday, Oct 18, 2026',
       todayDate: 'Sunday · Oct 18, 2026',
       todayName: 'Today · {{name}}',
+      sampleName: 'Sample page · {{name}}',
       scoreLabel: 'Score {{score}}, {{name}}',
       tapToChange: 'Tap to change the score',
       savedAt: 'Saved at 9:04 PM',
@@ -158,7 +159,6 @@ const en: Shape<typeof vi> = {
   },
   footer: {
     tagline: 'Tap to jot, open to look back.',
-    terms: '[Terms of use]',
     privacy: 'Privacy policy',
   },
 }

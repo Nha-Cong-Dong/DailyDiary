@@ -46,7 +46,8 @@ describe('Chi tiết một ngày trên điện thoại (B10)', () => {
     expect(screen.getByRole('link', { name: 'Về Dòng thời gian' })).toHaveAttribute('href', '/timeline')
 
     // Canvas B7/B10: xóa không hỏi lại (xóa mềm, còn Hoàn tác và Thùng rác).
-    fireEvent.click(screen.getByRole('button', { name: 'Xóa trang này' }))
+    // Nút cuối trang (nút cạnh Sửa cùng tên, chỉ hiện trên máy tính).
+    fireEvent.click(screen.getAllByRole('button', { name: 'Xóa trang này' }).at(-1)!)
     expect(screen.queryByRole('alertdialog')).toBeNull()
     const toast = await screen.findByText(/Đã chuyển trang ngày 18\/10 vào thùng rác/)
     expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: '/entries/2026-10-18' })

@@ -129,14 +129,14 @@ function DayPage({ entry, date, editTo, share, onDelete, onOpenPhoto }: DayPageP
           ) : null}
           <button
             type="button"
-            aria-label={t('entry:day.deleteAria')}
             onClick={onDelete}
             className={cn(
-              'lift-sm inline-flex size-10 cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-danger bg-card text-danger pointer-fine:hover:bg-danger-soft',
+              'lift-sm inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-danger bg-card px-3 text-sm font-semibold text-danger pointer-fine:hover:bg-danger-soft',
               focusRing,
             )}
           >
-            <Trash2 className="size-[18px]" aria-hidden="true" />
+            <Trash2 className="size-4" aria-hidden="true" />
+            {t('entry:day.deleteThis')}
           </button>
         </div>
       }
