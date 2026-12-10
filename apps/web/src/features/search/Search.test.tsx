@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SearchPage } from '@/routes/SearchPage'
 import { demoEntries } from '@/lib/demo'
 import { makeEntry, makeMe, mockApi, renderWithMe } from '@/test/withMe'
@@ -20,6 +20,15 @@ function demoStore() {
     ]),
   )
 }
+
+// "Trang gần đây" chỉ đọc tháng này và tháng trước: cố định ngày sát dữ liệu mẫu (trang mới nhất 2026-10-18).
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-10-18T14:00:00Z'))
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('Tìm kiếm khi chưa gõ (báo cáo rà thiết kế)', () => {
   it('gợi ý từ khóa hay dùng cỡ lớn và ba trang gần nhất', async () => {
