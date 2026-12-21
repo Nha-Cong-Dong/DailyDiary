@@ -35,7 +35,7 @@ function LockedBook() {
         />
         <path d="M44 88v8l4-3l4 3v-8" fill="#F1BD90" />
       </g>
-      <g className="origin-center animate-pop [animation-delay:650ms] [transform-box:fill-box]">
+      <g className="origin-center animate-pop [transform-box:fill-box]">
         <path d="M70 58v-6a8 8 0 0 1 16 0v6" />
         <rect x="64" y="57" width="28" height="22" rx="5" fill="#F1BD90" />
         <path d="M78 65v6" />
@@ -55,17 +55,17 @@ export function ShareOff() {
     <PublicFrame title={t('share:off.pageTitle')} cta={false}>
       <main className="flex flex-1 items-center justify-center px-[clamp(16px,4vw,40px)] pt-16 pb-20">
         <div className="flex max-w-[520px] flex-col items-center gap-4 text-center">
-          <div className="relative flex animate-rise items-center justify-center">
+          <div className="relative flex items-center justify-center">
             <span aria-hidden="true" className="absolute size-[200px] rounded-full border-[1.5px] border-dashed border-line-soft bg-sunk" />
             <span className="relative inline-flex">
               <LockedBook />
             </span>
           </div>
-          <h1 className="mt-3 animate-rise text-title text-balance [animation-delay:500ms]">{t('share:off.title')}</h1>
-          <p className="animate-rise text-body leading-[26px] text-pretty text-ink-soft [animation-delay:600ms]">
+          <h1 className="mt-3 text-title text-balance">{t('share:off.title')}</h1>
+          <p className="text-body leading-[26px] text-pretty text-ink-soft">
             {t('share:off.body')}
           </p>
-          <div className="mt-3 flex animate-rise flex-wrap items-center justify-center gap-x-[22px] gap-y-3.5 [animation-delay:700ms]">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-[22px] gap-y-3.5">
             <Link
               to="/"
               className={cn(

@@ -34,8 +34,7 @@ export function MonthCalendar({ data, iconSetId, today, selected, onSelect }: Mo
   const tail = (7 - ((lead + data.days.length) % 7)) % 7
   return (
     <div
-      className="flex animate-rise flex-col gap-2.5 rounded-[18px] border-[1.5px] border-stroke bg-card p-3 md:gap-3 md:rounded-[20px] md:p-[18px]"
-      style={{ animationDelay: '.15s' }}
+      className="flex flex-col gap-2.5 rounded-[18px] border-[1.5px] border-stroke bg-card p-3 md:gap-3 md:rounded-[20px] md:p-[18px]"
     >
       <div className="flex items-baseline justify-between max-md:hidden">
         <span className="font-heading text-[18px] leading-6 font-semibold">{monthLabel(data.month)}</span>
@@ -89,10 +88,6 @@ export function MonthCalendar({ data, iconSetId, today, selected, onSelect }: Mo
                 'relative min-h-[54px] pt-1 transition-[transform,border-color] duration-(--dur-fast) ease-out pointer-fine:hover:z-[2] pointer-fine:hover:-translate-y-0.5 active:translate-y-px motion-reduce:transform-none md:min-h-[60px]',
                 ring(d.kind === 'open', selected === d.day),
               )}
-              iconClassName="animate-pop"
-              iconStyle={{
-                animationDelay: `${(0.2 + (lead + d.day) * 0.014).toFixed(3)}s`,
-              }}
             />
           )
         })}

@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { cn } from '@/lib/utils'
 import type { Score } from '@/lib/catalog'
 import { MoodMark } from './MoodMark'
@@ -18,9 +17,8 @@ type CalendarCellProps = {
   label: string
   onClick?: () => void
   className?: string
-  /** Class/style cho vùng icon (ví dụ icon lần lượt hiện ra trên landing). */
+  /** Class cho vùng icon (con dấu ở màn Hôm nay). */
   iconClassName?: string
-  iconStyle?: CSSProperties
   /** Vị trí số ngày: 'bottom' (mặc định, landing, 7 ngày qua) hoặc 'top' (lịch tháng ở Dòng thời gian, thiết kế B8/B10). */
   numberPosition?: 'top' | 'bottom'
 }
@@ -41,7 +39,6 @@ export function CalendarCell({
   onClick,
   className,
   iconClassName,
-  iconStyle,
   numberPosition = 'bottom',
 }: CalendarCellProps) {
   const icon = size === 'md' ? 32 : 24
@@ -72,7 +69,7 @@ export function CalendarCell({
     <>
       {weekday ? <span className={cn('text-label', state === 'today' ? 'text-on-accent' : 'text-ink-soft')}>{weekday}</span> : null}
       {numberPosition === 'top' ? number : null}
-      <span className={cn('flex items-center justify-center', iconClassName)} style={{ width: icon, height: icon, ...iconStyle }}>
+      <span className={cn('flex items-center justify-center', iconClassName)} style={{ width: icon, height: icon }}>
         {score ? (
           <MoodMark iconSetId={iconSetId} score={score} subIcon={subIcon} size={icon} variant="plain" />
         ) : state === 'future' ? null : (

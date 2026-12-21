@@ -14,7 +14,7 @@ export function LastYearCard({ today }: { today: string }) {
   if (!data) return null
   const title = data.title?.trim() || data.content?.trim().slice(0, 80) || tr('timeline:lastYear.noContent')
   return (
-    <div className="animate-rise flex flex-wrap items-center justify-between gap-3 rounded-[20px] border-[1.5px] border-stroke bg-card p-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border-[1.5px] border-stroke bg-card p-4">
       <div className="min-w-0">
         <h2 className="text-sm font-semibold">{tr('timeline:lastYear.heading')}</h2>
         <p className="text-label text-ink-soft">
