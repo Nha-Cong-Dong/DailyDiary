@@ -6,6 +6,11 @@ const en: Shape<typeof vi> = {
   back: 'Profile',
   title: 'Letters to the future',
   intro: 'Write a letter to yourself on a later day. The content only opens on the date you chose.',
+  notice: {
+    title_one: 'A letter you wrote to yourself is ready to open',
+    title_other: '{{count}} letters you wrote to yourself are ready to open',
+    open: 'Open',
+  },
   loading: 'Loading letters…',
   loadError: "Letters couldn't be loaded, please try again",
   empty: 'No letters yet. Write your first one to your future self.',

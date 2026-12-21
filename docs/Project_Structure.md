@@ -85,7 +85,7 @@ dailydiary/
     │   │   │   ├── client.py         # AsyncMongoClient, dependency Db
     │   │   │   ├── collections.py    # tên collection
     │   │   │   ├── migrate.py        # python -m app.db.migrate
-    │   │   │   └── migrations/       # m0001_initial.py, m0002_user_icon_set_onboarded.py, m0003_share_links.py, m0004_entries_icon_set_norm.py, m0005_user_custom_flag_colors.py, m0006_user_avatar_key.py, m0007_entries_norm_backfill.py, m0008_feedback_emailed_at.py, m0009_deletion_log.py, m0010_social_journal.py, m0011_journal_requests.py, m0012_letters.py, m0013_journal_generation.py, m0014_user_reminder.py, m0015_user_reminder_token.py
+    │   │   │   └── migrations/       # m0001_initial.py, m0002_user_icon_set_onboarded.py, m0003_share_links.py, m0004_entries_icon_set_norm.py, m0005_user_custom_flag_colors.py, m0006_user_avatar_key.py, m0007_entries_norm_backfill.py, m0008_feedback_emailed_at.py, m0009_deletion_log.py, m0010_social_journal.py, m0011_journal_requests.py, m0012_letters.py, m0013_journal_generation.py, m0014_user_reminder.py, m0015_user_reminder_token.py, m0016_letter_notified_on.py
     │   │   ├── schemas/              # Pydantic, một file mỗi tài nguyên: XxxCreate/XxxUpdate/XxxOut (users.py, entries.py, photos.py, calendar.py, pixels.py, search.py, shares.py, account.py, feedback.py, social.py, letters.py)
     │   │   ├── services/             # nghiệp vụ + truy vấn MongoDB; tham số đầu là user_id (users.py, entries.py, photos.py, calendar.py, pixels.py, search.py, shares.py,
     │   │   │                         # account.py: xóa toàn bộ dữ liệu, xóa tài khoản, dọn kho; feedback.py;
@@ -161,7 +161,7 @@ dailydiary/
             │   │                     # sharedPhotoUpload.ts (ảnh presigned), components/ (FriendCodeCard, SocialSections, JournalDetail);
             │   │                     # route /social trong router.tsx + tab nav AppNav; test SocialPage.test.tsx
             │   ├── letters/          # Thư gửi tương lai (GĐ2 giữ chân): Letters.tsx (form + danh sách, niêm phong/đến hạn),
-            │   │                     # useLetters.ts (GET/POST/DELETE /letters), Letters.test.tsx; route /profile/letters
+            │   │                     # useLetters.ts (GET/POST/DELETE /letters), LetterNotice.tsx (thẻ báo ở Hôm nay), lettersSeen.ts (đã xem trên máy), test; route /profile/letters
             │   ├── feedback/         # form góp ý (FeedbackDialog, useSendFeedback); trang Hồ sơ ghép vào
             │   └── legal/            # trang pháp lý công khai: PrivacyPolicy.tsx (chính sách quyền riêng tư, đặc tả 4.1; email liên hệ)
             ├── components/
@@ -375,3 +375,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 48 | 21/12/2026 | Link tắt nhắc viết một chạm trong email (ADR 0008): migration `m0015_user_reminder_token.py`, `routers/reminders.py` (`POST /public/reminders/{token}/off`), web `features/profile/ReminderOff.tsx` + `routes/ReminderOffPage.tsx` (route `/r/:token`, ngoài khung app); tái sinh `openapi.json` + `schema.d.ts` |
 | 49 | 21/12/2026 | Gỡ bản trang chủ đã đăng nhập (đã chuyển `/` → `/today`): bỏ `features/landing/AccountMenu.tsx`, `useHomeSummary.ts`; `Landing`, `OneTapDemo`, `LookBack` chỉ còn bản cho khách; bỏ khóa i18n `landing:account.*`, `greeting.*` và các khóa chỉ dùng cho bản đăng nhập |
 | 50 | 22/12/2026 | Màn Hôm nay làm lại khoảnh khắc chấm điểm: `features/entry/components/WeekStrip.tsx` (7 ngày + chuỗi) thay `MonthStrip.tsx`; thêm `lib/flyTo.test.ts` |
+| 51 | 22/12/2026 | Nhắc viết thưa dần rồi dừng, báo thư gửi tương lai tới ngày mở: migration `m0016_letter_notified_on.py`, web `features/letters/LetterNotice.tsx`, `lettersSeen.ts` (+ test) |

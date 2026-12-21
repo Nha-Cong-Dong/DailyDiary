@@ -24,6 +24,7 @@ import { ConflictDialog } from './components/ConflictDialog'
 import { KeywordEditor } from './components/KeywordEditor'
 import { DayClock } from './components/DayClock'
 import { FirstVisitGuide } from './components/FirstVisitGuide'
+import { LetterNotice } from '@/features/letters/LetterNotice'
 import { LastYearCard } from '@/features/timeline/LastYearCard'
 import { WeekStrip } from './components/WeekStrip'
 import { toDayEntry, type DayEntry } from './entries'
@@ -165,6 +166,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] md:gap-8">
+      <LetterNotice today={today} />
       {!initial && recent?.last && wasAway(recent, today) ? (
         <aside className="flex items-center justify-between gap-3 rounded-[14px] border-[1.5px] border-stroke bg-sage-soft px-3.5 py-3 text-sm leading-5">
           <p>

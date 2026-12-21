@@ -5,7 +5,8 @@ Tên tác vụ:
 - `purge_trash`     dọn trang trong thùng rác quá hạn khôi phục, kèm ảnh và link chia sẻ (mỗi lần lịch chạy);
 - `backup_db`       sao lưu MongoDB lên kho sao lưu, giữ BACKUP_KEEP bản (chu kỳ BACKUP_DB_INTERVAL_HOURS);
 - `backup_photos`   sao chép tăng dần kho ảnh sang kho sao lưu (chu kỳ BACKUP_PHOTOS_INTERVAL_HOURS);
-- `send_reminders`  email nhắc viết cho người đã tới giờ nhắc mà hôm nay chưa ghi (mỗi lần lịch chạy);
+- `send_reminders`  email nhắc viết cho người đã tới giờ nhắc mà hôm nay chưa ghi, và email báo thư gửi
+  tương lai vừa đến ngày mở (mỗi lần lịch chạy);
 - `restore_db`      khôi phục một bản sao lưu: `restore_db --target <db> [--key <key>] [--force]`.
 
 `backup_db --if-due` / `backup_photos --if-due` (dùng trong lịch GitHub Actions): chỉ chạy khi lần sao lưu gần
@@ -32,7 +33,7 @@ from app.jobs.backup_photos import backup_photos, last_photo_backup
 from app.jobs.blobstore import make_backup_store, make_photo_store
 from app.services.account import purge_pending
 from app.services.maintenance import purge_trash
-from app.services.reminders import send_due_reminders
+from app.services.reminders import send_due_letters, send_due_reminders
 
 NOT_CONFIGURED = "Chưa cấu hình kho sao lưu (BACKUP_S3_BUCKET trống), bỏ qua."
 # Cho phép sớm hơn chu kỳ một chút: lịch chạy phút 17 mỗi giờ nhưng thực tế xê dịch vài phút; không có độ
@@ -83,11 +84,14 @@ async def _send_reminders(_: argparse.Namespace) -> int:
         return 0
     client = make_client(settings.mongodb_uri)
     try:
-        r = await send_due_reminders(client[settings.mongodb_db], datetime.now(UTC))
+        now = datetime.now(UTC)
+        r = await send_due_reminders(client[settings.mongodb_db], now)
+        letters = await send_due_letters(client[settings.mongodb_db], now)
     finally:
         await client.close()
     print(f"Nhắc viết: gửi {r.sent} thư, lỗi {r.failed}.")
-    return 1 if r.failed else 0
+    print(f"Thư gửi tương lai: báo {letters.sent} người, lỗi {letters.failed}.")
+    return 1 if r.failed or letters.failed else 0
 
 
 async def _backup_db(args: argparse.Namespace) -> int:

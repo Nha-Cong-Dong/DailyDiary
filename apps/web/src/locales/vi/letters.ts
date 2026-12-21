@@ -3,6 +3,7 @@ export default {
   back: 'Hồ sơ',
   title: 'Thư gửi tương lai',
   intro: 'Viết thư cho bản thân ở một ngày sau. Nội dung chỉ mở ra đúng ngày bạn hẹn.',
+  notice: { title_other: '{{count}} lá thư bạn gửi cho mình đã tới ngày mở', open: 'Mở thư' },
   loading: 'Đang tải thư…',
   loadError: 'Chưa tải được thư, vui lòng thử lại',
   empty: 'Chưa có lá thư nào. Viết thư đầu tiên cho tương lai của bạn nhé.',

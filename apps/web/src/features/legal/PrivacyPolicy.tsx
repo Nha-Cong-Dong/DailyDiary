@@ -11,7 +11,7 @@ import { tierLimits } from '@/lib/limits'
  * Chưa được rà soát pháp lý: làm trước khi ra mắt công khai (đặc tả 4.1, mục Pháp lý).
  */
 export const CONTACT_EMAIL = 'bachvuongtri@gmail.com'
-const UPDATED = '30/11/2026'
+const UPDATED = '22/12/2026'
 const MIN_AGE = 16
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -115,7 +115,12 @@ export function PrivacyPolicy() {
             <li>Gửi một email xác nhận khi tài khoản của bạn đã được xóa. Jotly không gửi email quảng cáo.</li>
             <li>
               Nếu bạn bật <strong>nhắc viết</strong> (Hồ sơ): gửi tối đa một email mỗi ngày vào giờ bạn chọn, chỉ khi hôm đó
-              bạn chưa ghi. Thư không chứa gì từ nhật ký. Tắt trong Hồ sơ lúc nào cũng được.
+              bạn chưa ghi. Lâu không mở Jotly (theo lần hoạt động) thì nhắc thưa dần rồi dừng. Thư không chứa gì từ nhật
+              ký. Tắt trong Hồ sơ lúc nào cũng được.
+            </li>
+            <li>
+              Nếu bạn viết <strong>thư gửi tương lai</strong>: gửi một email báo khi thư tới ngày mở. Email không chứa nội
+              dung thư.
             </li>
             <li>Giữ dịch vụ an toàn: chống lạm dụng (giới hạn số lần gọi), sao lưu để khôi phục khi có sự cố.</li>
           </List>
@@ -151,7 +156,7 @@ export function PrivacyPolicy() {
             <li>
               Jotly dùng các nhà cung cấp hạ tầng sau để chạy dịch vụ. Dữ liệu có thể được lưu ở máy chủ ngoài Việt Nam:
               <ul className="mt-2 flex list-[circle] flex-col gap-1.5 pl-5">
-                <li>Google: đăng nhập; gửi email (góp ý, xác nhận xóa tài khoản, nhắc viết nếu bạn bật).</li>
+                <li>Google: đăng nhập; gửi email (góp ý, xác nhận xóa tài khoản, nhắc viết nếu bạn bật, báo thư gửi tương lai tới ngày mở).</li>
                 <li>Máy chủ ứng dụng (API): do Jotly tự vận hành, kết nối ra Internet qua Cloudflare.</li>
                 <li>MongoDB Atlas: cơ sở dữ liệu (Singapore).</li>
                 <li>Cloudflare: phục vụ trang web, chuyển tiếp kết nối tới máy chủ ứng dụng và lưu ảnh (kho ảnh R2).</li>

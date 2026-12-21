@@ -62,7 +62,7 @@ const en: Shape<typeof vi> = {
   reminder: { off: { title: 'Turn off writing reminders?', body: 'Jotly will stop emailing you writing reminders. You can turn them back on in Profile.', button: 'Turn off reminders', done: 'Reminders are off', doneBody: 'You will not get more reminder emails. Turn them back on in Profile if you like.', invalid: 'This link no longer works. You can turn reminders off in Profile.', error: 'Could not turn them off. Please try again.', home: 'Open Jotly' },
     label: 'Email reminder',
     at: 'Remind me at',
-    hintOn: 'Only sent when you have not written that day, at most one email a day.',
+    hintOn: 'Only sent when you have not written that day, at most one email a day. If you stay away, reminders thin out and then stop.',
     hintOff: 'Turn on to get one email at the hour you choose, on days you have not written.',
   },
   timeZone: {

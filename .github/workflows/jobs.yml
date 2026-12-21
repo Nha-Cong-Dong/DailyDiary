@@ -4,7 +4,8 @@ name: Jobs
 # thường (có ngày chỉ 4–8 tiếng một lần), nên mỗi lần chạy làm đủ 5 tác vụ và hai tác vụ sao lưu tự tính hạn theo
 # bản sao lưu thật trong kho (`--if-due`), không theo giờ chạy:
 #   purge_accounts, purge_trash   mỗi lần chạy (rẻ, chạy lại không sao)
-#   send_reminders                mỗi lần chạy: nhắc người đã tới giờ nhắc mà hôm nay chưa ghi (mỗi ngày tối đa một thư)
+#   send_reminders                mỗi lần chạy: nhắc người đã tới giờ nhắc mà hôm nay chưa ghi (mỗi ngày tối đa một thư),
+#                                 và báo thư gửi tương lai tới ngày mở
 #   backup_db --if-due            khi bản DB mới nhất cũ hơn BACKUP_DB_INTERVAL_HOURS (mặc định 8 giờ)
 #   backup_photos --if-due        khi lượt sao lưu ảnh gần nhất cũ hơn BACKUP_PHOTOS_INTERVAL_HOURS (mặc định 24 giờ)
 # Repo công khai không có commit 60 ngày thì GitHub tự tắt lịch (bật lại ở tab Actions).

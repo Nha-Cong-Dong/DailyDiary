@@ -32,6 +32,7 @@ from app.db.migrations import (
     m0013_journal_generation,
     m0014_user_reminder,
     m0015_user_reminder_token,
+    m0016_letter_notified_on,
 )
 
 MIGRATIONS = [
@@ -50,6 +51,7 @@ MIGRATIONS = [
     m0013_journal_generation,
     m0014_user_reminder,
     m0015_user_reminder_token,
+    m0016_letter_notified_on,
 ]
 
 

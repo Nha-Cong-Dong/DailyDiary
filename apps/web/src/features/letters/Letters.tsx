@@ -1,5 +1,5 @@
 import { ArrowLeft, Lock, Mail, Send, Trash2 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import type { components } from '@/api/schema'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -10,6 +10,7 @@ import { useMe } from '@/lib/profile'
 import { browserTimeZone, todayIn } from '@/lib/date'
 import { intlLocale, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { markLettersSeen } from './lettersSeen'
 import { useCreateLetter, useDeleteLetter, useLetters } from './useLetters'
 
 const focusRing = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus'
@@ -22,6 +23,11 @@ export function Letters() {
   const t = useT()
   const { data, isPending, isError } = useLetters()
   const letters = data ?? []
+  const { data: me } = useMe()
+  const loaded = Boolean(data && me)
+  useEffect(() => {
+    if (loaded && me) markLettersSeen(todayIn(me.timezone))
+  }, [loaded, me])
 
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5">

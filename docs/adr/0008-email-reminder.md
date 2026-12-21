@@ -29,4 +29,9 @@ viết (thông báo đẩy, email dự phòng)". Hạ tầng email (SMTP, `core/
 - Thư có link tắt một chạm: mỗi người có `users.reminder_token` ngẫu nhiên (đặt lần gửi đầu, migration `m0015`),
   trang công khai `/r/:token` có nút bấm gọi `POST /public/reminders/{token}/off` (POST để máy quét link của hộp thư
   không tắt hộ). Mã chỉ cho phép tắt nhắc, không đọc hay đổi gì khác; sai mã trả 404.
+- **Bổ sung 22/12/2026 — thưa dần:** người không mở Jotly nữa (`users.last_active`) chỉ được nhắc ở ngày 0–3, 7, 14, 30
+  kể từ lần cuối, rồi im cho tới khi quay lại. Không cần trường mới: mốc đã nhắc suy ra từ `reminder_sent_on`.
+- **Bổ sung 22/12/2026 — thư gửi tương lai:** cùng tác vụ `send_reminders` gửi một email khi thư tới ngày mở, từ 8 giờ
+  sáng địa phương, mỗi thư một lần (`letters.notified_on`, migration `m0016`), không phụ thuộc công tắc nhắc viết vì
+  chính người dùng đã hẹn ngày. Thư quá hạn hơn 7 ngày mà chưa báo thì thôi.
 - Muốn nhắc chính xác từng phút hoặc qua thông báo đẩy: ADR mới.

@@ -47,7 +47,8 @@ Người dùng từ 16 tuổi.
   mỗi người tối đa một mục mỗi ngày, chế độ cùng viết hoặc luân phiên, chuỗi và badge đồng bộ. **Nhật ký cá nhân
   không đổi**: không ai đọc được `entries` của người khác. Kế hoạch đầy đủ: [`Social_Plan.md`](Social_Plan.md).
 - **Ngày này năm trước** (Dòng thời gian và Hôm nay) và **thư gửi tương lai** (chưa phát hành).
-- **Nhắc viết qua email** (ADR 0008): giờ địa phương người dùng chọn, chỉ khi hôm đó chưa ghi, tối đa một thư/ngày.
+- **Nhắc viết qua email** (ADR 0008): giờ địa phương người dùng chọn, chỉ khi hôm đó chưa ghi, tối đa một thư/ngày; lâu không
+  mở Jotly thì nhắc thưa dần (ngày 0–3, 7, 14, 30) rồi dừng.
 
 ### 2.2. Không có
 
@@ -217,8 +218,8 @@ email người gửi, Reply-To = người gửi; form ghi rõ). Gửi thư lỗi
 - **Ngày này năm trước:** thẻ ở Dòng thời gian, chỉ hiện khi có trang đúng ngày này năm ngoái (29/2 → 28/2); mở sang
   trang ngày đó.
 - **Thư gửi tương lai** (`/profile/letters`): chỉ chữ (độ dài tối đa như nội dung nhật ký), hẹn mở sau hôm nay, **tối
-  đa 1 thư mỗi ngày**. Trước ngày hẹn API không trả nội dung; "đến hạn" tính theo múi giờ hồ sơ lúc đọc, không gửi
-  thông báo. Xóa là xóa hẳn. Xóa tài khoản xóa thư; **Xóa toàn bộ dữ liệu hiện giữ lại thư**.
+  đa 1 thư mỗi ngày**. Trước ngày hẹn API không trả nội dung; "đến hạn" tính theo múi giờ hồ sơ lúc đọc; tới ngày
+  mở thì báo một email (từ 8 giờ sáng địa phương, không chứa nội dung) và một thẻ ở màn Hôm nay. Xóa là xóa hẳn. Xóa tài khoản xóa thư; **Xóa toàn bộ dữ liệu hiện giữ lại thư**.
 
 ---
 
@@ -359,8 +360,8 @@ khung ban đầu: [`Project_Structure.md`](Project_Structure.md) (nguồn duy nh
 - `_id`/khóa tham chiếu là UUID (BSON subtype 4); thời gian BSON date UTC; `entry_date` là **chuỗi** `"YYYY-MM-DD"`.
 - Không transaction nhiều document; xóa tài khoản viết theo thứ tự, chạy lại được.
 - Validator `$jsonSchema` kiểm tra cấu trúc; giới hạn độ dài/số lượng kiểm tra ở backend theo `limits.json`.
-- Migration `python -m app.db.migrate`: chỉ tiến, chạy lại an toàn, lịch sử trong `_migrations` — code có **0001–0015**;
-  production mới chạy 0001–0009 (0010–0015 phải chạy trước khi merge nhánh xã hội).
+- Migration `python -m app.db.migrate`: chỉ tiến, chạy lại an toàn, lịch sử trong `_migrations` — code có **0001–0016**;
+  production mới chạy 0001–0009 (0010–0016 phải chạy trước khi merge nhánh xã hội).
 
 ```
 users
@@ -425,7 +426,8 @@ journal_requests -- lời mời mở sổ chung
 
 letters         -- thư gửi tương lai
   _id uuid · user_id uuid · content string · reveal_date, authored_date "YYYY-MM-DD" · created_at date
-  UNIQUE (user_id, authored_date) · INDEX (user_id, reveal_date)
+  notified_on "YYYY-MM-DD"? (đã gửi email báo tới ngày mở)
+  UNIQUE (user_id, authored_date) · INDEX (user_id, reveal_date), (reveal_date)
 ```
 
 ### 5.5. API
@@ -524,7 +526,7 @@ hạn · `1` lỗi · `2` sai cú pháp.
 | -------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `purge_accounts`                             | mỗi lần chạy             | Hoàn tất xóa tài khoản (kho, hồ sơ), gửi email xác nhận                                                   |
 | `purge_trash`                                | mỗi lần chạy             | Xóa hẳn trang quá 30 ngày trong thùng rác (ảnh → link → trang) và mục chung đã xóa quá hạn (ảnh → mục); kho lỗi thì giữ lại; ghi `deletion_log` |
-| `send_reminders`                             | mỗi lần chạy             | Email nhắc viết cho người đã tới giờ nhắc (giờ địa phương) mà hôm nay chưa ghi; mỗi người tối đa một thư/ngày; thiếu SMTP thì bỏ qua (ADR 0008) |
+| `send_reminders`                             | mỗi lần chạy             | Email nhắc viết cho người đã tới giờ nhắc (giờ địa phương) mà hôm nay chưa ghi; mỗi người tối đa một thư/ngày, vắng lâu thì thưa dần rồi dừng; báo thư gửi tương lai tới ngày mở; thiếu SMTP thì bỏ qua (ADR 0008) |
 | `backup_db --if-due`                         | 8 giờ một lần            | Mọi collection → `.tar.gz` ở `db/YYYY/MM/DD/…`; giữ `BACKUP_KEEP` = 21; hạn tính từ tên bản mới nhất      |
 | `backup_photos --if-due`                     | 24 giờ một lần           | Chép tăng dần ảnh (cả ảnh đại diện) sang `photos/`; ảnh mất ở kho chính > 7 ngày thì xóa bản sao; lượt không lỗi ghi mốc `state/backup_photos.json` |
 | `restore_db --target <db> [--key] [--force]` | khi cần                  | Chạy migration rồi nạp vào DB khác; từ chối DB đang chạy hoặc có dữ liệu nếu không `--force`              |
