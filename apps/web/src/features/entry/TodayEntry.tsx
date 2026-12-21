@@ -16,7 +16,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { flagName, type Score } from '@/lib/catalog'
 import type { DraftFields } from '@/lib/storage'
 import { addDays, longDateLabel, timeIn, todayIn, useNow } from '@/lib/date'
-import { flyTo } from '@/lib/flyTo'
 import { photoAccept } from '@/lib/image'
 import { tierLimits } from '@/lib/limits'
 import { useMe, useProfile } from '@/lib/profile'
@@ -33,9 +32,6 @@ import { useAutosave } from './useAutosave'
 import { useDay } from './useDay'
 import { useRecentDays, wasAway } from './useRecentDays'
 import { t as i18nT, useT } from '@/lib/i18n'
-
-/** Cỡ icon lúc con dấu bắt đầu đập xuống (px): icon ô ngày 32 × 1,7 của jot-stamp-down; icon bay tới đúng cỡ này. */
-const STAMP_FROM = 54
 
 const chipClass =
   'press inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-stroke px-3 text-[13px] font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-70 sm:h-9 sm:text-sm pointer-fine:hover:bg-secondary'
@@ -90,8 +86,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
   const [title, setTitle] = useState(initial?.title ?? '')
   const [content, setContent] = useState(initial?.content ?? '')
   const [keywords, setKeywords] = useState<string[]>(initial?.keywords ?? [])
-  // Icon đã bay tới ô hôm nay chưa (mở lại trang đã ghi thì coi như rồi), và có phải vừa chấm trên màn này không.
-  const [landed, setLanded] = useState(initial !== null)
+  // Vừa chấm trên màn này: đóng dấu vào ô hôm nay. Mở lại trang đã ghi thì đứng yên.
   const [picked, setPicked] = useState(false)
   const [showSub, setShowSub] = useState(false)
   const [showFlag, setShowFlag] = useState(false)
@@ -127,8 +122,6 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
     reorderPhotos(today, ids).then((next) => syncPhotos(toDayEntry(next).photos), () => {})
   }, [uploads.uploading, tileOrder, serverOrder, today, syncPhotos])
   const photoInput = useRef<HTMLInputElement>(null)
-  const picker = useRef<HTMLDivElement>(null)
-  const todayCell = useRef<HTMLDivElement>(null)
   const photoCount = uploads.tiles.filter(countsTowardLimit).length
 
   const autosave = useAutosave({
@@ -153,12 +146,6 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
 
   // Chấm (hoặc đổi) điểm: lưu ngay, cùng các trường đang có.
   function pick(next: Score) {
-    // Lần chấm đầu trong ngày: icon vừa chọn bay vào ô hôm nay rồi mới đóng dấu. Đổi điểm sau đó thì đóng dấu ngay.
-    if (!score && !record) {
-      const icon = picker.current?.querySelector(`[data-score="${next}"] svg`) ?? null
-      const width = icon?.getBoundingClientRect().width || STAMP_FROM
-      void flyTo(icon, todayCell.current, { scale: STAMP_FROM / width, duration: 260 }).then(() => setLanded(true))
-    }
     setPicked(true)
     setScore(next)
     void autosave.saveNow({ score: next, sub_icon: sub, flag_color: flag, title, content, keywords })
@@ -192,7 +179,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
             {t('entry:today.question')}
           </h1>
         </div>
-        <div ref={picker} role="group" aria-label={t('entry:today.scoreGroup')}>
+        <div role="group" aria-label={t('entry:today.scoreGroup')}>
           <ScorePicker
             iconSetId={iconSetId}
             value={score}
@@ -209,12 +196,11 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
         <WeekStrip
           today={today}
           iconSetId={iconSetId}
-          todayScore={landed ? score : null}
+          todayScore={score}
           todaySub={sub}
           joined={me ? todayIn(timeZone, new Date(me.joined_at)) : today}
           stamp={picked}
           recent={recent}
-          todayCellRef={todayCell}
         />
         <SyncStatus
           // Lần lưu đầu (vừa chấm điểm) đọc là "Đã ghi lại hôm nay lúc…"; các lần sau mới là "Đã lưu lúc…".

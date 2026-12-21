@@ -19,7 +19,6 @@ type ScorePickerProps = {
 /**
  * Năm nút chấm điểm 1–5. Mỗi nút viền mực, bóng cứng 2px; ấn thì lún hết bóng, mục đang chọn giữ thế lún, nền
  * lavender-soft. Đặt trong <fieldset><legend> (hoặc role="group" + aria-label) để có nhãn nhóm.
- * Mỗi nút có `data-score`, để lib/flyTo tìm icon vừa chọn: `root.querySelector('[data-score="4"] svg')`.
  */
 export function ScorePicker({
   iconSetId,
@@ -42,7 +41,6 @@ export function ScorePicker({
             type="button"
             aria-label={t('components:score.aria', { score, label })}
             aria-pressed={on}
-            data-score={score}
             onClick={() => onChange(score)}
             className={cn(
               'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border-[1.5px] border-stroke text-ink outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus',

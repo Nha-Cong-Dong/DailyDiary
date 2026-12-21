@@ -179,7 +179,7 @@ dailydiary/
             │                         # khung công khai (PlainFrame: 404/lỗi khi chưa đăng nhập)
             ├── lib/                  # query.ts, limits.ts, utils.ts, catalog.ts (icons/cờ từ shared/),
             │                         # theme.ts (Sáng / Tối / Hệ thống / Theo giờ), date.ts (ngày theo múi giờ hồ sơ),
-            │                         # motion.ts (đường cong, thời lượng, giảm chuyển động, withViewTransition), flyTo.ts (icon bay vào ô hôm nay),
+            │                         # motion.ts (đường cong, thời lượng, giảm chuyển động, withViewTransition),
             │                         # profile.ts (GET/PATCH /me), session.ts (đăng xuất, đăng nhập thử), text.ts (bỏ dấu, tô sáng),
             │                         # demo.ts (dữ liệu mẫu chỉ cho dev, bỏ khi có API; ?demo=empty xem màn trống; demoWrite lưu tạm trong tab),
             │                         # i18n.ts (i18next: ngôn ngữ vi/en lưu ở localStorage, t cho code ngoài component, useT/useLanguage cho component; tiếng Anh tải riêng), rich.tsx (chữ dịch có thẻ <b> giữa câu), image.ts (kiểm tra loại/kích thước, nén WebP + ảnh thu nhỏ: preparePhoto/prepareAvatar), online.ts (trạng thái mạng), serverWake.ts (nhận ra request chậm khi máy chủ ngủ dậy, chờ máy chủ thức trước khi sang Google);
@@ -376,3 +376,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 49 | 21/12/2026 | Gỡ bản trang chủ đã đăng nhập (đã chuyển `/` → `/today`): bỏ `features/landing/AccountMenu.tsx`, `useHomeSummary.ts`; `Landing`, `OneTapDemo`, `LookBack` chỉ còn bản cho khách; bỏ khóa i18n `landing:account.*`, `greeting.*` và các khóa chỉ dùng cho bản đăng nhập |
 | 50 | 22/12/2026 | Màn Hôm nay làm lại khoảnh khắc chấm điểm: `features/entry/components/WeekStrip.tsx` (7 ngày + chuỗi) thay `MonthStrip.tsx`; thêm `lib/flyTo.test.ts` |
 | 51 | 22/12/2026 | Nhắc viết thưa dần rồi dừng, báo thư gửi tương lai tới ngày mở: migration `m0016_letter_notified_on.py`, web `features/letters/LetterNotice.tsx`, `lettersSeen.ts` (+ test) |
+| 52 | 22/12/2026 | Con dấu ở màn Hôm nay đóng tại chỗ, không bay nữa: xóa `lib/flyTo.ts`, `lib/flyTo.test.ts` |

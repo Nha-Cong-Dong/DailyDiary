@@ -1,4 +1,3 @@
-import type { RefObject } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CalendarCell } from '@/components/diary/CalendarCell'
 import { DayMorph } from '@/components/diary/DayMorph'
@@ -11,7 +10,7 @@ import type { RecentDaysData } from '../useRecentDays'
 type WeekStripProps = {
   today: DateString
   iconSetId: string
-  /** Điểm và sub icon của hôm nay; null khi chưa chấm hoặc icon còn đang bay tới. */
+  /** Điểm và sub icon của hôm nay; null khi chưa chấm. */
   todayScore: Score | null
   todaySub: string | null
   /** Ngày bắt đầu dùng Jotly: ngày trống trước đó để trơn, không mời ghi bù. */
@@ -19,15 +18,13 @@ type WeekStripProps = {
   /** Người dùng vừa chấm trên màn này: đóng dấu vào ô hôm nay. Mở lại trang đã ghi thì đứng yên. */
   stamp: boolean
   recent?: RecentDaysData
-  /** Ô hôm nay, để icon vừa chấm bay vào (lib/flyTo). */
-  todayCellRef?: RefObject<HTMLDivElement | null>
 }
 
 /**
  * Bảy ngày qua kèm chuỗi, nằm ngay dưới hàng chấm điểm để luôn thấy ô hôm nay nhận con dấu. Ngày đã ghi mở trang ngày;
  * ngày trống chạm để ghi bù.
  */
-export function WeekStrip({ today, iconSetId, todayScore, todaySub, joined, stamp, recent, todayCellRef }: WeekStripProps) {
+export function WeekStrip({ today, iconSetId, todayScore, todaySub, joined, stamp, recent }: WeekStripProps) {
   const t = useT()
   const navigate = useNavigate()
   const done = todayScore !== null
@@ -93,7 +90,7 @@ export function WeekStrip({ today, iconSetId, todayScore, todaySub, joined, stam
             />
           )
           return (
-            <div key={date} role="listitem" ref={isToday ? todayCellRef : undefined}>
+            <div key={date} role="listitem">
               {isToday ? <DayMorph date={date}>{cell}</DayMorph> : cell}
             </div>
           )
