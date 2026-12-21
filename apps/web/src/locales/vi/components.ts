@@ -99,7 +99,8 @@ export default {
   nav: {
     today: 'Hôm nay',
     timeline: 'Dòng thời gian',
-    pixels: 'Year in Pixels',
+    timelineShort: 'Theo tháng',
+    pixels: 'Cả năm',
     pixelsShort: 'Cả năm',
     social: 'Bạn bè',
     socialShort: 'Bạn bè',

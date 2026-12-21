@@ -49,14 +49,14 @@ describe('TodayEntry', () => {
     if (puts.length > 1) expect(puts[1].body).toMatchObject({ updated_at: expect.any(String) })
   })
 
-  it('mở màn khi hôm nay đã ghi thì hiện lại điểm và chữ đã lưu; Lưu gửi kèm updated_at', async () => {
+  it('mở màn khi hôm nay đã ghi thì hiện lại điểm và chữ đã lưu; Lưu ngay gửi kèm updated_at', async () => {
     const today = todayIn('Asia/Ho_Chi_Minh')
     const calls = mockApi(makeMe(), { [today]: makeEntry(today, { score: 3, title: 'Sáng mưa' }) })
     renderToday()
     expect(await screen.findByDisplayValue('Sáng mưa')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Điểm 3, Nụ' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.change(screen.getByLabelText('Nội dung'), { target: { value: 'Ở nhà đọc sách.' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu ngay' }))
     expect(await screen.findByText(/^Đã lưu lúc/)).toBeInTheDocument()
     expect(calls.find((c) => c.method === 'PUT')!.body).toMatchObject({
       title: 'Sáng mưa',

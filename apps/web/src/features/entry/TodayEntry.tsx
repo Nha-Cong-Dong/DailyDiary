@@ -22,6 +22,8 @@ import { useProfile } from '@/lib/profile'
 import { ConflictDialog } from './components/ConflictDialog'
 import { KeywordEditor } from './components/KeywordEditor'
 import { DayClock } from './components/DayClock'
+import { FirstVisitGuide } from './components/FirstVisitGuide'
+import { LastYearCard } from '@/features/timeline/LastYearCard'
 import { MonthStrip } from './components/MonthStrip'
 import { toDayEntry, type DayEntry } from './entries'
 import { deletePhoto, makeUploadPhoto, reorderPhotos } from './uploadPhoto'
@@ -33,7 +35,7 @@ import { useT } from '@/lib/i18n'
 /**
  * Màn "Hôm nay" (thiết kế B6, Jotly 1.1): dải 24 giờ, chấm điểm trước, các trường khác mở ra sau và đều không bắt buộc.
  * Chấm điểm là lưu ngay (PUT /entries/{hôm nay}); các trường khác tự lưu (nháp sau 1 s, máy chủ sau 4 s, F-06);
- * nút Lưu chỉ để lưu ngay.
+ * nút Lưu ngay chỉ để lưu ngay.
  */
 export function TodayEntry() {
   const t = useT()
@@ -269,11 +271,12 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
 
           <div className="flex flex-col gap-3 border-line-soft pt-0 md:flex-row-reverse md:items-center md:justify-between md:border-t-[1.5px] md:border-dashed md:pt-[18px]">
             <Button
+              variant="outline"
               onClick={() => void autosave.flush()}
               disabled={autosave.status.kind === 'saving'}
               className="h-12 md:h-11 md:px-[22px]"
             >
-              {autosave.status.kind === 'saving' ? t('entry:saving') : t('entry:save')}
+              {autosave.status.kind === 'saving' ? t('entry:saving') : t('entry:today.saveNow')}
             </Button>
             <span className="text-center text-xs leading-[18px] text-ink-soft tabular-nums md:text-[13px] md:leading-5">
               {scoredAt ? t('entry:today.created', { time: timeIn(timeZone, scoredAt) }) : null}
@@ -284,6 +287,9 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
       ) : null}
 
       <ConflictDialog conflict={autosave.conflict} onKeepMine={autosave.keepMine} onTakeTheirs={autosave.takeTheirs} />
+
+      <LastYearCard today={today} />
+      <FirstVisitGuide />
 
       <MonthStrip
         today={today}

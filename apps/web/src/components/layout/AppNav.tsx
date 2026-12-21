@@ -11,7 +11,7 @@ import { useT } from '@/lib/i18n'
 // Khung app theo thiết kế B6.
 const ITEMS = [
   { to: '/today', label: 'components:nav.today', short: 'components:nav.today', icon: Pencil },
-  { to: '/timeline', label: 'components:nav.timeline', short: 'components:nav.timeline', icon: List },
+  { to: '/timeline', label: 'components:nav.timeline', short: 'components:nav.timelineShort', icon: List },
   { to: '/pixels', label: 'components:nav.pixels', short: 'components:nav.pixelsShort', icon: LayoutGrid },
   { to: '/social', label: 'components:nav.social', short: 'components:nav.socialShort', icon: HeartHandshake },
 ] as const

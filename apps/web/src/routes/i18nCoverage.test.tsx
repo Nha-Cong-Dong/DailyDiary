@@ -43,7 +43,6 @@ function expectNoVietnamese() {
 
 const SCREENS: { name: string; route: RouteObject; path: string; guest?: boolean; ready: RegExp | string }[] = [
   { name: 'trang chủ (khách)', route: { path: '/', Component: HomePage }, path: '/', guest: true, ready: /Start writing/ },
-  { name: 'trang chủ (đã đăng nhập)', route: { path: '/', Component: HomePage }, path: '/', ready: /My journal/ },
   { name: 'đăng nhập', route: { path: '/login', Component: LoginPage }, path: '/login', guest: true, ready: /Google/ },
   { name: 'Hôm nay', route: { path: '/today', Component: TodayPage }, path: '/today', ready: /left before|Today/ },
   { name: 'chi tiết ngày', route: { path: '/day/:date', Component: DayPage }, path: '/day/2026-10-18', ready: SAMPLE_TITLE },

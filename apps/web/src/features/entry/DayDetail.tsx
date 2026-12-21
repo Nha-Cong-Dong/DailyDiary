@@ -315,13 +315,19 @@ export function DayDetail({ date, share }: { date: string; share?: DayShareContr
       ) : (
         <div className="flex animate-rise flex-col gap-4">
           <DayPage entry={entry} date={date} editTo={editTo} share={share} onDelete={remove} onOpenPhoto={() => setPhoto(0)} />
-          {/* Điện thoại: Xóa nằm dưới trang thay cho nút thùng rác trên hàng nút. */}
+          {/* Điện thoại: Sửa là việc chính dưới trang; Xóa lùi thành nút chữ (vẫn hoàn tác được 6 giây, có thùng rác). */}
+          <Button asChild className="h-12 md:hidden">
+            <Link to={editTo}>
+              <Pencil aria-hidden="true" />
+              {t('entry:day.editAria')}
+            </Link>
+          </Button>
           <button
             type="button"
             onClick={remove}
             disabled={deleteEntry.isPending}
             className={cn(
-              'press inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[12px] border-[1.5px] border-danger text-sm font-semibold text-danger md:hidden',
+              'press inline-flex h-11 cursor-pointer items-center justify-center gap-2 self-center rounded-[12px] px-3 text-sm font-medium text-danger md:hidden',
               focusRing,
             )}
           >
@@ -330,6 +336,12 @@ export function DayDetail({ date, share }: { date: string; share?: DayShareContr
           </button>
         </div>
       )}
+
+      {/* Điện thoại: sang ngày trước / sau (máy tính có ở hàng trên). */}
+      <nav aria-label={t('entry:day.neighbors')} className="flex justify-between gap-2 md:hidden">
+        <DayStep date={prev} dir="prev" disabled={false} />
+        <DayStep date={next} dir="next" disabled={next > today} />
+      </nav>
 
       {entry ? <PhotoViewer photos={entry.photos} index={photo} onIndexChange={setPhoto} /> : null}
 
