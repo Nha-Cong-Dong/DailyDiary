@@ -1591,6 +1591,8 @@ export interface components {
             joined_at: string;
             /** Onboarded */
             onboarded: boolean;
+            /** Reminder Hour */
+            reminder_hour: number | null;
             /** Timezone */
             timezone: string;
         };
@@ -1612,6 +1614,8 @@ export interface components {
             icon_set_id?: string | null;
             /** Onboarded */
             onboarded?: true | null;
+            /** Reminder Hour */
+            reminder_hour?: number | null;
             /** Timezone */
             timezone?: string | null;
         };

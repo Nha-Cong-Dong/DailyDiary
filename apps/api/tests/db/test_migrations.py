@@ -197,3 +197,23 @@ async def test_m0006_avatar_key_validator(db):
     await db[c.USERS].insert_one(user)
     with pytest.raises(WriteError):
         await db[c.USERS].insert_one({**user, "_id": uuid4(), "google_sub": "sub-avatar-2", "avatar_key": 5})
+
+
+async def test_m0014_reminder_validator_and_index(db):
+    from app.db.migrations import m0014_user_reminder as m14
+
+    await m14.up(db)  # chạy lại không lỗi
+    assert "ix_reminder_hour" in await db[c.USERS].index_information()
+    user = {
+        "_id": uuid4(),
+        "google_sub": "sub-remind",
+        "email": "remind@example.com",
+        "display_name": "Remind",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "account_tier": "beta",
+        "joined_at": datetime.now(UTC),
+    }
+    await db[c.USERS].insert_one({**user, "reminder_hour": 21, "reminder_sent_on": "2026-12-21"})
+    for bad in ({"reminder_hour": 24}, {"reminder_hour": "21"}, {"reminder_sent_on": "21/12"}):
+        with pytest.raises(WriteError):
+            await db[c.USERS].insert_one({**user, "_id": uuid4(), "google_sub": f"sub-{bad}", **bad})

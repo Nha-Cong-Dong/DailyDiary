@@ -56,6 +56,12 @@ export default {
     warn: 'Đã dùng {{percent}}% dung lượng ảnh. Bỏ bớt ảnh trong các trang cũ để còn chỗ cho ảnh mới.',
     normal: 'Ảnh đã nén của mọi trang và mục chung, kể cả bản đang chờ xóa hẳn. Ảnh đại diện không tính.',
   },
+  reminder: {
+    label: 'Nhắc viết qua email',
+    at: 'Nhắc lúc',
+    hintOn: 'Chỉ gửi khi hôm đó bạn chưa ghi, mỗi ngày tối đa một thư.',
+    hintOff: 'Bật để nhận một email nhắc vào giờ bạn chọn, khi hôm đó chưa ghi.',
+  },
   timeZone: {
     label: 'Múi giờ',
     detected: 'Tự nhận theo trình duyệt. Mỗi ngày chốt lúc 00:00 theo múi giờ này. Chỉ mình bạn thấy.',

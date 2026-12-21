@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 43 (23/11/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 47 (21/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -85,11 +85,11 @@ dailydiary/
     │   │   │   ├── client.py         # AsyncMongoClient, dependency Db
     │   │   │   ├── collections.py    # tên collection
     │   │   │   ├── migrate.py        # python -m app.db.migrate
-    │   │   │   └── migrations/       # m0001_initial.py, m0002_user_icon_set_onboarded.py, m0003_share_links.py, m0004_entries_icon_set_norm.py, m0005_user_custom_flag_colors.py, m0006_user_avatar_key.py, m0007_entries_norm_backfill.py, m0008_feedback_emailed_at.py, m0009_deletion_log.py, m0010_social_journal.py, m0011_journal_requests.py, m0012_letters.py, m0013_journal_generation.py
+    │   │   │   └── migrations/       # m0001_initial.py, m0002_user_icon_set_onboarded.py, m0003_share_links.py, m0004_entries_icon_set_norm.py, m0005_user_custom_flag_colors.py, m0006_user_avatar_key.py, m0007_entries_norm_backfill.py, m0008_feedback_emailed_at.py, m0009_deletion_log.py, m0010_social_journal.py, m0011_journal_requests.py, m0012_letters.py, m0013_journal_generation.py, m0014_user_reminder.py
     │   │   ├── schemas/              # Pydantic, một file mỗi tài nguyên: XxxCreate/XxxUpdate/XxxOut (users.py, entries.py, photos.py, calendar.py, pixels.py, search.py, shares.py, account.py, feedback.py, social.py, letters.py)
     │   │   ├── services/             # nghiệp vụ + truy vấn MongoDB; tham số đầu là user_id (users.py, entries.py, photos.py, calendar.py, pixels.py, search.py, shares.py,
     │   │   │                         # account.py: xóa toàn bộ dữ liệu, xóa tài khoản, dọn kho; feedback.py;
-    │   │   │                         # maintenance.py: dọn thùng rác quá hạn, không theo một người dùng;
+    │   │   │                         # maintenance.py: dọn thùng rác quá hạn, không theo một người dùng; reminders.py: email nhắc viết (ADR 0008);
     │   │   │                         # friendships.py, journal_invites.py, shared_journals.py, shared_photos.py (F-11); letters.py)
     │   │   ├── routers/              # health, auth (Google + dev-login chỉ local/test), me, entries, photos, calendar, pixels,
     │   │   │                         # search (/search, /keywords/top, /sub-icons/top), shares (F-10: chủ trang + /public/shares);
@@ -99,6 +99,7 @@ dailydiary/
     │   │                             # backup_photos.py (chép ảnh tăng dần sang kho sao lưu), blobstore.py (giao diện kho sao lưu)
     │   ├── scripts/                  # công cụ chạy tay, dùng môi trường của api (uv run python scripts/...)
     │   │   ├── export_openapi.py     # xuất OpenAPI cho web (npm run gen:api, CI kiểm tra lệch)
+    │   │   ├── metrics.py            # chỉ số giữ chân beta (D7/D30, ngày ghi/tuần, ghi đúng ngày, sổ chung còn ấm); chỉ đọc, chỉ in số tổng hợp
     │   │   └── seed_demo.py          # (B14) nạp dữ liệu mẫu 3 tháng vào DB local
     │   └── tests/
     │       ├── conftest.py           # DB *_test, client, make_client (phiên đăng nhập), alice/bob
@@ -106,7 +107,7 @@ dailydiary/
     │       ├── unit/                 # hàm thuần, không cần DB
     │       ├── db/                   # migration, index, validator
     │       ├── api/                  # test_<router>.py: thành công, dữ liệu sai, truy cập chéo
-    │       └── jobs/                 # test_<tác vụ>.py; test_minio_integration.py tự skip khi không có MinIO
+    │       └── jobs/                 # test_<tác vụ>.py (gồm test_metrics.py cho scripts/metrics.py); test_minio_integration.py tự skip khi không có MinIO
     │
     └── web/                          # Frontend: React + Vite + TypeScript
         ├── .claude/skills/           # web-conventions
@@ -369,3 +370,5 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 43 | 23/11/2026 | Trang Social gom 2 cụm thành một khối liền (`SocialPage.tsx`); hủy kết bạn (`DELETE /friends/{friend_id}/friendship`, menu ⋯ ở `FriendRow`); mở lại sổ sau khi kết thúc = sổ mới `generation` + 1, tối đa `journals_per_pair_max` (`shared/limits.json`) mỗi cặp: migration `m0013_journal_generation.py` (đổi unique `member_key` → `(member_key, generation)`, unique lời mời chỉ áp cho lời mời đang chờ); kết thúc sổ không còn hủy kết bạn; tái sinh `openapi.json` + `schema.d.ts` |
 | 44 | 27/11/2026 | Đồng bộ cây với code (không đổi cấu trúc): thêm tên router/service/schema/migration của F-11 và thư gửi tương lai |
 | 45 | 10/12/2026 | e2e cho tính năng xã hội: `apps/web/e2e/social.spec.ts` (kết bạn bằng mã, mở sổ chung, mục chung, nhật ký riêng không lộ) và `e2e/letters.spec.ts` (thư niêm phong, 1 thư/ngày); không đổi cấu trúc |
+| 46 | 10/12/2026 | Đo chỉ số beta (Roadmap §1.3): `apps/api/scripts/metrics.py` (chỉ đọc, không in dữ liệu cá nhân) + `tests/jobs/test_metrics.py`; không đổi cấu trúc |
+| 47 | 21/12/2026 | Làm theo UX audit (giữ chân, người mới): nhắc viết qua email (ADR 0008) — migration `m0014_user_reminder.py`, `services/reminders.py`, tác vụ `send_reminders` trong `jobs/run.py` + `jobs.yml`, `tests/jobs/test_reminders.py`; web `features/profile/components/ReminderField.tsx`, `features/entry/components/FirstVisitGuide.tsx`, tách `features/timeline/LastYearCard.tsx` (dùng ở Hôm nay); `docs/adr/0008-email-reminder.md`; tái sinh `openapi.json` + `schema.d.ts` |

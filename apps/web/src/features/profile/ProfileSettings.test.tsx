@@ -40,6 +40,16 @@ describe('Hồ sơ trên điện thoại', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Gỡ màu #3A7BD5' })).toBeNull())
   })
 
+  it('bật nhắc viết gửi giờ mặc định 21, đổi giờ gửi giờ mới', async () => {
+    const me = makeMe()
+    const calls = mockApi(me)
+    renderWithMe([{ path: '/profile', Component: ProfilePage }], '/profile', me)
+    fireEvent.click(await screen.findByRole('switch', { name: 'Nhắc viết qua email' }))
+    await waitFor(() => expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ reminder_hour: 21 }))
+    fireEvent.change(await screen.findByLabelText('Nhắc lúc'), { target: { value: '7' } })
+    await waitFor(() => expect(calls.filter((c) => c.method === 'PATCH').at(-1)?.body).toEqual({ reminder_hour: 7 }))
+  })
+
   it('mục Chia sẻ là một dòng dẫn tới các trang đang chia sẻ', async () => {
     renderWithMe([{ path: '/profile', Component: ProfilePage }], '/profile', makeMe())
     expect(await screen.findByRole('link', { name: /Trang đang chia sẻ/ })).toHaveAttribute('href', '/profile/shares')

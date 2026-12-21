@@ -21,6 +21,7 @@ export function makeMe(overrides: Partial<Me> = {}): Me {
     joined_at: '2025-09-01T00:00:00Z',
     onboarded: true,
     custom_flag_colors: [],
+    reminder_hour: null,
     ...overrides,
   }
 }

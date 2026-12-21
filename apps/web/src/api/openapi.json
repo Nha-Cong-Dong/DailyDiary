@@ -1402,6 +1402,17 @@
             "title": "Onboarded",
             "type": "boolean"
           },
+          "reminder_hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminder Hour"
+          },
           "timezone": {
             "title": "Timezone",
             "type": "string"
@@ -1416,7 +1427,8 @@
           "account_tier",
           "joined_at",
           "onboarded",
-          "custom_flag_colors"
+          "custom_flag_colors",
+          "reminder_hour"
         ],
         "title": "MeOut",
         "type": "object"
@@ -1486,6 +1498,19 @@
               }
             ],
             "title": "Onboarded"
+          },
+          "reminder_hour": {
+            "anyOf": [
+              {
+                "maximum": 23.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminder Hour"
           },
           "timezone": {
             "anyOf": [

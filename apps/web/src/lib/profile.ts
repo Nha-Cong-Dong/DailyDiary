@@ -24,6 +24,8 @@ export type Profile = {
   onboarded: boolean
   /** Màu cờ người dùng tự thêm từ bảng pha màu (#RRGGBB), theo thứ tự thêm. */
   customFlagColors: string[]
+  /** Giờ địa phương nhận email nhắc viết; null = tắt. */
+  reminderHour: number | null
 }
 
 export const ME_KEY = ['me'] as const
@@ -39,6 +41,7 @@ const FALLBACK: Profile = {
   timeZone: browserTimeZone(),
   onboarded: false,
   customFlagColors: [],
+  reminderHour: null,
 }
 
 export function toProfile(me: Me): Profile {
@@ -50,6 +53,7 @@ export function toProfile(me: Me): Profile {
     timeZone: me.timezone,
     onboarded: me.onboarded,
     customFlagColors: me.custom_flag_colors,
+    reminderHour: me.reminder_hour ?? null,
   }
 }
 

@@ -35,6 +35,8 @@ describe('Onboarding', () => {
       display_name: 'Minh An',
       icon_set_id: 'sakura',
       timezone: 'America/Los_Angeles',
+      // Nhắc viết bật sẵn 21:00 ở bước 3, tắt được trước khi bắt đầu.
+      reminder_hour: 21,
       onboarded: true,
     })
     await waitFor(() => expect(patch?.csrf).toBe('token-csrf'))

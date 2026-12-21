@@ -59,6 +59,12 @@ const en: Shape<typeof vi> = {
     warn: 'You’ve used {{percent}}% of your photo storage. Remove some photos from older pages to make room for new ones.',
     normal: 'Compressed photos from all pages and shared entries, including ones awaiting permanent deletion. Profile photo not counted.',
   },
+  reminder: {
+    label: 'Email reminder',
+    at: 'Remind me at',
+    hintOn: 'Only sent when you have not written that day, at most one email a day.',
+    hintOff: 'Turn on to get one email at the hour you choose, on days you have not written.',
+  },
   timeZone: {
     label: 'Time zone',
     detected: 'Detected from your browser. Each day closes at 00:00 in this time zone. Only you can see this.',

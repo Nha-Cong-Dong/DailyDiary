@@ -26,3 +26,4 @@ Mẫu:
 | [0005](0005-share-in-mvp.md) | Đưa "Chia sẻ một trang" qua link chỉ xem vào MVP | Chấp nhận (một phần thay thế bởi 0007) |
 | [0006](0006-i18n-english.md) | Thêm tiếng Anh cho giao diện web (i18n) | Chấp nhận |
 | [0007](0007-shared-journal.md) | Sổ chung và bạn bè: mở rộng Jotly sang nhiều người | Chấp nhận |
+| [0008](0008-email-reminder.md) | Nhắc viết qua email theo giờ người dùng chọn | Chấp nhận |

@@ -1,9 +1,10 @@
 name: Jobs
 
 # Tác vụ vận hành trên production (đặc tả mục 6). Lịch đặt mỗi giờ, nhưng thực tế GitHub chạy thưa và lệch giờ thất
-# thường (có ngày chỉ 4–8 tiếng một lần), nên mỗi lần chạy làm đủ 4 tác vụ và hai tác vụ sao lưu tự tính hạn theo
+# thường (có ngày chỉ 4–8 tiếng một lần), nên mỗi lần chạy làm đủ 5 tác vụ và hai tác vụ sao lưu tự tính hạn theo
 # bản sao lưu thật trong kho (`--if-due`), không theo giờ chạy:
 #   purge_accounts, purge_trash   mỗi lần chạy (rẻ, chạy lại không sao)
+#   send_reminders                mỗi lần chạy: nhắc người đã tới giờ nhắc mà hôm nay chưa ghi (mỗi ngày tối đa một thư)
 #   backup_db --if-due            khi bản DB mới nhất cũ hơn BACKUP_DB_INTERVAL_HOURS (mặc định 8 giờ)
 #   backup_photos --if-due        khi lượt sao lưu ảnh gần nhất cũ hơn BACKUP_PHOTOS_INTERVAL_HOURS (mặc định 24 giờ)
 # Repo công khai không có commit 60 ngày thì GitHub tự tắt lịch (bật lại ở tab Actions).
@@ -19,7 +20,7 @@ on:
         description: Tác vụ (auto = như lịch, sao lưu chỉ chạy khi đến hạn)
         type: choice
         default: auto
-        options: [auto, purge_accounts, purge_trash, backup_db, backup_photos]
+        options: [auto, purge_accounts, purge_trash, send_reminders, backup_db, backup_photos]
 
 permissions:
   contents: read
@@ -53,7 +54,7 @@ jobs:
             tasks="$ASKED"
             if_due=""
           else
-            tasks="purge_accounts purge_trash backup_db backup_photos"
+            tasks="purge_accounts purge_trash send_reminders backup_db backup_photos"
             if_due="--if-due"
           fi
           echo "tasks=$tasks" >> "$GITHUB_OUTPUT"
@@ -87,6 +88,7 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           FEEDBACK_TO_EMAIL: ${{ secrets.FEEDBACK_TO_EMAIL }}
+          FRONTEND_URL: https://jotly.io.vn  # link trong email nhắc viết
         run: |
           failed=""
           for t in $TASKS; do

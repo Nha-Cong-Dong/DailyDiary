@@ -17,6 +17,7 @@ import { AccountDeletedDialog, DeleteAccountDialog, DeleteDataDialog } from './c
 import { IconSetPicker } from './components/IconSetPicker'
 import { StorageUsage } from './components/StorageUsage'
 import { CustomFlagColors } from './components/CustomFlagColors'
+import { ReminderField } from './components/ReminderField'
 import { TimeZoneField } from './components/TimeZoneField'
 import { useDataSummary, useDeleteAccount, useWipeJournal } from './useJournalData'
 
@@ -273,6 +274,9 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
               save.mutate({ timezone: tz })
             }}
           />
+        </div>
+        <div className="max-sm:px-4 max-sm:pt-3.5 max-sm:pb-4">
+          <ReminderField value={profile.reminderHour} onChange={(h) => save.mutate({ reminder_hour: h })} />
         </div>
         <StorageUsage />
       </Section>

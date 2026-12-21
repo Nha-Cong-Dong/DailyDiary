@@ -113,6 +113,10 @@ export function PrivacyPolicy() {
             <li>Hiện nhật ký, lịch, Year in Pixels, thống kê và tìm kiếm cho chính bạn.</li>
             <li>Trả lời góp ý của bạn.</li>
             <li>Gửi một email xác nhận khi tài khoản của bạn đã được xóa. Jotly không gửi email quảng cáo.</li>
+            <li>
+              Nếu bạn bật <strong>nhắc viết</strong> (Hồ sơ): gửi tối đa một email mỗi ngày vào giờ bạn chọn, chỉ khi hôm đó
+              bạn chưa ghi. Thư không chứa gì từ nhật ký. Tắt trong Hồ sơ lúc nào cũng được.
+            </li>
             <li>Giữ dịch vụ an toàn: chống lạm dụng (giới hạn số lần gọi), sao lưu để khôi phục khi có sự cố.</li>
           </List>
         </Section>
@@ -147,7 +151,7 @@ export function PrivacyPolicy() {
             <li>
               Jotly dùng các nhà cung cấp hạ tầng sau để chạy dịch vụ. Dữ liệu có thể được lưu ở máy chủ ngoài Việt Nam:
               <ul className="mt-2 flex list-[circle] flex-col gap-1.5 pl-5">
-                <li>Google: đăng nhập; gửi email (góp ý, xác nhận xóa tài khoản).</li>
+                <li>Google: đăng nhập; gửi email (góp ý, xác nhận xóa tài khoản, nhắc viết nếu bạn bật).</li>
                 <li>Máy chủ ứng dụng (API): do Jotly tự vận hành, kết nối ra Internet qua Cloudflare.</li>
                 <li>MongoDB Atlas: cơ sở dữ liệu (Singapore).</li>
                 <li>Cloudflare: phục vụ trang web, chuyển tiếp kết nối tới máy chủ ứng dụng và lưu ảnh (kho ảnh R2).</li>

@@ -46,14 +46,15 @@ Người dùng từ 16 tuổi.
 - **Bạn bè và sổ chung 1–1** (ADR 0007, chưa phát hành): kết bạn bằng mã bạn, mỗi cặp một sổ chung đang hoạt động,
   mỗi người tối đa một mục mỗi ngày, chế độ cùng viết hoặc luân phiên, chuỗi và badge đồng bộ. **Nhật ký cá nhân
   không đổi**: không ai đọc được `entries` của người khác. Kế hoạch đầy đủ: [`Social_Plan.md`](Social_Plan.md).
-- **Ngày này năm trước** và **thư gửi tương lai** (chưa phát hành).
+- **Ngày này năm trước** (Dòng thời gian và Hôm nay) và **thư gửi tương lai** (chưa phát hành).
+- **Nhắc viết qua email** (ADR 0008): giờ địa phương người dùng chọn, chỉ khi hôm đó chưa ghi, tối đa một thư/ngày.
 
 ### 2.2. Không có
 
 - Nhật ký chung **nhiều hơn hai người** (nhóm, tổ chức — ADR 0007 M3, để giai đoạn sau), bình luận, theo dõi người
   khác, feed công khai, khám phá người lạ.
 - Đăng nhập khác Google. Ngôn ngữ: giao diện web có tiếng Việt và tiếng Anh (ADR 0006); chính sách quyền riêng tư và email hệ thống chỉ có tiếng Việt.
-- Theme, sticker, bộ biểu tượng mới; AI; thông báo đẩy; PWA; ứng dụng desktop/di động; thanh toán.
+- Theme, sticker, bộ biểu tượng mới; AI; thông báo đẩy (nhắc viết chỉ qua email, ADR 0008); PWA; ứng dụng desktop/di động; thanh toán.
 - **Xuất dữ liệu** (bỏ 21/10/2026; Hồ sơ ghi rõ "Jotly không có tính năng xuất dữ liệu").
 - Bắt lỗi (Sentry) và phân tích sự kiện (Umami): **tạm gỡ**, xem 4.7.
 
@@ -65,12 +66,12 @@ Người dùng từ 16 tuổi.
 
 | Đường dẫn                                                | Màn                                                                                     | Đăng nhập |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------- |
-| `/`                                                      | Trang chủ: giới thiệu (khách) · lời chào, chấm điểm nhanh, tóm tắt tháng (đã đăng nhập) | Không     |
+| `/`                                                      | Trang chủ: giới thiệu (khách) · đã đăng nhập thì chuyển tới `/today`                    | Không     |
 | `/login`                                                 | Đăng nhập Google (+ "Đăng nhập thử" khi chạy dev)                                       | Không     |
 | `/privacy`                                               | Chính sách quyền riêng tư                                                               | Không     |
 | `/s/:token`                                              | Trang chia sẻ công khai                                                                 | Không     |
-| `/onboarding`                                            | 3 bước lần đầu: tên → bộ biểu tượng → múi giờ                                           | Có        |
-| `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua                                                 | Có        |
+| `/onboarding`                                            | 3 bước lần đầu: tên → bộ biểu tượng → múi giờ + nhắc viết                               | Có        |
+| `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua, ngày này năm trước, hướng dẫn lần đầu          | Có        |
 | `/day/:date` · `/day/:date/edit` · `/day/:date/backfill` | Xem một ngày · Sửa trang cũ · Ghi bù                                                    | Có        |
 | `/timeline?m=YYYY-MM`                                    | Dòng thời gian + lịch + thống kê tháng                                                  | Có        |
 | `/pixels`                                                | Year in Pixels                                                                          | Có        |
@@ -358,8 +359,8 @@ khung ban đầu: [`Project_Structure.md`](Project_Structure.md) (nguồn duy nh
 - `_id`/khóa tham chiếu là UUID (BSON subtype 4); thời gian BSON date UTC; `entry_date` là **chuỗi** `"YYYY-MM-DD"`.
 - Không transaction nhiều document; xóa tài khoản viết theo thứ tự, chạy lại được.
 - Validator `$jsonSchema` kiểm tra cấu trúc; giới hạn độ dài/số lượng kiểm tra ở backend theo `limits.json`.
-- Migration `python -m app.db.migrate`: chỉ tiến, chạy lại an toàn, lịch sử trong `_migrations` — code có **0001–0013**;
-  production mới chạy 0001–0009 (0010–0013 phải chạy trước khi merge nhánh xã hội).
+- Migration `python -m app.db.migrate`: chỉ tiến, chạy lại an toàn, lịch sử trong `_migrations` — code có **0001–0014**;
+  production mới chạy 0001–0009 (0010–0014 phải chạy trước khi merge nhánh xã hội).
 
 ```
 users
@@ -369,6 +370,7 @@ users
   friend_code string UNIQUE sparse (mã bạn, 10 ký tự, xoay được)  -- ADR 0007
   account_tier "beta"|"free"|"premium" · joined_at date · deleted_at date|null (đang chờ xóa → chặn đăng nhập)
   last_active date|null (ghi theo request, tối đa 60 giây một lần; bạn bè thấy được)
+  reminder_hour int 0..23|null INDEX sparse (giờ địa phương nhắc viết; null = tắt) · reminder_sent_on "YYYY-MM-DD"|null  -- ADR 0008
 
 user_sessions                                  -- cookie dd_session
   _id binary (SHA-256 token; không lưu token, IP, user agent) · user_id uuid INDEX · created_at date
@@ -514,7 +516,7 @@ tại, magic bytes WebP/JPEG, dung lượng, thêm vào `photos` bằng khóa l�
 
 `uv run python -m app.jobs.run <tác vụ>` (trong `apps/api`); production chạy qua GitHub Actions `jobs.yml` (cron mỗi giờ,
 phút 17, thực tế GitHub chạy thưa và lệch giờ; chạy tay được; action ghim theo commit SHA, khóa chỉ cấp cho bước chạy).
-Mỗi lần chạy làm cả 4 tác vụ; hai tác vụ sao lưu chạy với `--if-due`: tính hạn theo lần sao lưu gần nhất trong kho
+Mỗi lần chạy làm cả 5 tác vụ; hai tác vụ sao lưu chạy với `--if-due`: tính hạn theo lần sao lưu gần nhất trong kho
 (không theo giờ chạy), chưa đến hạn thì bỏ qua, cho phép sớm 30 phút. Mã thoát: `0` ổn, chưa cấu hình hoặc chưa đến
 hạn · `1` lỗi · `2` sai cú pháp.
 
@@ -522,6 +524,7 @@ hạn · `1` lỗi · `2` sai cú pháp.
 | -------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `purge_accounts`                             | mỗi lần chạy             | Hoàn tất xóa tài khoản (kho, hồ sơ), gửi email xác nhận                                                   |
 | `purge_trash`                                | mỗi lần chạy             | Xóa hẳn trang quá 30 ngày trong thùng rác (ảnh → link → trang) và mục chung đã xóa quá hạn (ảnh → mục); kho lỗi thì giữ lại; ghi `deletion_log` |
+| `send_reminders`                             | mỗi lần chạy             | Email nhắc viết cho người đã tới giờ nhắc (giờ địa phương) mà hôm nay chưa ghi; mỗi người tối đa một thư/ngày; thiếu SMTP thì bỏ qua (ADR 0008) |
 | `backup_db --if-due`                         | 8 giờ một lần            | Mọi collection → `.tar.gz` ở `db/YYYY/MM/DD/…`; giữ `BACKUP_KEEP` = 21; hạn tính từ tên bản mới nhất      |
 | `backup_photos --if-due`                     | 24 giờ một lần           | Chép tăng dần ảnh (cả ảnh đại diện) sang `photos/`; ảnh mất ở kho chính > 7 ngày thì xóa bản sao; lượt không lỗi ghi mốc `state/backup_photos.json` |
 | `restore_db --target <db> [--key] [--force]` | khi cần                  | Chạy migration rồi nạp vào DB khác; từ chối DB đang chạy hoặc có dữ liệu nếu không `--force`              |
