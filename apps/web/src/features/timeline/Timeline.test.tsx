@@ -39,7 +39,7 @@ afterEach(() => {
 describe('Dòng thời gian', () => {
   it('hiện thống kê, 7 trang mới nhất, xem thêm, và nút Ghi bù ở ngày bỏ trống', async () => {
     renderWithMe([{ path: '/timeline', Component: TimelinePage }], '/timeline?m=2026-10', makeMe())
-    expect(await screen.findByRole('heading', { name: 'Dòng thời gian' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Theo tháng' })).toBeInTheDocument()
     expect(screen.getAllByText('Tháng 10, 2026', { selector: '[aria-live]' }).length).toBeGreaterThan(0)
     expect(screen.getByRole('link', { name: /Chiều mưa đọc sách/ })).toHaveAttribute('href', '/day/2026-10-18')
     expect(screen.getByRole('link', { name: 'Ghi bù ngày 14/10' })).toHaveAttribute('href', '/day/2026-10-14/backfill')

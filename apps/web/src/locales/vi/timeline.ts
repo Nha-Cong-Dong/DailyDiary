@@ -1,9 +1,9 @@
 // Bản dịch tiếng Việt, nhóm "timeline" (nguồn chuẩn: khóa ở đây quyết định khóa của mọi ngôn ngữ khác).
 export default {
-  title: 'Dòng thời gian',
+  title: 'Theo tháng',
   subtitle: 'Mỗi trang là một ngày, mới nhất ở trên.',
-  loadError: 'Không tải được dòng thời gian. Thử tải lại trang.',
-  loading: 'Đang mở dòng thời gian…',
+  loadError: 'Không tải được trang Theo tháng. Thử tải lại trang.',
+  loading: 'Đang mở trang Theo tháng…',
   monthLabel: 'Tháng {{month}}, {{year}}',
   monthNav: {
     group: 'Chọn tháng',
@@ -125,7 +125,7 @@ export default {
   },
   lastYear: {
     heading: 'Cách đây một năm, hôm nay',
-    body: 'Bạn đã ghi: {label} · {title}',
+    body: 'Bạn đã ghi: {{label}} · {{title}}',
     noContent: '(không có tiêu đề hay nội dung)',
     open: 'Xem ngày đó',
   },

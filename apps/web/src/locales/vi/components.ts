@@ -98,7 +98,7 @@ export default {
   },
   nav: {
     today: 'Hôm nay',
-    timeline: 'Dòng thời gian',
+    timeline: 'Theo tháng',
     timelineShort: 'Theo tháng',
     pixels: 'Cả năm',
     pixelsShort: 'Cả năm',
@@ -128,7 +128,7 @@ export default {
     notFound: 'Không tìm thấy trang này',
     notFoundBody: 'Đường dẫn có thể bị gõ sai, hoặc trang này đã bị xóa.',
     goToday: 'Về Hôm nay',
-    openTimeline: 'Mở Dòng thời gian',
+    openTimeline: 'Mở trang Theo tháng',
     teacup: 'Một tách trà đang bốc hơi',
     serverTitle: 'Jotly đang gặp trục trặc',
     serverBody: 'Nhật ký của bạn vẫn an toàn. Pha một tách trà rồi thử lại sau ít phút nhé.',

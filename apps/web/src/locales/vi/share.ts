@@ -87,7 +87,7 @@ export default {
     turnedOff: 'Đã tắt link trang {{date}}',
     emptyTitle: 'Chưa chia sẻ trang nào',
     emptyBody: 'Mọi trang đều riêng tư. Mở một trang và bấm Chia sẻ khi bạn muốn.',
-    toTimeline: 'Đến Dòng thời gian',
+    toTimeline: 'Đến trang Theo tháng',
     scoreOnly: 'Chỉ chấm điểm',
     recipientsSee: 'Người nhận thấy',
     hidden: 'Đang ẩn: {{parts}}',

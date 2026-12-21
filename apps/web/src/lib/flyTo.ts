@@ -16,6 +16,8 @@ export function flyTo(from: Element | null, to: Element | null, { scale = 0.8, d
   if (!from || !to || prefersReducedMotion() || typeof document === 'undefined') return Promise.resolve()
   const a = from.getBoundingClientRect()
   const b = to.getBoundingClientRect()
+  // Đích nằm ngoài màn (màn quá thấp, hoặc đã cuộn): không bay, tránh icon lao vào chỗ không liên quan.
+  if (b.bottom > window.innerHeight || b.top < 0) return Promise.resolve()
   if (!a.width || !b.width || typeof HTMLElement.prototype.animate !== 'function') return Promise.resolve()
 
   const ghost = from.cloneNode(true) as HTMLElement

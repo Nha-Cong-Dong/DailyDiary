@@ -7,7 +7,7 @@ function dayMorphName(date: string) {
 
 /**
  * Chuyển cảnh nối "icon của ngày sang trang ngày" (canvas B11-Motion): bọc vòng icon ở nơi bấm mở một ngày (thẻ
- * Dòng thời gian, ô dải tháng, kết quả tìm kiếm, ô lịch) và vòng icon ở đầu trang ngày bằng cùng `date`. Khi điều
+ * Dòng thời gian, ô dải 7 ngày, kết quả tìm kiếm, ô lịch) và vòng icon ở đầu trang ngày bằng cùng `date`. Khi điều
  * hướng (React Router bọc trong startTransition), React ghép hai phần tử bằng View Transitions: vòng icon bay 320ms
  * ease-move, phần còn lại mờ chéo 120ms; quay lại thì chạy ngược. Trình duyệt không hỗ trợ: đổi ngay. Giảm chuyển
  * động: chỉ mờ chéo 150ms (styles/motion.css).

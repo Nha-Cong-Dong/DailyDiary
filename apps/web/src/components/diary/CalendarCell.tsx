@@ -49,7 +49,7 @@ export function CalendarCell({
     'flex flex-col items-center justify-between rounded-sm border-[1.5px] text-ink',
     size === 'md' ? 'min-h-[76px] px-0 pt-1.5 pb-1' : 'h-12 pt-1 pb-0.5',
     weekday && 'gap-1.5 py-2.5',
-    state === 'today' && 'border-stroke bg-peach text-on-accent shadow-sm',
+    state === 'today' && 'border-stroke bg-peach text-on-accent shadow-sm [--icon-ink:var(--on-accent)]',
     state === 'past' && 'border-line-soft',
     state === 'future' && 'border-transparent',
     onClick &&

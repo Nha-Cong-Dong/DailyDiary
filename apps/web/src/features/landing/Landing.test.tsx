@@ -19,7 +19,9 @@ describe('Trang chủ', () => {
   it('bấm EN: trang chủ đổi sang tiếng Anh và nhớ lựa chọn', async () => {
     renderWithMe([{ path: '/', Component: HomePage }], '/', null)
     fireEvent.click((await screen.findAllByRole('button', { name: 'English' }))[0])
-    expect(await screen.findByRole('link', { name: 'Start writing' })).toBeInTheDocument()
+    // Dò theo vai trò lặp lại trên cả trang chủ rất chậm: chờ chữ trước, kiểm tra vai trò một lần.
+    await screen.findAllByText('Start writing', {}, { timeout: 10_000 })
+    expect(screen.getByRole('link', { name: 'Start writing' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Bắt đầu viết' })).not.toBeInTheDocument()
     for (const button of screen.getAllByRole('button', { name: 'English' })) expect(button).toHaveAttribute('aria-pressed', 'true')
     expect(localStorage.getItem('jotly.lang')).toBe('en')

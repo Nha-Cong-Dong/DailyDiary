@@ -45,7 +45,7 @@ describe('Chi tiết một ngày trên điện thoại (B10)', () => {
     // Sửa: nút trên thanh trên và nút chính dưới trang (UX audit 21/12/2026).
     for (const edit of screen.getAllByRole('link', { name: 'Sửa trang này' })) expect(edit).toHaveAttribute('href', '/today')
     expect(screen.getAllByRole('link', { name: /^Ngày trước:/ }).at(-1)).toHaveAttribute('href', '/day/2026-10-17')
-    expect(screen.getByRole('link', { name: 'Về Dòng thời gian' })).toHaveAttribute('href', '/timeline')
+    expect(screen.getByRole('link', { name: 'Về trang Theo tháng' })).toHaveAttribute('href', '/timeline')
 
     // Canvas B7/B10: xóa không hỏi lại (xóa mềm, còn Hoàn tác và Thùng rác).
     // Nút cuối trang (nút cạnh Sửa cùng tên, chỉ hiện trên máy tính).

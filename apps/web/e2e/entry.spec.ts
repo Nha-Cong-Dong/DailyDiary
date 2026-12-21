@@ -35,6 +35,7 @@ test('thêm màu cờ riêng từ bảng pha màu → trang mang màu đó → H
   await page.goto('/today')
   await page.getByRole('button', { name: 'Điểm 3, Nụ' }).click()
   await expect(page.getByText(/Đã ghi lại hôm nay lúc/)).toBeVisible()
+  await page.getByRole('button', { name: 'Cờ hiệu' }).click()
   // Không điều khiển được bảng pha màu của hệ điều hành; fill() đặt giá trị và phát `change` như khi chọn xong.
   // Tự lưu sau ~4 s ngừng sửa: chờ PUT mang đúng màu rồi tải lại.
   const saved = page.waitForResponse(
@@ -46,6 +47,7 @@ test('thêm màu cờ riêng từ bảng pha màu → trang mang màu đó → H
   await expect(custom).toHaveAttribute('aria-pressed', 'true')
   await saved
   await page.reload()
+  await page.getByRole('button', { name: /^Cờ hiệu/ }).click()
   await expect(custom).toHaveAttribute('aria-pressed', 'true')
 
   await page.goto('/profile')

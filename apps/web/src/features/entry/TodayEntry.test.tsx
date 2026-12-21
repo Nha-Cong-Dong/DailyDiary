@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { draftUserKey, resetStorageForTests, saveDraft } from '@/lib/storage'
 import { makeEntry, makeMe, mockApi, renderWithMe } from '@/test/withMe'
 import { TodayEntry } from './TodayEntry'
-import { todayIn } from '@/lib/date'
+import { addDays, todayIn } from '@/lib/date'
 
 function renderToday() {
   return renderWithMe([{ path: '/', Component: TodayEntry }], '/')
@@ -22,6 +22,46 @@ afterEach(async () => {
 })
 
 describe('TodayEntry', () => {
+  it('ngày đầu tiên: ô đầu đang chờ, chấm xong thành chuỗi 1 rồi mới chỉ chỗ xem lại', async () => {
+    localStorage.removeItem('jotly:guide-dismissed')
+    const me = makeMe({ joined_at: new Date().toISOString() })
+    mockApi(me)
+    renderWithMe([{ path: '/', Component: TodayEntry }], '/', me)
+    expect(await screen.findByText('Ô đầu tiên của bạn đang chờ.')).toBeInTheDocument()
+    expect(screen.queryByText('Viết xong rồi xem lại ở đâu?')).toBeNull()
+    expect(screen.queryByRole('button', { name: /chạm để ghi bù/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Điểm 4, Hé nở' }))
+    expect(await screen.findByText('ngày. Mai ghi tiếp để lên 2.')).toBeInTheDocument()
+    expect(await screen.findByText('Viết xong rồi xem lại ở đâu?')).toBeInTheDocument()
+  })
+
+  it('đang có chuỗi: chấm điểm cộng đúng một, không cộng lần nữa khi dữ liệu tải lại sau khi lưu', async () => {
+    const today = todayIn('Asia/Ho_Chi_Minh')
+    const old = Object.fromEntries([1, 2].map((n) => [addDays(today, -n), makeEntry(addDays(today, -n))]))
+    const calls = mockApi(makeMe(), old)
+    renderToday()
+    expect(await screen.findByText('ngày liền. Viết hôm nay để lên 3.')).toBeInTheDocument()
+    const loads = () => calls.filter((c) => c.path.startsWith('/calendar/')).length
+    const before = loads()
+    fireEvent.click(screen.getByRole('button', { name: 'Điểm 4, Hé nở' }))
+    const kept = await screen.findByText('ngày liền. Hẹn bạn ngày mai.')
+    expect(kept.previousElementSibling).toHaveTextContent(/^3$/)
+    await waitFor(() => expect(loads()).toBeGreaterThan(before))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.getByText('ngày liền. Hẹn bạn ngày mai.').previousElementSibling).toHaveTextContent(/^3$/)
+  })
+
+  it('vắng lâu ngày: chào lại, nói trang gần nhất và mời ghi bù hôm qua', async () => {
+    const today = todayIn('Asia/Ho_Chi_Minh')
+    const last = addDays(today, -70) // ngoài các tháng vừa tải: phải tìm trong GET /pixels
+    mockApi(makeMe(), { [last]: makeEntry(last) })
+    renderToday()
+    expect(await screen.findByText('Mừng bạn quay lại.')).toBeInTheDocument()
+    const [, m, d] = last.split('-').map(Number)
+    expect(screen.getByText(new RegExp(`Trang gần nhất là ${d}/${m}`))).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ghi bù hôm qua' })).toHaveAttribute('href', `/day/${addDays(today, -1)}/backfill`)
+  })
+
   it('chấm điểm là lưu ngay (tạo mới, không gửi updated_at); phần "Thêm chút nữa?" mở ra sau', async () => {
     const calls = mockApi(makeMe())
     renderToday()

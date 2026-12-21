@@ -7,7 +7,7 @@ export default {
     label: 'Từ khóa',
     placeholder: 'Tìm trong nhật ký',
     clear: 'Xóa từ khóa',
-    back: 'Quay lại Dòng thời gian',
+    back: 'Quay lại trang Theo tháng',
   },
   topKeywords: 'Từ khóa hay dùng',
   idle: {

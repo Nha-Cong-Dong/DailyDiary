@@ -114,7 +114,7 @@ const en: Shape<typeof vi> = {
   empty: {
     subtitle: 'Your year starts today.',
     heading: 'Fill in the first square of the year',
-    body: 'The blinking square is today. Each day you rate fills in one square, and by year end it becomes a whole picture.',
+    body: 'The peach square is today. Each day you rate fills in one square, and by year end it becomes a whole picture.',
     cta: 'Rate today',
   },
 }

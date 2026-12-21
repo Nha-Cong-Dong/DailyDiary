@@ -89,7 +89,7 @@ export default {
     scoreTerm: 'Điểm và biểu tượng',
     scoreText: 'Chấm 1 đến 5 bằng một trong sáu bộ icon vẽ tay, thêm một sub icon cho chuyện chính của ngày.',
     flagTerm: 'Cờ hiệu',
-    flagText: 'Gắn một màu cho ngày đáng nhớ. Year in Pixels tô được cả năm theo màu cờ.',
+    flagText: 'Gắn một màu cho ngày đáng nhớ. Trang Cả năm tô được theo màu cờ.',
     wordsTerm: 'Chữ và ảnh',
     wordsText_other: 'Một tiêu đề, vài dòng hay cả trang, và tối đa {{count}} ảnh mỗi ngày.',
     keywordsTerm: 'Từ khóa',

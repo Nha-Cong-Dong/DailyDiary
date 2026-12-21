@@ -17,8 +17,8 @@ type ScorePickerProps = {
 }
 
 /**
- * Năm nút chấm điểm 1–5 (B11-Components · Bộ chấm điểm). Mục đang chọn nền lavender-soft, viền mực, bóng 2px; icon
- * đóng dấu một nhịp 220ms. Đặt trong <fieldset><legend> (hoặc role="group" + aria-label) để có nhãn nhóm.
+ * Năm nút chấm điểm 1–5. Mỗi nút viền mực, bóng cứng 2px; ấn thì lún hết bóng, mục đang chọn giữ thế lún, nền
+ * lavender-soft. Đặt trong <fieldset><legend> (hoặc role="group" + aria-label) để có nhãn nhóm.
  * Mỗi nút có `data-score`, để lib/flyTo tìm icon vừa chọn: `root.querySelector('[data-score="4"] svg')`.
  */
 export function ScorePicker({
@@ -45,21 +45,19 @@ export function ScorePicker({
             data-score={score}
             onClick={() => onChange(score)}
             className={cn(
-              'pick flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border-[1.5px] text-ink outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus',
+              'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border-[1.5px] border-stroke text-ink outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus',
               caption === 'number' ? 'h-[92px]' : caption === 'label' ? 'min-h-20 pt-3.5 pb-2.5' : 'h-[72px]',
               on
-                ? 'border-stroke bg-lavender-soft shadow-sm'
-                : 'border-line-soft bg-transparent pointer-fine:hover:border-stroke pointer-fine:hover:bg-card',
+                ? 'sunk bg-lavender-soft'
+                : 'lift-sm bg-card shadow-sm',
               itemClassName,
             )}
           >
-            {/* Icon vừa chọn "đóng dấu" một nhịp; key đổi để animation chạy lại mỗi lần chọn. */}
             <ScoreIcon
-              key={on ? 'on' : 'off'}
               iconSetId={iconSetId}
               score={score}
               size={40}
-              className={cn(on && 'animate-stamp', iconClassName)}
+              className={iconClassName}
             />
             {caption === 'number' ? <span className="text-label nums">{score}</span> : null}
             {caption === 'label' ? (

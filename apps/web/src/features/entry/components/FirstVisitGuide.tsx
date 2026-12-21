@@ -21,7 +21,7 @@ function seen(): boolean {
   }
 }
 
-/** Lần đầu mở Hôm nay: chỉ ra các màn nhìn lại (UX audit 21/12/2026). Đóng một lần là không hiện lại trên máy này. */
+/** Sau trang đầu tiên: chỉ ra các màn nhìn lại. Bấm Đã hiểu là không hiện lại trên máy này. */
 export function FirstVisitGuide() {
   const t = useT()
   const [open, setOpen] = useState(() => !seen())
@@ -47,7 +47,6 @@ export function FirstVisitGuide() {
           <li key={key}>
             <Link
               to={to}
-              onClick={close}
               className="press flex min-h-11 items-center gap-3 rounded-[12px] px-2 py-1.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-fine:hover:bg-secondary"
             >
               <Icon className="size-5 shrink-0" aria-hidden="true" />

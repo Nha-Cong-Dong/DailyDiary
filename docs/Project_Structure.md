@@ -146,9 +146,9 @@ dailydiary/
             │   │                     # dung lượng ảnh (components/StorageUsage.tsx)
             │   ├── entry/            # màn Hôm nay, chi tiết một ngày, Sửa trang cũ, Ghi bù, Thùng rác (Trash.tsx); bản điện thoại B10;
             │   │                     # entries.ts: GET/PUT/DELETE /entries + khôi phục; useDay.ts (dayQuery); uploadPhoto.ts
-            │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (dải tháng hiện tại), useFrequentSubIcons.ts
+            │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (7 ngày qua, chuỗi, trang gần nhất), useFrequentSubIcons.ts
             │   │                     # (sub icon hay dùng); useAutosave.ts (tự lưu + nháp + xung đột, components/ConflictDialog.tsx);
-            │   │                     # components/DayClock.tsx (dải 24 giờ), MonthStrip.tsx (dải ngày của tháng); components/ vì ≥ 6 component
+            │   │                     # components/DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm); components/ vì ≥ 6 component
             │   ├── timeline/         # dòng thời gian theo tháng: danh sách, nhịp điểm, lịch, thống kê tháng, hôm nay chưa viết +
             │   │                     # chấm điểm nhanh, bản điện thoại (thiết kế B8, B10);
             │   │                     # GET /entries?month (danh sách), GET /calendar/{y}/{m} (lịch + chuỗi ngày)
@@ -374,3 +374,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 47 | 21/12/2026 | Làm theo UX audit (giữ chân, người mới): nhắc viết qua email (ADR 0008) — migration `m0014_user_reminder.py`, `services/reminders.py`, tác vụ `send_reminders` trong `jobs/run.py` + `jobs.yml`, `tests/jobs/test_reminders.py`; web `features/profile/components/ReminderField.tsx`, `features/entry/components/FirstVisitGuide.tsx`, tách `features/timeline/LastYearCard.tsx` (dùng ở Hôm nay); `docs/adr/0008-email-reminder.md`; tái sinh `openapi.json` + `schema.d.ts` |
 | 48 | 21/12/2026 | Link tắt nhắc viết một chạm trong email (ADR 0008): migration `m0015_user_reminder_token.py`, `routers/reminders.py` (`POST /public/reminders/{token}/off`), web `features/profile/ReminderOff.tsx` + `routes/ReminderOffPage.tsx` (route `/r/:token`, ngoài khung app); tái sinh `openapi.json` + `schema.d.ts` |
 | 49 | 21/12/2026 | Gỡ bản trang chủ đã đăng nhập (đã chuyển `/` → `/today`): bỏ `features/landing/AccountMenu.tsx`, `useHomeSummary.ts`; `Landing`, `OneTapDemo`, `LookBack` chỉ còn bản cho khách; bỏ khóa i18n `landing:account.*`, `greeting.*` và các khóa chỉ dùng cho bản đăng nhập |
+| 50 | 22/12/2026 | Màn Hôm nay làm lại khoảnh khắc chấm điểm: `features/entry/components/WeekStrip.tsx` (7 ngày + chuỗi) thay `MonthStrip.tsx`; thêm `lib/flyTo.test.ts` |
