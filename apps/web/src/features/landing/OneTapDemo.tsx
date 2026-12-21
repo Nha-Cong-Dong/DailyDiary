@@ -1,5 +1,5 @@
 import { CircleCheck, RotateCcw } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { MoodMark } from '@/components/diary/MoodMark'
 import { ScorePicker } from '@/components/diary/ScorePicker'
 import { scoreLabel, type Score } from '@/lib/catalog'
@@ -15,16 +15,9 @@ type Props = {
   week: WeekDay[]
   selected: DateString
   onSelect: (date: DateString) => void
-  /** Điểm của ngày đang chọn (đã đăng nhập: điểm thật, kể cả điểm đang gửi). */
+  /** Điểm của ngày đang chọn. */
   value: Score | null
   onPick: (score: Score) => void
-  /** Đã đăng nhập: câu trạng thái nói về việc lưu thật. */
-  signed?: boolean
-  /** Đang tải trang của ngày đang chọn: chưa cho chấm để không ghi đè. */
-  loading?: boolean
-  saving?: boolean
-  error?: string | null
-  footer?: ReactNode
 }
 
 /** "Chủ nhật 18/10" → "Chủ nhật, 18/10". */
@@ -34,7 +27,7 @@ function dayLabel(date: DateString): string {
 
 /**
  * Thẻ "Một chạm" (B5 · F1): chọn một ngày trong 7 ngày rồi chấm điểm cho ngày đó; ngày còn trống thành ghi bù.
- * Khách dùng <OneTapGuest> (dữ liệu mẫu, chỉ đổi tại chỗ); đã đăng nhập, routes/HomePage lưu thật cho ngày đang chọn.
+ * Chỉ có bản cho khách <OneTapGuest> (dữ liệu mẫu, đổi tại chỗ, không gọi API).
  */
 export function OneTapDemo({
   iconSetId,
@@ -44,11 +37,6 @@ export function OneTapDemo({
   onSelect,
   value,
   onPick,
-  signed = false,
-  loading = false,
-  saving = false,
-  error = null,
-  footer,
 }: Props) {
   const t = useT()
   // Ngày đã đổi điểm ngay tại đây (để nói "Đã đổi điểm" thay vì chỉ đọc lại điểm cũ).
@@ -60,11 +48,9 @@ export function OneTapDemo({
   const label = value ? scoreLabel(iconSetId, value) : ''
 
   let status = ''
-  if (error) status = error
-  else if (value) {
+  if (value) {
     const vars = { dm, value, label }
-    if (isToday) status = signed ? (saving ? t('landing:oneTap.saving') : t('landing:oneTap.savedToday', vars)) : t('landing:oneTap.recordedToday', vars)
-    else if (saving) status = t('landing:oneTap.saving')
+    if (isToday) status = t('landing:oneTap.recordedToday', vars)
     else if (backfill) status = t('landing:oneTap.backfilled', vars)
     else status = changed.has(selected) ? t('landing:oneTap.changed', vars) : t('landing:oneTap.day', vars)
   }
@@ -76,7 +62,7 @@ export function OneTapDemo({
 
   return (
     <div className="lift flex w-full max-w-[520px] flex-col gap-5 rounded-lg border-2 border-stroke bg-card p-5 shadow-md sm:p-6">
-      <fieldset disabled={loading} className="flex min-w-0 flex-col gap-4">
+      <fieldset className="flex min-w-0 flex-col gap-4">
         <legend className="mb-4 font-heading text-[18px] leading-[26px] font-semibold">
           {isToday ? t('landing:oneTap.legendToday') : t('landing:oneTap.legendDay', { day: dayLabel(selected) })}
         </legend>
@@ -84,7 +70,7 @@ export function OneTapDemo({
       </fieldset>
       {status ? (
         <p role="status" className="flex animate-rise flex-wrap items-center gap-2 text-body text-ink-soft">
-          {backfill && value && !error ? (
+          {backfill && value ? (
             <span className="inline-flex items-center gap-1 rounded-full border-2 border-stroke bg-peach px-2 py-px text-label font-bold text-on-accent">
               <RotateCcw className="size-[11px]" strokeWidth={2.6} aria-hidden="true" />
               {t('landing:oneTap.badge')}
@@ -156,7 +142,6 @@ export function OneTapDemo({
           {t('landing:oneTap.backToToday')}
         </button>
       ) : null}
-      {footer}
     </div>
   )
 }

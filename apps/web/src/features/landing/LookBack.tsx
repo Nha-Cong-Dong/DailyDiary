@@ -1,6 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
 import { CalendarCell } from '@/components/diary/CalendarCell'
 import { EntryCard } from '@/components/diary/EntryCard'
 import { flagColors } from '@/lib/catalog'
@@ -66,14 +65,12 @@ function Slide({
   active,
   title,
   text,
-  extra,
   visual,
 }: {
   index: number
   active: boolean
   title: string
   text: string
-  extra?: ReactNode
   visual: ReactNode
 }) {
   return (
@@ -90,7 +87,6 @@ function Slide({
           {title}
         </h3>
         <p className="max-w-[380px] text-reading text-ink-soft">{text}</p>
-        {extra}
       </div>
       <div aria-hidden="true" className="flex min-w-0 justify-center md:col-start-1 md:row-start-1">
         {visual}
@@ -103,7 +99,7 @@ function Slide({
  * Mục "Nhìn lại" (B5 · F2): ngày → tháng → năm, mỗi lần một phần. Lướt ngang (scroll-snap) hoặc chọn tab Ngày/Tháng/Năm,
  * nút Phần trước/Phần sau; mũi tên trái/phải, Home, End trên hàng tab. Cả hai bản trang chủ dùng dữ liệu mẫu.
  */
-export function LookBack({ signed = false }: { signed?: boolean }) {
+export function LookBack() {
   const t = useT()
   const [index, setIndex] = useState(0)
   const track = useRef<HTMLDivElement>(null)
@@ -224,13 +220,6 @@ export function LookBack({ signed = false }: { signed?: boolean }) {
             active={index === 2}
             title={t('landing:lookBack.slide3Title')}
             text={t('landing:lookBack.slide3Text')}
-            extra={
-              signed ? (
-                <Link to="/pixels" className="link-underline mt-1 self-start text-body font-semibold">
-                  {t('landing:lookBack.openPixels')}
-                </Link>
-              ) : null
-            }
             visual={
               <div className="w-full">
                 <YearPreview filterable={false} />

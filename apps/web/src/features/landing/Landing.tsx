@@ -1,51 +1,25 @@
-import { CircleCheck, Image as ImageIcon, Lock, Pencil } from 'lucide-react'
+import { CircleCheck, Image as ImageIcon, Lock } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { googleLoginUrl } from '@/api/client'
 import { EntryCard } from '@/components/diary/EntryCard'
 import { ScoreIcon } from '@/components/diary/ScoreIcon'
 import { Stamp } from '@/components/diary/Stamp'
-import { Avatar } from '@/components/layout/Avatar'
 import { GoogleMark } from '@/components/layout/GoogleMark'
 import { LanguageSwitch } from '@/components/layout/LanguageSwitch'
 import { Logo } from '@/components/layout/Logo'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { flagColors, SCORES, scoreLabel, type Score } from '@/lib/catalog'
-import { browserTimeZone, daysEndingAt, todayIn, type DateString } from '@/lib/date'
-import { t, useT } from '@/lib/i18n'
+import { browserTimeZone } from '@/lib/date'
+import { useT } from '@/lib/i18n'
 import { tierLimits } from '@/lib/limits'
 import { cn } from '@/lib/utils'
-import { AccountMenu } from './AccountMenu'
 import { DEMO_ICON_SET } from './demoData'
 import { LookBack } from './LookBack'
-import { OneTapDemo, OneTapGuest } from './OneTapDemo'
-import { greeting, useHomeSummary, useRecentDays, type HomeSummary } from './useHomeSummary'
+import { OneTapGuest } from './OneTapDemo'
 
 // "Bắt đầu viết" vào app (chưa đăng nhập thì RequireAuth đưa sang /login).
 const START_HREF = '/today'
-
-/** Người đang đăng nhập; có thì trang chủ dùng bản "đã đăng nhập" (thiết kế B5 · Landing-Signed). */
-export type LandingAccount = {
-  name: string
-  email: string
-  avatarUrl: string | null
-  iconSetId: string
-  timeZone: string
-  shareCount: number
-  /** Chấm điểm nhanh (lưu thật qua API, routes/HomePage ghép từ feature entry). */
-  quickScore?: QuickScore
-}
-
-/** Chấm điểm nhanh cho ngày đang chọn trong dải 7 ngày (mặc định hôm nay; ngày trống thì thành ghi bù). */
-export type QuickScore = {
-  selected: DateString
-  onSelect: (date: DateString) => void
-  value: Score | null
-  onPick: (score: Score) => void
-  loading: boolean
-  saving: boolean
-  error: string | null
-}
 
 const wrap = 'mx-auto w-full max-w-[1120px] px-[clamp(16px,4vw,40px)]'
 const wide = 'mx-auto w-full max-w-[1680px] px-[clamp(16px,4vw,56px)]'
@@ -71,7 +45,7 @@ function GoogleButton({ inverted }: { inverted?: boolean }) {
   )
 }
 
-function SiteHeader({ account, todayWritten }: { account?: LandingAccount; todayWritten: boolean }) {
+function SiteHeader() {
   const t = useT()
   const links = [
     { href: '#mot-cham', label: t('landing:header.links.oneTap') },
@@ -114,30 +88,12 @@ function SiteHeader({ account, todayWritten }: { account?: LandingAccount; today
               focusRing,
             )}
           >
-            {account ? t('landing:header.openJournal') : t('landing:header.start')}
+            {t('landing:header.start')}
           </Link>
-          {account ? (
-            <AccountMenu
-              name={account.name}
-              email={account.email}
-              avatarUrl={account.avatarUrl}
-              todayWritten={todayWritten}
-              shareCount={account.shareCount}
-            />
-          ) : null}
         </div>
       </nav>
     </header>
   )
-}
-
-function heroStatus(summary: HomeSummary | null | undefined): string {
-  if (!summary) return t('landing:hero.statusWaiting')
-  return t('landing:hero.statusSummary', {
-    recorded: summary.recorded,
-    daysSoFar: summary.daysSoFar,
-    streak: t('landing:hero.days', { count: summary.streak }),
-  })
 }
 
 // Nền hero: lưới ô kiểu Year in Pixels (1200 ô đủ phủ màn 1920 px), giả ngẫu nhiên cố định, chỉ để trang trí.
@@ -194,7 +150,7 @@ function Holes({ className, rings }: { className?: string; rings?: boolean }) {
 }
 
 /** Hai trang sổ MẪU bên phải hero: trang hôm qua phía sau, trang hôm nay phía trước, chạm thử đổi điểm tại chỗ. */
-function HeroNotebook({ signed }: { signed: boolean }) {
+function HeroNotebook() {
   const t = useT()
   const [score, setScore] = useState<Score>(4)
   const name = scoreLabel(DEMO_ICON_SET, score)
@@ -219,7 +175,7 @@ function HeroNotebook({ signed }: { signed: boolean }) {
           <span className="flex flex-col">
             <span className="text-label text-ink-soft">{t('landing:hero.notebook.todayDate')}</span>
             {/* Đã đăng nhập: lời chào và số liệu bên trái là thật, nên trang này phải nói rõ là trang mẫu. */}
-            <span className="text-label">{t(signed ? 'landing:hero.notebook.sampleName' : 'landing:hero.notebook.todayName', { name })}</span>
+            <span className="text-label">{t('landing:hero.notebook.todayName', { name })}</span>
           </span>
           <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-stroke bg-card shadow-sm">
             <span role="img" aria-label={t('landing:hero.notebook.scoreLabel', { score, name })} className="flex">
@@ -268,7 +224,7 @@ function HeroNotebook({ signed }: { signed: boolean }) {
   )
 }
 
-function Hero({ account, summary }: { account?: LandingAccount; summary?: HomeSummary | null }) {
+function Hero() {
   const t = useT()
   const rise = (delay: number) => ({ animationDelay: `${delay}ms` })
   return (
@@ -283,18 +239,6 @@ function Hero({ account, summary }: { account?: LandingAccount; summary?: HomeSu
         )}
       >
         <div className="flex min-w-0 flex-col gap-[22px] md:col-start-1 md:row-start-1 md:self-start md:pt-4 min-[1180px]:pt-6">
-          {account ? (
-            <Link
-              to="/profile"
-              className={cn(
-                'inline-flex animate-rise items-center gap-2.5 self-start rounded-full border-2 border-stroke bg-card py-1 pr-3.5 pl-1 text-body font-medium transition-[translate] duration-(--dur-fast) ease-out pointer-fine:hover:-translate-y-0.5 motion-reduce:translate-none!',
-                focusRing,
-              )}
-            >
-              <Avatar name={account.name} src={account.avatarUrl} size={28} className="text-[10px]" />
-              {greeting(account.name, account.timeZone)}
-            </Link>
-          ) : null}
           <h1 id="hero-title" className="max-w-[520px] animate-rise text-display">
             {t('landing:hero.titleLead')}
             <span className="relative inline-block whitespace-nowrap">
@@ -321,37 +265,17 @@ function Hero({ account, summary }: { account?: LandingAccount; summary?: HomeSu
             {t('landing:hero.subtitle')}
           </p>
           <div className="mt-3 flex animate-rise flex-wrap items-center gap-x-[22px] gap-y-3.5" style={rise(140)}>
-            {account ? (
-              <>
-                <Link
-                  to="/today"
-                  className={cn(
-                    'lift-sm inline-flex h-[52px] items-center gap-2.5 rounded-[16px] border-2 border-stroke bg-card pr-[18px] pl-4 text-body font-semibold shadow-sm',
-                    focusRing,
-                  )}
-                >
-                  <Pencil className="size-[18px]" aria-hidden="true" />
-                  {t('landing:hero.openToday')}
-                </Link>
-                <Link to="/timeline" className="link-underline text-body font-medium">
-                  {t('landing:hero.viewTimeline')}
-                </Link>
-              </>
-            ) : (
-              <>
-                <GoogleButton />
-                <a href="#mot-cham" className="link-underline text-body font-medium">
-                  {t('landing:hero.howItWorks')}
-                </a>
-              </>
-            )}
+            <GoogleButton />
+            <a href="#mot-cham" className="link-underline text-body font-medium">
+              {t('landing:hero.howItWorks')}
+            </a>
           </div>
           <p className="animate-rise text-label font-normal text-ink-soft" style={rise(210)}>
-            {account ? heroStatus(summary) : t('landing:hero.signInNote')}
+            {t('landing:hero.signInNote')}
           </p>
         </div>
         <div className="flex min-w-0 justify-end md:col-start-2 md:row-start-1 md:self-end min-[1180px]:col-start-3">
-          <HeroNotebook signed={Boolean(account)} />
+          <HeroNotebook />
         </div>
       </div>
     </section>
@@ -374,57 +298,23 @@ function Divider({ score }: { score: Score }) {
   )
 }
 
-function OneTapSection({ account, todayIso, week }: { account?: LandingAccount; todayIso: DateString; week: ReturnType<typeof weekOf> }) {
+function OneTapSection() {
   const t = useT()
-  const q = account?.quickScore
   return (
     <section id="mot-cham" aria-labelledby="mot-cham-title">
       <div className={cn(wrap, sectionPad, 'flex flex-wrap items-center gap-16')}>
         <div className="reveal-on-scroll flex min-w-0 flex-[1_1_340px] flex-col gap-3.5">
           <h2 id="mot-cham-title" className="text-title">
-            {account ? t('landing:oneTap.titleSigned') : t('landing:oneTap.titleGuest')}
+            {t('landing:oneTap.titleGuest')}
           </h2>
-          <p className="max-w-[380px] text-reading text-ink-soft">
-            {account
-              ? t('landing:oneTap.textSigned')
-              : t('landing:oneTap.textGuest')}
-          </p>
+          <p className="max-w-[380px] text-reading text-ink-soft">{t('landing:oneTap.textGuest')}</p>
         </div>
         <div className="reveal-on-scroll flex min-w-0 flex-[1_1_420px]">
-          {account && q ? (
-            <OneTapDemo
-              signed
-              iconSetId={account.iconSetId}
-              today={todayIso}
-              week={week}
-              selected={q.selected}
-              onSelect={q.onSelect}
-              value={q.value}
-              onPick={q.onPick}
-              loading={q.loading}
-              saving={q.saving}
-              error={q.error}
-              footer={
-                <Link to="/today" className="link-underline self-start text-body font-semibold">
-                  {t('landing:oneTap.writeMore')}
-                </Link>
-              }
-            />
-          ) : (
-            <OneTapGuest />
-          )}
+          <OneTapGuest />
         </div>
       </div>
     </section>
   )
-}
-
-/** Dải 7 ngày thật tới hôm nay (đã đăng nhập). */
-function weekOf(today: DateString, recent: ReturnType<typeof useRecentDays>['data']) {
-  return daysEndingAt(today, 7).map((date) => {
-    const r = recent?.[date]
-    return { date, score: r?.score ?? null, sub: r?.sub ?? null, backfilled: r?.backfilled ?? false }
-  })
 }
 
 /** Chồng ba ảnh minh họa cạnh nội dung trang mẫu. */
@@ -635,7 +525,7 @@ function Privacy() {
 }
 
 /** Khối kêu gọi cuối trang: tờ giấy mực có góc gấp, bóng đào (vùng peach duy nhất của trang). */
-function CallToAction({ account, todayWritten }: { account?: LandingAccount; todayWritten: boolean }) {
+function CallToAction() {
   const t = useT()
   return (
     <section aria-labelledby="cta-title" className={cn(wrap, 'reveal-on-scroll pt-[clamp(40px,5vw,64px)] pb-[clamp(80px,10vw,128px)]')}>
@@ -667,19 +557,9 @@ function CallToAction({ account, todayWritten }: { account?: LandingAccount; tod
           <path d="M124 8V3.5H148" />
         </svg>
         <h2 id="cta-title" className="font-heading text-[clamp(24px,2.4vw,30px)] leading-[1.3] font-bold">
-          {account && todayWritten ? t('landing:cta.titleWritten') : t('landing:cta.title')}
+          {t('landing:cta.title')}
         </h2>
-        {account ? (
-          <Link
-            to="/today"
-            className={cn('press inline-flex h-12 items-center gap-2.5 rounded-[16px] border-2 border-on-primary bg-on-primary pr-5 pl-4 text-body font-semibold text-primary', focusRing)}
-          >
-            <Pencil className="size-[18px]" aria-hidden="true" />
-            {t('landing:cta.openToday')}
-          </Link>
-        ) : (
-          <GoogleButton inverted />
-        )}
+        <GoogleButton inverted />
       </div>
     </section>
   )
@@ -717,32 +597,23 @@ function SiteFooter() {
   )
 }
 
-/**
- * Trang chủ (thiết kế B5). Chưa đăng nhập: trang giới thiệu với dữ liệu mẫu. Đã đăng nhập (`account`): lời chào, nút
- * mở trang hôm nay, menu tài khoản, tóm tắt tháng và chấm điểm nhanh lưu thật cho 7 ngày gần nhất.
- */
-export function Landing({ account }: { account?: LandingAccount }) {
-  const timeZone = account?.timeZone ?? browserTimeZone()
-  const { data } = useHomeSummary(timeZone, Boolean(account))
-  const { data: recent } = useRecentDays(timeZone, Boolean(account))
-  const summary = account ? data : undefined
-  const todayWritten = Boolean(summary?.todayWritten)
-  const todayIso = todayIn(timeZone)
+/** Trang chủ cho khách (thiết kế B5): giới thiệu với dữ liệu mẫu. Người đã đăng nhập được HomePage chuyển tới /today. */
+export function Landing() {
   return (
     <div className="min-h-dvh overflow-x-clip bg-paper text-ink">
-      <SiteHeader account={account} todayWritten={todayWritten} />
+      <SiteHeader />
       <main>
-        <Hero account={account} summary={summary} />
+        <Hero />
         <Divider score={1} />
-        <OneTapSection account={account} todayIso={todayIso} week={weekOf(todayIso, recent)} />
+        <OneTapSection />
         <Divider score={2} />
-        <LookBack signed={Boolean(account)} />
+        <LookBack />
         <Divider score={3} />
         <DayAnatomy />
         <Divider score={4} />
         <Privacy />
         <Divider score={5} />
-        <CallToAction account={account} todayWritten={todayWritten} />
+        <CallToAction />
       </main>
       <SiteFooter />
     </div>
