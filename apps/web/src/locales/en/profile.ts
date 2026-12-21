@@ -59,7 +59,7 @@ const en: Shape<typeof vi> = {
     warn: 'You’ve used {{percent}}% of your photo storage. Remove some photos from older pages to make room for new ones.',
     normal: 'Compressed photos from all pages and shared entries, including ones awaiting permanent deletion. Profile photo not counted.',
   },
-  reminder: {
+  reminder: { off: { title: 'Turn off writing reminders?', body: 'Jotly will stop emailing you writing reminders. You can turn them back on in Profile.', button: 'Turn off reminders', done: 'Reminders are off', doneBody: 'You will not get more reminder emails. Turn them back on in Profile if you like.', invalid: 'This link no longer works. You can turn reminders off in Profile.', error: 'Could not turn them off. Please try again.', home: 'Open Jotly' },
     label: 'Email reminder',
     at: 'Remind me at',
     hintOn: 'Only sent when you have not written that day, at most one email a day.',

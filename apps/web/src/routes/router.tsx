@@ -41,6 +41,7 @@ export function createRouter(client: QueryClient) {
         { path: 'privacy', lazy: async () => ({ Component: (await import('./PrivacyPage')).PrivacyPage }) },
         // Trang người nhận xem: ngoài khung app, không cần đăng nhập.
         { path: 's/:token', lazy: async () => ({ Component: (await import('./SharePage')).SharePage }) },
+        { path: 'r/:token', lazy: async () => ({ Component: (await import('./ReminderOffPage')).ReminderOffPage }) },
         // Lần đầu: cần đăng nhập nhưng chưa xong onboarding vẫn vào được.
         { element: <RequireAuth allowNotOnboarded />, children: [{ path: 'onboarding', lazy: async () => ({ Component: (await import('./OnboardingPage')).OnboardingPage }) }] },
         {

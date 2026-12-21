@@ -359,8 +359,8 @@ khung ban đầu: [`Project_Structure.md`](Project_Structure.md) (nguồn duy nh
 - `_id`/khóa tham chiếu là UUID (BSON subtype 4); thời gian BSON date UTC; `entry_date` là **chuỗi** `"YYYY-MM-DD"`.
 - Không transaction nhiều document; xóa tài khoản viết theo thứ tự, chạy lại được.
 - Validator `$jsonSchema` kiểm tra cấu trúc; giới hạn độ dài/số lượng kiểm tra ở backend theo `limits.json`.
-- Migration `python -m app.db.migrate`: chỉ tiến, chạy lại an toàn, lịch sử trong `_migrations` — code có **0001–0014**;
-  production mới chạy 0001–0009 (0010–0014 phải chạy trước khi merge nhánh xã hội).
+- Migration `python -m app.db.migrate`: chỉ tiến, chạy lại an toàn, lịch sử trong `_migrations` — code có **0001–0015**;
+  production mới chạy 0001–0009 (0010–0015 phải chạy trước khi merge nhánh xã hội).
 
 ```
 users
@@ -370,7 +370,7 @@ users
   friend_code string UNIQUE sparse (mã bạn, 10 ký tự, xoay được)  -- ADR 0007
   account_tier "beta"|"free"|"premium" · joined_at date · deleted_at date|null (đang chờ xóa → chặn đăng nhập)
   last_active date|null (ghi theo request, tối đa 60 giây một lần; bạn bè thấy được)
-  reminder_hour int 0..23|null INDEX sparse (giờ địa phương nhắc viết; null = tắt) · reminder_sent_on "YYYY-MM-DD"|null  -- ADR 0008
+  reminder_hour int 0..23|null INDEX sparse (giờ địa phương nhắc viết; null = tắt) · reminder_sent_on "YYYY-MM-DD"|null · reminder_token string UNIQUE partial (link tắt nhắc trong thư)  -- ADR 0008
 
 user_sessions                                  -- cookie dd_session
   _id binary (SHA-256 token; không lưu token, IP, user agent) · user_id uuid INDEX · created_at date

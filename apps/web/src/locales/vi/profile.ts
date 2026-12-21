@@ -56,7 +56,7 @@ export default {
     warn: 'Đã dùng {{percent}}% dung lượng ảnh. Bỏ bớt ảnh trong các trang cũ để còn chỗ cho ảnh mới.',
     normal: 'Ảnh đã nén của mọi trang và mục chung, kể cả bản đang chờ xóa hẳn. Ảnh đại diện không tính.',
   },
-  reminder: {
+  reminder: { off: { title: 'Tắt thư nhắc viết?', body: 'Jotly sẽ không gửi thư nhắc viết cho bạn nữa. Bật lại bất cứ lúc nào trong Hồ sơ.', button: 'Tắt nhắc viết', done: 'Đã tắt nhắc viết', doneBody: 'Bạn sẽ không nhận thêm thư nhắc. Bật lại trong Hồ sơ nếu muốn.', invalid: 'Link này không còn dùng được. Bạn có thể tắt nhắc viết trong Hồ sơ.', error: 'Chưa tắt được. Hãy thử lại.', home: 'Mở Jotly' },
     label: 'Nhắc viết qua email',
     at: 'Nhắc lúc',
     hintOn: 'Chỉ gửi khi hôm đó bạn chưa ghi, mỗi ngày tối đa một thư.',

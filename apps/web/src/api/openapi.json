@@ -5823,6 +5823,42 @@
         ]
       }
     },
+    "/public/reminders/{token}/off": {
+      "post": {
+        "description": "Tắt nhắc viết bằng mã trong thư. POST (không phải GET) để máy quét link của hộp thư không tắt hộ.",
+        "operationId": "turn_off_reminder_public_reminders__token__off_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Turn Off Reminder",
+        "tags": [
+          "reminders"
+        ]
+      }
+    },
     "/public/shares/{token}": {
       "get": {
         "description": "Trang người nhận xem, không cần đăng nhập. Mọi lý do không mở được đều trả cùng một 404.",

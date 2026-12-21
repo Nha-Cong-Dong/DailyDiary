@@ -26,5 +26,7 @@ viết (thông báo đẩy, email dự phòng)". Hạ tầng email (SMTP, `core/
 
 - `/privacy` nêu thêm email nhắc viết.
 - `jobs.yml` cần SMTP (đã có) và `FRONTEND_URL` cho link trong thư.
-- Chưa có link hủy một chạm trong thư (cần token không đăng nhập); người dùng tắt trong Hồ sơ.
+- Thư có link tắt một chạm: mỗi người có `users.reminder_token` ngẫu nhiên (đặt lần gửi đầu, migration `m0015`),
+  trang công khai `/r/:token` có nút bấm gọi `POST /public/reminders/{token}/off` (POST để máy quét link của hộp thư
+  không tắt hộ). Mã chỉ cho phép tắt nhắc, không đọc hay đổi gì khác; sai mã trả 404.
 - Muốn nhắc chính xác từng phút hoặc qua thông báo đẩy: ADR mới.

@@ -50,8 +50,9 @@ async def test_sends_once_only_to_due_users_without_entry(make_client, db, outbo
     r = await reminders.send_due_reminders(db, NOW)
     assert (r.sent, r.failed) == (1, 0)
     assert [m.to for m in outbox] == ["due@example.com"]
-    assert "/today" in outbox[0].body and "/profile" in outbox[0].body
-    assert (await db[c.USERS].find_one({"_id": due.user["_id"]}))["reminder_sent_on"] == TODAY
+    doc = await db[c.USERS].find_one({"_id": due.user["_id"]})
+    assert doc["reminder_sent_on"] == TODAY
+    assert "/today" in outbox[0].body and f"/r/{doc['reminder_token']}" in outbox[0].body
 
     # Lượt chạy sau trong cùng ngày không gửi lại.
     assert (await reminders.send_due_reminders(db, NOW)).sent == 0
@@ -73,3 +74,14 @@ async def test_failed_send_is_counted(make_client, db, monkeypatch):
     monkeypatch.setattr(reminders, "send_mail", broken)
     r = await reminders.send_due_reminders(db, NOW)
     assert (r.sent, r.failed) == (0, 1)
+
+
+async def test_one_tap_off_link(make_client, anon, db, outbox):
+    user = await make_client("tap@example.com", reminder_hour=21)
+    await reminders.send_due_reminders(db, NOW)
+    token = (await db[c.USERS].find_one({"_id": user.user["_id"]}))["reminder_token"]
+
+    assert (await anon.post("/public/reminders/khong-co-ma-nay/off")).status_code == 404
+    assert (await db[c.USERS].find_one({"_id": user.user["_id"]}))["reminder_hour"] == 21
+    assert (await anon.post(f"/public/reminders/{token}/off")).status_code == 204
+    assert (await db[c.USERS].find_one({"_id": user.user["_id"]}))["reminder_hour"] is None

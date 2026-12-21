@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 47 (21/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 48 (21/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -85,7 +85,7 @@ dailydiary/
     │   │   │   ├── client.py         # AsyncMongoClient, dependency Db
     │   │   │   ├── collections.py    # tên collection
     │   │   │   ├── migrate.py        # python -m app.db.migrate
-    │   │   │   └── migrations/       # m0001_initial.py, m0002_user_icon_set_onboarded.py, m0003_share_links.py, m0004_entries_icon_set_norm.py, m0005_user_custom_flag_colors.py, m0006_user_avatar_key.py, m0007_entries_norm_backfill.py, m0008_feedback_emailed_at.py, m0009_deletion_log.py, m0010_social_journal.py, m0011_journal_requests.py, m0012_letters.py, m0013_journal_generation.py, m0014_user_reminder.py
+    │   │   │   └── migrations/       # m0001_initial.py, m0002_user_icon_set_onboarded.py, m0003_share_links.py, m0004_entries_icon_set_norm.py, m0005_user_custom_flag_colors.py, m0006_user_avatar_key.py, m0007_entries_norm_backfill.py, m0008_feedback_emailed_at.py, m0009_deletion_log.py, m0010_social_journal.py, m0011_journal_requests.py, m0012_letters.py, m0013_journal_generation.py, m0014_user_reminder.py, m0015_user_reminder_token.py
     │   │   ├── schemas/              # Pydantic, một file mỗi tài nguyên: XxxCreate/XxxUpdate/XxxOut (users.py, entries.py, photos.py, calendar.py, pixels.py, search.py, shares.py, account.py, feedback.py, social.py, letters.py)
     │   │   ├── services/             # nghiệp vụ + truy vấn MongoDB; tham số đầu là user_id (users.py, entries.py, photos.py, calendar.py, pixels.py, search.py, shares.py,
     │   │   │                         # account.py: xóa toàn bộ dữ liệu, xóa tài khoản, dọn kho; feedback.py;
@@ -93,7 +93,7 @@ dailydiary/
     │   │   │                         # friendships.py, journal_invites.py, shared_journals.py, shared_photos.py (F-11); letters.py)
     │   │   ├── routers/              # health, auth (Google + dev-login chỉ local/test), me, entries, photos, calendar, pixels,
     │   │   │                         # search (/search, /keywords/top, /sub-icons/top), shares (F-10: chủ trang + /public/shares);
-    │   │   │                         # feedback (POST /feedback), friendships + shared_journals (F-11), letters (thư gửi tương lai GET/POST/DELETE /letters)
+    │   │   │                         # feedback (POST /feedback), friendships + shared_journals (F-11), letters (thư gửi tương lai GET/POST/DELETE /letters), reminders (POST /public/reminders/{token}/off, ADR 0008)
     │   │   └── jobs/                 # tác vụ định kỳ: uv run python -m app.jobs.run <tên> (run.py);
     │   │                             # purge_accounts.py (làm nốt xóa tài khoản dang dở), backup_db.py (sao lưu + khôi phục DB),
     │   │                             # backup_photos.py (chép ảnh tăng dần sang kho sao lưu), blobstore.py (giao diện kho sao lưu)
@@ -372,3 +372,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 45 | 10/12/2026 | e2e cho tính năng xã hội: `apps/web/e2e/social.spec.ts` (kết bạn bằng mã, mở sổ chung, mục chung, nhật ký riêng không lộ) và `e2e/letters.spec.ts` (thư niêm phong, 1 thư/ngày); không đổi cấu trúc |
 | 46 | 10/12/2026 | Đo chỉ số beta (Roadmap §1.3): `apps/api/scripts/metrics.py` (chỉ đọc, không in dữ liệu cá nhân) + `tests/jobs/test_metrics.py`; không đổi cấu trúc |
 | 47 | 21/12/2026 | Làm theo UX audit (giữ chân, người mới): nhắc viết qua email (ADR 0008) — migration `m0014_user_reminder.py`, `services/reminders.py`, tác vụ `send_reminders` trong `jobs/run.py` + `jobs.yml`, `tests/jobs/test_reminders.py`; web `features/profile/components/ReminderField.tsx`, `features/entry/components/FirstVisitGuide.tsx`, tách `features/timeline/LastYearCard.tsx` (dùng ở Hôm nay); `docs/adr/0008-email-reminder.md`; tái sinh `openapi.json` + `schema.d.ts` |
+| 48 | 21/12/2026 | Link tắt nhắc viết một chạm trong email (ADR 0008): migration `m0015_user_reminder_token.py`, `routers/reminders.py` (`POST /public/reminders/{token}/off`), web `features/profile/ReminderOff.tsx` + `routes/ReminderOffPage.tsx` (route `/r/:token`, ngoài khung app); tái sinh `openapi.json` + `schema.d.ts` |

@@ -25,6 +25,7 @@ from app.routers import (
     me,
     photos,
     pixels,
+    reminders,
     search,
     shared_journals,
     shares,
@@ -65,6 +66,8 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
         docs_url="/docs" if settings.env != "production" else None,
         redoc_url=None,
+        # Không phát schema ở production; scripts/export_openapi.py vẫn gọi app.openapi() được.
+        openapi_url="/openapi.json" if settings.env != "production" else None,
         # Request ghi có cookie phiên phải đúng Origin và X-CSRF-Token (core/security.py).
         dependencies=[Depends(verify_csrf)],
     )
@@ -107,6 +110,7 @@ def create_app() -> FastAPI:
     app.include_router(friendships.router)
     app.include_router(shared_journals.router)
     app.include_router(letters.router)
+    app.include_router(reminders.router)
     if settings.dev_login and settings.env in DEV_ENVS:
         app.include_router(auth.dev_router)
     return app
