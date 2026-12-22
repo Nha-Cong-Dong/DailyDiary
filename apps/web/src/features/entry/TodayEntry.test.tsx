@@ -29,16 +29,18 @@ describe('TodayEntry', () => {
     renderWithMe([{ path: '/', Component: TodayEntry }], '/', me)
     expect(await screen.findByText('Ô đầu tiên của bạn đang chờ.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /chạm để ghi bù/ })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Đi một vòng Jotly nhé?' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
     expect(screen.getByRole('dialog', { name: 'Chạm một mức cho hôm nay' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Tiếp' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Điểm 4, Hé nở' }))
     expect(await screen.findByText('ngày. Mai ghi tiếp để lên 2.')).toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: 'Con dấu đã vào ô hôm nay' })).toBeInTheDocument()
-    for (const name of [/^Muốn kể thêm/, /^Theo tháng/, /^Cả năm/, /^Bạn bè/]) {
+    expect(screen.getByRole('dialog', { name: 'Đây là ô của hôm nay' })).toBeInTheDocument()
+    for (const name of [/^Muốn kể thêm/, /^Thêm biểu tượng/, /^Theo tháng/, /^Cả năm/, /^Bạn bè/, /^Quên gì/]) {
       fireEvent.click(screen.getByRole('button', { name: 'Tiếp' }))
       expect(screen.getByRole('dialog', { name })).toBeInTheDocument()
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xong' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(localStorage.getItem('jotly:guide-dismissed')).toBe('1')
   })

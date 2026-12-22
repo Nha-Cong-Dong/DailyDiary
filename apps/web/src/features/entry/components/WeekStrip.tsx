@@ -17,6 +17,8 @@ type WeekStripProps = {
   joined: DateString
   /** Người dùng vừa chấm trên màn này: đóng dấu vào ô hôm nay. Mở lại trang đã ghi thì đứng yên. */
   stamp: boolean
+  /** Đang mở hướng dẫn: đợi màn hình phóng tới ô hôm nay rồi mới đóng dấu. */
+  stampLate?: boolean
   recent?: RecentDaysData
 }
 
@@ -24,7 +26,7 @@ type WeekStripProps = {
  * Bảy ngày qua kèm chuỗi, nằm ngay dưới hàng chấm điểm để luôn thấy ô hôm nay nhận con dấu. Ngày đã ghi mở trang ngày;
  * ngày trống chạm để ghi bù.
  */
-export function WeekStrip({ today, iconSetId, todayScore, todaySub, joined, stamp, recent }: WeekStripProps) {
+export function WeekStrip({ today, iconSetId, todayScore, todaySub, joined, stamp, stampLate, recent }: WeekStripProps) {
   const t = useT()
   const navigate = useNavigate()
   const done = todayScore !== null
@@ -41,7 +43,6 @@ export function WeekStrip({ today, iconSetId, todayScore, todaySub, joined, stam
 
   return (
     <section
-      data-tour="week"
       aria-label={t('entry:weekStrip.aria')}
       className="flex flex-col gap-3 rounded-[20px] border-[1.5px] border-stroke bg-card px-3 pt-3 pb-1 md:px-5 md:pt-4"
     >
@@ -72,6 +73,7 @@ export function WeekStrip({ today, iconSetId, todayScore, todaySub, joined, stam
             .filter(Boolean)
             .join(' · ')
           const hit = isToday && stamp && done
+          const late = stampLate && 'motion-safe:[animation-delay:var(--dur-morph)]'
           const cell = (
             <CalendarCell
               // Đổi điểm thì đóng dấu lại.
@@ -86,12 +88,12 @@ export function WeekStrip({ today, iconSetId, todayScore, todaySub, joined, stam
               onClick={
                 blank || (isToday && !score) ? undefined : () => navigate(score ? `/day/${date}` : `/day/${date}/backfill`)
               }
-              className={cn('w-full', hit && 'animate-cell-hit')}
-              iconClassName={hit ? 'animate-stamp-down' : undefined}
+              className={cn('w-full', hit && 'animate-cell-hit', hit && late)}
+              iconClassName={hit ? cn('animate-stamp-down', late) : undefined}
             />
           )
           return (
-            <div key={date} role="listitem">
+            <div key={date} role="listitem" data-tour={isToday ? 'week' : undefined}>
               {isToday ? <DayMorph date={date}>{cell}</DayMorph> : cell}
             </div>
           )

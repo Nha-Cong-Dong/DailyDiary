@@ -147,7 +147,7 @@ dailydiary/
             │   │                     # entries.ts: GET/PUT/DELETE /entries + khôi phục; useDay.ts (dayQuery); uploadPhoto.ts
             │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (7 ngày qua, chuỗi, trang gần nhất), useFrequentSubIcons.ts
             │   │                     # (sub icon hay dùng); useAutosave.ts (tự lưu + nháp + xung đột, components/ConflictDialog.tsx);
-            │   │                     # components/DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn từng bước cho người mới); components/ vì ≥ 6 component
+            │   │                     # components/DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: phóng vào từng chỗ, làm xám phần còn lại); components/ vì ≥ 6 component
             │   ├── timeline/         # dòng thời gian theo tháng: danh sách, nhịp điểm, lịch, thống kê tháng, hôm nay chưa viết +
             │   │                     # chấm điểm nhanh, bản điện thoại (thiết kế B8, B10);
             │   │                     # GET /entries?month (danh sách), GET /calendar/{y}/{m} (lịch + chuỗi ngày)
@@ -305,7 +305,7 @@ dailydiary/
 | `apps/api/app/db/migrations/` | 2 | 17 | m0002–m0016 (share_links, norm, avatar, feedback, deletion_log, sổ chung, thư, nhắc viết…) |
 | `apps/api/app/jobs/` | 1 | 6 | purge_accounts, backup_db, backup_photos, blobstore, run |
 | `apps/api/tests/` | 9 | 38 | test cho mọi router (gồm truy cập chéo), `jobs/`, `fakes.py` |
-| `apps/web/src/features/` | 11 | 126 | landing, share, legal, social, letters + nội dung thật cho các thư mục `.gitkeep` |
+| `apps/web/src/features/` | 11 | 127 | landing, share, legal, social, letters + nội dung thật cho các thư mục `.gitkeep` |
 | `apps/web/src/components/` | 2 | 47 | `diary/` (icon, ô lịch, ô pixel, ảnh, BottomSheet…), `layout/`, thêm component shadcn |
 | `apps/web/src/lib/` | 4 | 32 | date, profile, session, autosave, storage, image, usage, theme… |
 | `apps/web/src/routes/` | 4 | 28 | một `<Tên>Page.tsx` cho mỗi màn, `prefetch.ts` |
@@ -378,3 +378,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 52 | 22/12/2026 | Con dấu ở màn Hôm nay đóng tại chỗ, không bay nữa: xóa `lib/flyTo.ts`, `lib/flyTo.test.ts` |
 | 53 | 22/12/2026 | Hướng dẫn từng bước cho người mới: `features/entry/components/GuideTour.tsx` + `features/entry/tour.ts` thay `FirstVisitGuide.tsx`, `e2e/tour.spec.ts`; biểu tượng app trong `public/` (`app-icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `manifest.webmanifest`); logo dẫn về trang giới thiệu |
 | 54 | 22/12/2026 | Đồng bộ tài liệu với code sau PR #21–#24 (logo mầm chữ J): cập nhật cây và bảng đếm; không đổi cấu trúc |
+| 55 | 22/12/2026 | Hướng dẫn cho người mới có phóng màn hình: thêm `features/entry/tour.test.ts`; không thêm thư mục |
