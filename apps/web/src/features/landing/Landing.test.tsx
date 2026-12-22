@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { HomePage } from '@/routes/HomePage'
 import { makeMe, mockApi, renderWithMe } from '@/test/withMe'
+import { LANDING_PATH } from '@/lib/session'
 import { LookBack } from './LookBack'
 import { OneTapGuest } from './OneTapDemo'
 
@@ -33,6 +34,15 @@ describe('Trang chủ', () => {
     renderWithMe([{ path: '/', Component: HomePage }, { path: '/today', element: <p>Trang hôm nay</p> }], '/', me)
     expect(await screen.findByText('Trang hôm nay')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Tiếp tục với Google' })).not.toBeInTheDocument()
+  })
+
+  it('đã đăng nhập, bấm logo: xem trang giới thiệu, nút dẫn về hôm nay thay cho đăng nhập', async () => {
+    const me = makeMe()
+    mockApi(me)
+    renderWithMe([{ path: '/', Component: HomePage }], LANDING_PATH, me)
+    const open = await screen.findAllByRole('link', { name: 'Mở trang hôm nay' })
+    for (const link of open) expect(link).toHaveAttribute('href', '/today')
+    expect(screen.queryByText('Tiếp tục với Google')).toBeNull()
   })
 
   it('chưa đăng nhập: không gọi API lịch tháng', async () => {

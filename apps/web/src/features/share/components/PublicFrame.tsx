@@ -5,6 +5,7 @@ import { Logo } from '@/components/layout/Logo'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { cn } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
+import { LANDING_PATH } from '@/lib/session'
 
 const focusRing = 'focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus'
 
@@ -22,7 +23,7 @@ export function PublicFrame({ title, cta = true, children }: { title: string; ct
       <meta name="referrer" content="no-referrer" />
       <header className="border-b-[1.5px] border-stroke bg-paper">
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-4 gap-y-2.5 px-[clamp(16px,4vw,40px)] py-3 max-sm:h-[60px] max-sm:flex-nowrap max-sm:gap-2 max-sm:py-0 max-sm:pr-3 max-sm:pl-4">
-          <Link to="/" aria-label={t('share:public.frameHome')} className={cn('inline-flex min-h-11 items-center rounded-sm', focusRing)}>
+          <Link to={LANDING_PATH} aria-label={t('share:public.frameHome')} className={cn('inline-flex min-h-11 items-center rounded-sm', focusRing)}>
             <Logo size="sm" />
           </Link>
           <div className="flex-1" />

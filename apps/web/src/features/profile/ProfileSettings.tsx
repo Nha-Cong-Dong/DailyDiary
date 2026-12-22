@@ -1,5 +1,6 @@
 import { ApiError, googleLoginUrl } from '@/api/client'
-import { ArchiveRestore, ChevronRight, CircleCheck, Eraser, Link2, Lock, LogOut, Mail, MessageSquare, Trash2 } from 'lucide-react'
+import { ArchiveRestore, ChevronRight, Compass, CircleCheck, Eraser, Link2, Lock, LogOut, Mail, MessageSquare, Trash2 } from 'lucide-react'
+import { REPLAY_TOUR } from '@/features/entry/tour'
 import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BottomSheet } from '@/components/diary/BottomSheet'
@@ -340,6 +341,23 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
             <Button asChild variant="secondary" size="sm" className="h-10">
               <Link to="/profile/letters">
                 <Mail aria-hidden="true" /> {t('profile:settings.openLetters')}
+              </Link>
+            </Button>
+          </Row>
+        </div>
+      </Section>
+
+      <Section id={`${ids}-guide`} title={t('profile:settings.guide')} delay={0.17}>
+        <Link to="/today" state={REPLAY_TOUR} className={cn(phoneRow, 'sm:hidden')}>
+          <Compass className="size-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1 font-semibold">{t('profile:settings.openGuide')}</span>
+          <ChevronRight className="size-[18px] shrink-0 text-ink-soft" aria-hidden="true" />
+        </Link>
+        <div className="max-sm:hidden">
+          <Row title={t('profile:settings.guide')} hint={t('profile:settings.guideHint')}>
+            <Button asChild variant="secondary" size="sm" className="h-10">
+              <Link to="/today" state={REPLAY_TOUR}>
+                <Compass aria-hidden="true" /> {t('profile:settings.openGuide')}
               </Link>
             </Button>
           </Row>

@@ -41,6 +41,7 @@ export function WeekStrip({ today, iconSetId, todayScore, todaySub, joined, stam
 
   return (
     <section
+      data-tour="week"
       aria-label={t('entry:weekStrip.aria')}
       className="flex flex-col gap-3 rounded-[20px] border-[1.5px] border-stroke bg-card px-3 pt-3 pb-1 md:px-5 md:pt-4"
     >

@@ -22,17 +22,34 @@ afterEach(async () => {
 })
 
 describe('TodayEntry', () => {
-  it('ngày đầu tiên: ô đầu đang chờ, chấm xong thành chuỗi 1 rồi mới chỉ chỗ xem lại', async () => {
+  it('ngày đầu tiên: hướng dẫn chờ người dùng tự chấm điểm, rồi đi từng bước tới hết và không hiện lại', async () => {
     localStorage.removeItem('jotly:guide-dismissed')
     const me = makeMe({ joined_at: new Date().toISOString() })
     mockApi(me)
     renderWithMe([{ path: '/', Component: TodayEntry }], '/', me)
     expect(await screen.findByText('Ô đầu tiên của bạn đang chờ.')).toBeInTheDocument()
-    expect(screen.queryByText('Viết xong rồi xem lại ở đâu?')).toBeNull()
     expect(screen.queryByRole('button', { name: /chạm để ghi bù/ })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Chạm một mức cho hôm nay' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tiếp' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Điểm 4, Hé nở' }))
     expect(await screen.findByText('ngày. Mai ghi tiếp để lên 2.')).toBeInTheDocument()
-    expect(await screen.findByText('Viết xong rồi xem lại ở đâu?')).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Con dấu đã vào ô hôm nay' })).toBeInTheDocument()
+    for (const name of [/^Muốn kể thêm/, /^Theo tháng/, /^Cả năm/, /^Bạn bè/]) {
+      fireEvent.click(screen.getByRole('button', { name: 'Tiếp' }))
+      expect(screen.getByRole('dialog', { name })).toBeInTheDocument()
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(localStorage.getItem('jotly:guide-dismissed')).toBe('1')
+  })
+
+  it('người đã có trang cũ: hướng dẫn không tự mở', async () => {
+    localStorage.removeItem('jotly:guide-dismissed')
+    const yesterday = addDays(todayIn('Asia/Ho_Chi_Minh'), -1)
+    mockApi(makeMe(), { [yesterday]: makeEntry(yesterday) })
+    renderToday()
+    await screen.findByText('ngày liền. Viết hôm nay để lên 2.')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('đang có chuỗi: chấm điểm cộng đúng một, không cộng lần nữa khi dữ liệu tải lại sau khi lưu', async () => {

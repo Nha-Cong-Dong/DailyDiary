@@ -1,6 +1,7 @@
 import { HeartHandshake, LayoutGrid, List, Pencil, Search, UserRound } from 'lucide-react'
 import { Link, NavLink, useLocation, useMatches } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { LANDING_PATH } from '@/lib/session'
 import { useProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
 import { Avatar } from './Avatar'
@@ -11,9 +12,9 @@ import { useT } from '@/lib/i18n'
 // Khung app theo thiết kế B6.
 const ITEMS = [
   { to: '/today', label: 'components:nav.today', short: 'components:nav.today', icon: Pencil },
-  { to: '/timeline', label: 'components:nav.timeline', short: 'components:nav.timelineShort', icon: List },
-  { to: '/pixels', label: 'components:nav.pixels', short: 'components:nav.pixelsShort', icon: LayoutGrid },
-  { to: '/social', label: 'components:nav.social', short: 'components:nav.socialShort', icon: HeartHandshake },
+  { to: '/timeline', label: 'components:nav.timeline', short: 'components:nav.timelineShort', tour: 'timeline', icon: List },
+  { to: '/pixels', label: 'components:nav.pixels', short: 'components:nav.pixelsShort', tour: 'pixels', icon: LayoutGrid },
+  { to: '/social', label: 'components:nav.social', short: 'components:nav.socialShort', tour: 'social', icon: HeartHandshake },
 ] as const
 
 const focusRing = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus'
@@ -60,7 +61,7 @@ export function AppHeader() {
         className="mx-auto flex h-[60px] max-w-[1120px] items-center gap-1 pr-2 pl-4 md:h-auto md:gap-4 md:px-[clamp(16px,4vw,40px)] md:py-3"
       >
         <Link
-          to="/today"
+          to={LANDING_PATH}
           aria-label={t('components:nav.logoAria')}
           className={cn('flex min-h-11 items-center rounded-sm transition-transform duration-150 ease-out active:scale-[.97] motion-reduce:transform-none', focusRing)}
         >
@@ -71,6 +72,7 @@ export function AppHeader() {
             <li key={item.to}>
               <NavLink
                 to={item.to}
+                data-tour={'tour' in item ? item.tour : undefined}
                 className={({ isActive }) =>
                   cn(
                     'relative inline-flex h-10 items-center rounded-[12px] border-[1.5px] px-3.5 text-sm transition-[background-color,scale] duration-200 ease-out active:scale-[.97] motion-reduce:active:scale-100',
@@ -124,6 +126,7 @@ export function BottomTabs() {
           <li key={item.to}>
             <NavLink
               to={item.to}
+              data-tour={'tour' in item ? item.tour : undefined}
               className={({ isActive }) =>
                 cn(
                   'flex min-h-12 flex-col items-center gap-[3px] rounded-md pt-1 text-[11px] leading-[14px] transition-transform duration-150 ease-out active:scale-[.97] motion-reduce:active:scale-100',

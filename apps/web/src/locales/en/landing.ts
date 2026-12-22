@@ -3,6 +3,7 @@ import type vi from '../vi/landing'
 
 // Bản dịch tiếng Anh, nhóm "landing": phải có đủ khóa của bản tiếng Việt.
 const en: Shape<typeof vi> = {
+  openToday: "Open today's page",
   google: { continue: 'Continue with Google' },
   header: {
     nav: 'Main navigation',

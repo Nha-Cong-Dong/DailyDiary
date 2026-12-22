@@ -5,7 +5,7 @@ import { Landing } from '@/features/landing/Landing'
 import { useMe } from '@/lib/profile'
 import { forgetSignedInUser, isSignedOutState } from '@/lib/session'
 
-/** Trang chủ "/": khách xem giới thiệu; đã đăng nhập thì vào thẳng /today. */
+/** Trang chủ "/": khách xem giới thiệu; đã đăng nhập thì vào thẳng /today, trừ khi bấm logo (LANDING_PATH). */
 export function HomePage() {
   const client = useQueryClient()
   const location = useLocation()
@@ -20,6 +20,7 @@ export function HomePage() {
   // lịch, trang hôm nay, link chia sẻ chỉ để nhận 401).
   const me = signedOut ? undefined : data
   if (!me) return <Landing />
+  if (new URLSearchParams(location.search).has('landing')) return <Landing signedIn />
   // Bỏ dở onboarding: chưa chọn múi giờ thì chưa viết được (ngày có thể rơi sai).
   if (!me.onboarded) return <Navigate to="/onboarding" replace />
   // Đã đăng nhập: vào thẳng trang viết. Trang chủ có lời chào (Landing account) từng ở đây nhưng lặp lại phần giới thiệu
