@@ -3,7 +3,7 @@
 |                 |                                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------- |
 | **Vai trò**     | Kế hoạch xây tính năng xã hội: bạn bè, sổ chung, chuỗi, nhóm. Bổ sung cho [`Roadmap.md`](Roadmap.md) và [`Project_Specs.md`](Project_Specs.md). |
-| **Trạng thái**  | Giai đoạn 0–2 xong code (23/11/2026) trên nhánh `feat/social-journal`, chưa merge; lỗi đã biết ở [`Backlog.md`](Backlog.md) mục 6. Giai đoạn 3 chưa bắt đầu |
+| **Trạng thái**  | Giai đoạn 0–2 xong code (23/11/2026) và merge vào `main` 22/12/2026 (PR #21); việc còn lại khi phát hành ở [`Backlog.md`](Backlog.md) mục 1. Giai đoạn 3 chưa bắt đầu |
 | **Ngày lập**    | 12/11/2026                                                                                        |
 | **Liên quan**   | Hệ thống hiện tại: [`Project_Specs.md`](Project_Specs.md) · Kiến trúc: [`adr/`](adr/) · Cây dự án: [`Project_Structure.md`](Project_Structure.md) · Việc tồn đọng: [`Backlog.md`](Backlog.md) |
 
@@ -417,7 +417,7 @@ Khác kế hoạch: web gộp một feature `features/social/` và một màn `/
 
 - `scope: "group"`, thêm `groups` + `group_members` (vai trò), `shared_entries` nhận `group_id`.
 - An toàn: báo cáo nội dung, chặn người dùng, giới hạn thành viên, điều phối.
-- Cần ADR riêng (`0008`) vì có bổ sung vai trò và chính sách.
+- Cần ADR riêng (số tiếp theo còn trống; 0008 đã dùng cho nhắc viết) vì có bổ sung vai trò và chính sách.
 
 ## 9. Ngoài phạm vi
 
