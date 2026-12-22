@@ -1,6 +1,6 @@
 import { CircleCheck, Image } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { FlagPicker } from '@/components/diary/FlagPicker'
@@ -22,7 +22,7 @@ import { useMe, useProfile } from '@/lib/profile'
 import { ConflictDialog } from './components/ConflictDialog'
 import { KeywordEditor } from './components/KeywordEditor'
 import { DayClock } from './components/DayClock'
-import { FirstVisitGuide } from './components/FirstVisitGuide'
+import { GuideTour } from './components/GuideTour'
 import { LetterNotice } from '@/features/letters/LetterNotice'
 import { LastYearCard } from '@/features/timeline/LastYearCard'
 import { WeekStrip } from './components/WeekStrip'
@@ -30,6 +30,7 @@ import { toDayEntry, type DayEntry } from './entries'
 import { deletePhoto, makeUploadPhoto, reorderPhotos } from './uploadPhoto'
 import { useAutosave } from './useAutosave'
 import { useDay } from './useDay'
+import { isReplayTour, markTourSeen, TOUR_STEPS, tourSeen, type TourStep } from './tour'
 import { useRecentDays, wasAway } from './useRecentDays'
 import { t as i18nT, useT } from '@/lib/i18n'
 
@@ -88,6 +89,21 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
   const [keywords, setKeywords] = useState<string[]>(initial?.keywords ?? [])
   // Vừa chấm trên màn này: đóng dấu vào ô hôm nay. Mở lại trang đã ghi thì đứng yên.
   const [picked, setPicked] = useState(false)
+  // Hướng dẫn: tự mở cho người chưa từng ghi ngày nào trước hôm nay, hoặc mở lại từ Hồ sơ.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const replay = isReplayTour(location.state)
+  const [tourStep, setTourStep] = useState<TourStep>('score')
+  const [tourClosed, setTourClosed] = useState(tourSeen)
+  const tourOpen = replay || (!tourClosed && recent?.last === null)
+  // Ô viết chỉ có sau khi chấm điểm; xem lại mà hôm nay chưa ghi thì bỏ bước đó.
+  const tourSteps = replay && !score ? TOUR_STEPS.filter((s) => s !== 'write') : TOUR_STEPS
+  const closeTour = useCallback(() => {
+    markTourSeen()
+    setTourClosed(true)
+    setTourStep('score')
+    if (replay) void navigate('.', { replace: true, state: null })
+  }, [navigate, replay, setTourStep])
   const [showSub, setShowSub] = useState(false)
   const [showFlag, setShowFlag] = useState(false)
   const scoredAt = record ? new Date(record.created_at) : null
@@ -147,6 +163,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
   // Chấm (hoặc đổi) điểm: lưu ngay, cùng các trường đang có.
   function pick(next: Score) {
     setPicked(true)
+    if (tourStep === 'score') setTourStep('week')
     setScore(next)
     void autosave.saveNow({ score: next, sub_icon: sub, flag_color: flag, title, content, keywords })
   }
@@ -179,7 +196,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
             {t('entry:today.question')}
           </h1>
         </div>
-        <div role="group" aria-label={t('entry:today.scoreGroup')}>
+        <div role="group" data-tour="score" aria-label={t('entry:today.scoreGroup')}>
           <ScorePicker
             iconSetId={iconSetId}
             value={score}
@@ -235,7 +252,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
             <span className="text-xs leading-[18px] text-ink-soft md:text-[13px] md:leading-5">{t('entry:optional')}</span>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div data-tour="write" className="flex flex-col gap-3">
             <label htmlFor={`${ids}-title`} className="-mb-1.5 text-[13px] leading-5 font-semibold md:text-sm">
               {t('entry:today.titleLabel')}
             </label>
@@ -332,8 +349,9 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
       <ConflictDialog conflict={autosave.conflict} onKeepMine={autosave.keepMine} onTakeTheirs={autosave.takeTheirs} />
 
       <LastYearCard today={today} />
-      {/* Chỉ ngày đầu tiên, sau khi đã có trang để xem lại. */}
-      {record && recent?.last === null ? <FirstVisitGuide /> : null}
+      {tourOpen ? (
+        <GuideTour steps={tourSteps} step={tourStep} waiting={tourStep === 'score' && !score && !replay} onStep={setTourStep} onClose={closeTour} />
+      ) : null}
     </div>
   )
 }

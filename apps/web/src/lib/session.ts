@@ -14,6 +14,12 @@ import { clearDraftsFor } from './storage'
  */
 export const SIGNED_OUT = { signedOut: true } as const
 
+/**
+ * Trang giới thiệu cho người đã đăng nhập (bấm logo). Dùng tham số vì "/" trơn đưa họ thẳng vào /today, và vì các link
+ * neo (#...) trong trang giới thiệu làm mất state của router.
+ */
+export const LANDING_PATH = '/?landing'
+
 export function isSignedOutState(state: unknown): boolean {
   return typeof state === 'object' && state !== null && (state as { signedOut?: unknown }).signedOut === true
 }

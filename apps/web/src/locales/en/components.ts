@@ -116,7 +116,7 @@ const en: Shape<typeof vi> = {
     socialShort: 'Friends',
     profile: 'Profile',
     main: 'Main navigation',
-    logoAria: 'Jotly, Today',
+    logoAria: 'Jotly, about page',
     search: 'Search by keyword',
     profileAria: "{{name}}'s profile",
     tabs: 'Main screens',

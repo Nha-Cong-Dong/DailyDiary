@@ -1,4 +1,4 @@
-import { CircleCheck, Image as ImageIcon, Lock } from 'lucide-react'
+import { CircleCheck, Image as ImageIcon, Lock, PenLine } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { googleLoginUrl } from '@/api/client'
@@ -27,25 +27,31 @@ const sectionPad = 'py-[clamp(56px,7vw,96px)]'
 const focusRing = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus'
 const LAVENDER = flagColors.find((f) => f.id === 'lavender')?.hex ?? null
 
-function GoogleButton({ inverted }: { inverted?: boolean }) {
+/** Khách: đăng nhập Google. Đã đăng nhập (bấm logo từ trong app): về trang hôm nay. */
+function EnterButton({ inverted, signedIn }: { inverted?: boolean; signedIn: boolean }) {
   const t = useT()
+  const className = cn(
+    'inline-flex items-center gap-2.5 rounded-[16px] border-2 pr-5 pl-4 text-body font-semibold',
+    focusRing,
+    inverted ? 'press h-12 border-on-primary bg-on-primary text-primary' : 'lift-sm h-[52px] border-stroke bg-card text-ink shadow-sm',
+  )
+  if (signedIn)
+    return (
+      <Link to={START_HREF} className={className}>
+        <PenLine className="size-5" aria-hidden="true" />
+        {t('landing:openToday')}
+      </Link>
+    )
   return (
     // Điều hướng thẳng tới API (không fetch) để cookie dd_oauth của luồng OAuth đi trọn vòng.
-    <a
-      href={googleLoginUrl(browserTimeZone())}
-      className={cn(
-        'inline-flex items-center gap-2.5 rounded-[16px] border-2 pr-5 pl-4 text-body font-semibold',
-        focusRing,
-        inverted ? 'press h-12 border-on-primary bg-on-primary text-primary' : 'lift-sm h-[52px] border-stroke bg-card text-ink shadow-sm',
-      )}
-    >
+    <a href={googleLoginUrl(browserTimeZone())} className={className}>
       <GoogleMark />
       {t('landing:google.continue')}
     </a>
   )
 }
 
-function SiteHeader() {
+function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const t = useT()
   const links = [
     { href: '#mot-cham', label: t('landing:header.links.oneTap') },
@@ -88,7 +94,7 @@ function SiteHeader() {
               focusRing,
             )}
           >
-            {t('landing:header.start')}
+            {t(signedIn ? 'landing:openToday' : 'landing:header.start')}
           </Link>
         </div>
       </nav>
@@ -224,7 +230,7 @@ function HeroNotebook() {
   )
 }
 
-function Hero() {
+function Hero({ signedIn }: { signedIn: boolean }) {
   const t = useT()
   const rise = (delay: number) => ({ animationDelay: `${delay}ms` })
   return (
@@ -265,14 +271,16 @@ function Hero() {
             {t('landing:hero.subtitle')}
           </p>
           <div className="mt-3 flex animate-rise flex-wrap items-center gap-x-[22px] gap-y-3.5" style={rise(140)}>
-            <GoogleButton />
+            <EnterButton signedIn={signedIn} />
             <a href="#mot-cham" className="link-underline text-body font-medium">
               {t('landing:hero.howItWorks')}
             </a>
           </div>
-          <p className="animate-rise text-label font-normal text-ink-soft" style={rise(210)}>
-            {t('landing:hero.signInNote')}
-          </p>
+          {signedIn ? null : (
+            <p className="animate-rise text-label font-normal text-ink-soft" style={rise(210)}>
+              {t('landing:hero.signInNote')}
+            </p>
+          )}
         </div>
         <div className="flex min-w-0 justify-end md:col-start-2 md:row-start-1 md:self-end min-[1180px]:col-start-3">
           <HeroNotebook />
@@ -525,7 +533,7 @@ function Privacy() {
 }
 
 /** Khối kêu gọi cuối trang: tờ giấy mực có góc gấp, bóng đào (vùng peach duy nhất của trang). */
-function CallToAction() {
+function CallToAction({ signedIn }: { signedIn: boolean }) {
   const t = useT()
   return (
     <section aria-labelledby="cta-title" className={cn(wrap, 'reveal-on-scroll pt-[clamp(40px,5vw,64px)] pb-[clamp(80px,10vw,128px)]')}>
@@ -559,7 +567,7 @@ function CallToAction() {
         <h2 id="cta-title" className="font-heading text-[clamp(24px,2.4vw,30px)] leading-[1.3] font-bold">
           {t('landing:cta.title')}
         </h2>
-        <GoogleButton inverted />
+        <EnterButton inverted signedIn={signedIn} />
       </div>
     </section>
   )
@@ -597,13 +605,13 @@ function SiteFooter() {
   )
 }
 
-/** Trang chủ cho khách (thiết kế B5): giới thiệu với dữ liệu mẫu. Người đã đăng nhập được HomePage chuyển tới /today. */
-export function Landing() {
+/** Trang chủ cho khách (thiết kế B5): giới thiệu với dữ liệu mẫu. Người đã đăng nhập chỉ thấy khi bấm logo. */
+export function Landing({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <div className="min-h-dvh overflow-x-clip bg-paper text-ink">
-      <SiteHeader />
+      <SiteHeader signedIn={signedIn} />
       <main>
-        <Hero />
+        <Hero signedIn={signedIn} />
         <Divider score={1} />
         <OneTapSection />
         <Divider score={2} />
@@ -613,7 +621,7 @@ export function Landing() {
         <Divider score={4} />
         <Privacy />
         <Divider score={5} />
-        <CallToAction />
+        <CallToAction signedIn={signedIn} />
       </main>
       <SiteFooter />
     </div>

@@ -114,7 +114,7 @@ dailydiary/
         ├── package.json  package-lock.json  .npmrc  .oxlintrc.json  components.json
         ├── vite.config.ts  playwright.config.ts  tsconfig.json  tsconfig.app.json  tsconfig.node.json
         ├── index.html  .env.example
-        ├── public/                   # file tĩnh phục vụ nguyên trạng: favicon, _headers (header bảo mật, cache cho Cloudflare Pages)
+        ├── public/                   # file tĩnh phục vụ nguyên trạng: favicon, biểu tượng app (app-icon.svg gốc + PNG, manifest.webmanifest), _headers (header bảo mật, cache cho Cloudflare Pages)
         ├── scripts/                  # công cụ chạy tay, không vào bản build: subset_fonts.py (tạo font tự host trong src/assets/fonts/)
         ├── e2e/                      # smoke test Playwright: <luồng>.spec.ts; session.ts (đăng nhập thử)
         └── src/
@@ -377,3 +377,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 50 | 22/12/2026 | Màn Hôm nay làm lại khoảnh khắc chấm điểm: `features/entry/components/WeekStrip.tsx` (7 ngày + chuỗi) thay `MonthStrip.tsx`; thêm `lib/flyTo.test.ts` |
 | 51 | 22/12/2026 | Nhắc viết thưa dần rồi dừng, báo thư gửi tương lai tới ngày mở: migration `m0016_letter_notified_on.py`, web `features/letters/LetterNotice.tsx`, `lettersSeen.ts` (+ test) |
 | 52 | 22/12/2026 | Con dấu ở màn Hôm nay đóng tại chỗ, không bay nữa: xóa `lib/flyTo.ts`, `lib/flyTo.test.ts` |
+| 53 | 22/12/2026 | Hướng dẫn từng bước cho người mới: `features/entry/components/GuideTour.tsx` + `features/entry/tour.ts` thay `FirstVisitGuide.tsx`, `e2e/tour.spec.ts`; biểu tượng app trong `public/` (`app-icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `manifest.webmanifest`); logo dẫn về trang giới thiệu |

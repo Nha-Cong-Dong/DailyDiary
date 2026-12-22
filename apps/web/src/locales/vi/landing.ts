@@ -1,5 +1,6 @@
 // Bản dịch tiếng Việt, nhóm "landing" (nguồn chuẩn: khóa ở đây quyết định khóa của mọi ngôn ngữ khác).
 export default {
+  openToday: 'Mở trang hôm nay',
   google: { continue: 'Tiếp tục với Google' },
   header: {
     nav: 'Điều hướng chính',

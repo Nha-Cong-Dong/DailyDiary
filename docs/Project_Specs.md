@@ -67,12 +67,12 @@ Người dùng từ 16 tuổi.
 
 | Đường dẫn                                                | Màn                                                                                     | Đăng nhập |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------- |
-| `/`                                                      | Trang chủ: giới thiệu (khách) · đã đăng nhập thì chuyển tới `/today`                    | Không     |
+| `/`                                                      | Trang chủ: giới thiệu (khách) · đã đăng nhập thì chuyển tới `/today`, trừ khi bấm logo (`/?landing`) | Không     |
 | `/login`                                                 | Đăng nhập Google (+ "Đăng nhập thử" khi chạy dev)                                       | Không     |
 | `/privacy`                                               | Chính sách quyền riêng tư                                                               | Không     |
 | `/s/:token`                                              | Trang chia sẻ công khai                                                                 | Không     |
 | `/onboarding`                                            | 3 bước lần đầu: tên → bộ biểu tượng → múi giờ + nhắc viết                               | Có        |
-| `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua, ngày này năm trước, hướng dẫn lần đầu          | Có        |
+| `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua, ngày này năm trước, hướng dẫn từng bước cho người mới (xem lại từ Hồ sơ) | Có        |
 | `/day/:date` · `/day/:date/edit` · `/day/:date/backfill` | Xem một ngày · Sửa trang cũ · Ghi bù                                                    | Có        |
 | `/timeline?m=YYYY-MM`                                    | Dòng thời gian + lịch + thống kê tháng                                                  | Có        |
 | `/pixels`                                                | Year in Pixels                                                                          | Có        |

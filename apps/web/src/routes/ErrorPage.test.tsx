@@ -53,7 +53,7 @@ describe('NotFoundPage', () => {
     )
     renderWithMe([{ path: '*', Component: NotFoundPage }], '/khong-co', null)
     expect(await screen.findByText('Lỗi 404')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Jotly, trang chủ' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Jotly, trang chủ' })).toHaveAttribute('href', '/?landing')
     expect(screen.queryByRole('link', { name: /Hồ sơ của/ })).not.toBeInTheDocument()
   })
 })

@@ -106,7 +106,7 @@ export default {
     socialShort: 'Bạn bè',
     profile: 'Hồ sơ',
     main: 'Điều hướng chính',
-    logoAria: 'Jotly, Hôm nay',
+    logoAria: 'Jotly, trang giới thiệu',
     search: 'Tìm theo từ khóa',
     profileAria: 'Hồ sơ của {{name}}',
     tabs: 'Các màn hình chính',
