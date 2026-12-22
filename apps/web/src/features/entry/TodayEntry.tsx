@@ -30,7 +30,7 @@ import { toDayEntry, type DayEntry } from './entries'
 import { deletePhoto, makeUploadPhoto, reorderPhotos } from './uploadPhoto'
 import { useAutosave } from './useAutosave'
 import { useDay } from './useDay'
-import { isReplayTour, markTourSeen, TOUR_STEPS, tourSeen, type TourStep } from './tour'
+import { isReplayTour, markTourSeen, tourSeen, tourStepsFor, type TourStep } from './tour'
 import { useRecentDays, wasAway } from './useRecentDays'
 import { t as i18nT, useT } from '@/lib/i18n'
 
@@ -93,11 +93,9 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
   const location = useLocation()
   const navigate = useNavigate()
   const replay = isReplayTour(location.state)
-  const [tourStep, setTourStep] = useState<TourStep>('score')
+  const [tourStep, setTourStep] = useState<TourStep>(replay ? 'score' : 'welcome')
   const [tourClosed, setTourClosed] = useState(tourSeen)
   const tourOpen = replay || (!tourClosed && recent?.last === null)
-  // Ô viết chỉ có sau khi chấm điểm; xem lại mà hôm nay chưa ghi thì bỏ bước đó.
-  const tourSteps = replay && !score ? TOUR_STEPS.filter((s) => s !== 'write') : TOUR_STEPS
   const closeTour = useCallback(() => {
     markTourSeen()
     setTourClosed(true)
@@ -217,6 +215,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
           todaySub={sub}
           joined={me ? todayIn(timeZone, new Date(me.joined_at)) : today}
           stamp={picked}
+          stampLate={tourOpen}
           recent={recent}
         />
         <SyncStatus
@@ -278,7 +277,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
             />
           </div>
 
-          <div className="flex flex-wrap items-start gap-2">
+          <div data-tour="extras" className="flex flex-wrap items-start gap-2">
             <button type="button" aria-expanded={showSub} aria-controls={`${ids}-sub`} onClick={() => setShowSub((v) => !v)} className={chipClass}>
               {t('entry:today.icon')}
               {sub ? <span aria-hidden="true">{sub}</span> : null}
@@ -350,7 +349,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
 
       <LastYearCard today={today} />
       {tourOpen ? (
-        <GuideTour steps={tourSteps} step={tourStep} waiting={tourStep === 'score' && !score && !replay} onStep={setTourStep} onClose={closeTour} />
+        <GuideTour steps={tourStepsFor(replay, Boolean(score))} step={tourStep} waiting={tourStep === 'score' && !score && !replay} onStep={setTourStep} onClose={closeTour} />
       ) : null}
     </div>
   )

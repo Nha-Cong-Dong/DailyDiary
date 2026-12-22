@@ -216,6 +216,27 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
         ) : null}
       </div>
 
+      <section
+        aria-labelledby={`${ids}-guide`}
+        className="flex animate-rise flex-wrap items-center gap-x-4 gap-y-3 rounded-[18px] edge bg-lavender-soft p-4 shadow-sm sm:rounded-lg sm:px-[clamp(20px,4vw,32px)] sm:py-5 sm:shadow-md"
+        style={{ animationDelay: '0.06s' }}
+      >
+        <div className="flex min-w-0 flex-[1_1_240px] items-start gap-3">
+          <Compass className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h2 id={`${ids}-guide`} className="text-body font-semibold">
+              {t('profile:settings.guide')}
+            </h2>
+            <p className="text-sm leading-[22px] text-ink-soft">{t('profile:settings.guideHint')}</p>
+          </div>
+        </div>
+        <Button asChild variant="secondary" className="h-11 max-sm:w-full">
+          <Link to="/today" state={REPLAY_TOUR}>
+            {t('profile:settings.openGuide')}
+          </Link>
+        </Button>
+      </section>
+
       <Section id={`${ids}-profile`} title={t('profile:settings.profileSection')} delay={0.04} className="max-sm:hidden">
         <AvatarField {...avatarProps} />
         {nameField(`${ids}-name`)}
@@ -341,23 +362,6 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
             <Button asChild variant="secondary" size="sm" className="h-10">
               <Link to="/profile/letters">
                 <Mail aria-hidden="true" /> {t('profile:settings.openLetters')}
-              </Link>
-            </Button>
-          </Row>
-        </div>
-      </Section>
-
-      <Section id={`${ids}-guide`} title={t('profile:settings.guide')} delay={0.17}>
-        <Link to="/today" state={REPLAY_TOUR} className={cn(phoneRow, 'sm:hidden')}>
-          <Compass className="size-5 shrink-0" aria-hidden="true" />
-          <span className="flex-1 font-semibold">{t('profile:settings.openGuide')}</span>
-          <ChevronRight className="size-[18px] shrink-0 text-ink-soft" aria-hidden="true" />
-        </Link>
-        <div className="max-sm:hidden">
-          <Row title={t('profile:settings.guide')} hint={t('profile:settings.guideHint')}>
-            <Button asChild variant="secondary" size="sm" className="h-10">
-              <Link to="/today" state={REPLAY_TOUR}>
-                <Compass aria-hidden="true" /> {t('profile:settings.openGuide')}
               </Link>
             </Button>
           </Row>

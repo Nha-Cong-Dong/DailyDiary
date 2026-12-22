@@ -97,6 +97,7 @@ export function AppHeader() {
         <ThemeToggle className="hidden size-10 rounded-[12px] md:inline-flex" />
         <NavLink
           to="/profile"
+          data-tour="profile"
           aria-label={t('components:nav.profileAria', { name: displayName })}
           className={cn('press hidden rounded-full md:inline-flex', focusRing)}
         >
@@ -111,7 +112,7 @@ export function AppHeader() {
 export function BottomTabs() {
   const t = useT()
   const forced = useActiveSection()
-  const tabs = [...ITEMS, { to: '/profile', label: 'components:nav.profile', short: 'components:nav.profile', icon: UserRound } as const]
+  const tabs = [...ITEMS, { to: '/profile', label: 'components:nav.profile', short: 'components:nav.profile', tour: 'profile', icon: UserRound } as const]
   const phoneChrome = usePhoneChrome()
   return (
     <nav

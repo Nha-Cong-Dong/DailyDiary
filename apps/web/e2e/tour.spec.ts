@@ -1,20 +1,56 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { devLogin } from './session.js'
 
-test('người mới: hướng dẫn chiếu sáng từng bước, phần tối không bấm được, xem lại được từ Hồ sơ', async ({ page }, info) => {
+/** Chờ máy quay dừng, rồi kiểm chỗ được chỉ nằm trọn trên màn, không bị thẻ hay thanh trên che. */
+async function expectFocused(page: Page, step: string) {
+  await expect
+    .poll(() =>
+      page.evaluate((name) => {
+        const target = Array.from(document.querySelectorAll(`[data-tour="${name}"]`)).find((el) => el.getBoundingClientRect().width > 0)
+        const card = document.querySelector('[role="dialog"]')
+        if (!target || !card) return 'thiếu'
+        const moving = document.getAnimations().some((a) => a.playState === 'running')
+        const a = target.getBoundingClientRect()
+        const b = card.getBoundingClientRect()
+        const inside = (r: DOMRect) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1
+        const apart = a.bottom <= b.top || b.bottom <= a.top
+        const bar = document.querySelector('header')!
+        const clear = bar.contains(target) || a.top >= bar.getBoundingClientRect().bottom
+        return moving ? 'đang chạy' : { inside: inside(a), card: inside(b), apart, clear }
+      }, step),
+    )
+    .toEqual({ inside: true, card: true, apart: true, clear: true })
+}
+
+test('người mới: phóng vào từng chỗ, chấm điểm thật trong lúc xem, xem lại được từ Hồ sơ', async ({ page }, info) => {
   await devLogin(page, `tour-${info.project.name}-${Date.now()}@example.com`, { tour: true })
   await page.goto('/today')
   const step = (name: string | RegExp) => page.getByRole('dialog', { name })
+  await expect(step('Đi một vòng Jotly nhé?')).toBeInViewport({ ratio: 1 })
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click()
   await expect(step('Chạm một mức cho hôm nay')).toBeVisible()
+  await expectFocused(page, 'score')
   await page.locator('[data-tour="score"] button').nth(3).click()
-  await expect(step('Con dấu đã vào ô hôm nay')).toBeVisible()
-  for (const name of [/^Muốn kể thêm/, /^Theo tháng/, /^Cả năm/, /^Bạn bè/]) {
+  await expect(step('Đây là ô của hôm nay')).toBeVisible()
+  await expectFocused(page, 'week')
+  for (const [target, name] of [
+    ['write', /^Muốn kể thêm/],
+    ['extras', /^Thêm biểu tượng/],
+    ['timeline', /^Theo tháng/],
+    ['pixels', /^Cả năm/],
+    ['social', /^Bạn bè/],
+    ['profile', /^Quên gì/],
+  ] as const) {
     await page.getByRole('button', { name: 'Tiếp', exact: true }).click()
     await expect(step(name)).toBeVisible()
-    await expect(step(name)).toBeInViewport({ ratio: 1 })
+    await expectFocused(page, target)
   }
-  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click()
+  await page.getByRole('button', { name: 'Xong', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Trả màn về như cũ: không còn transform nào trên các vùng đã phóng.
+  await expect
+    .poll(() => page.evaluate(() => Array.from(document.querySelectorAll('main, header, nav'), (el) => el.getAttribute('style') ?? '').join('')))
+    .toBe('')
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Hôm nay của bạn thế nào?' })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
