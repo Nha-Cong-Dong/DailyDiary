@@ -24,7 +24,7 @@ function Centered({ children, className }: { children: ReactNode; className?: st
   )
 }
 
-/** Logo cuốn sổ (đứng yên, B9-States) + chữ, dùng khi chờ dữ liệu. */
+/** Logo mầm chữ J (đứng yên, B9-States) + chữ, dùng khi chờ dữ liệu. */
 export function WritingLogo({ label }: { label?: string }) {
   const t = useT()
   return (
