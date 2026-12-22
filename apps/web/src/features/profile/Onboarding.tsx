@@ -7,6 +7,7 @@ import { useProfile, useUpdateProfile } from '@/lib/profile'
 import { IconSetPicker } from './components/IconSetPicker'
 import { OnboardingFrame, StepHeading } from './components/OnboardingFrame'
 import { StepName } from './components/StepName'
+import { DEFAULT_REMINDER_HOUR, ReminderField } from './components/ReminderField'
 import { TimeZoneField } from './components/TimeZoneField'
 import { useT } from '@/lib/i18n'
 
@@ -24,6 +25,8 @@ export function Onboarding() {
   const [nameError, setNameError] = useState<string | null>(null)
   const [iconSetId, setIconSetId] = useState(start.iconSetId)
   const [timeZone, setTimeZone] = useState(start.timeZone)
+  // Gợi ý bật sẵn nhắc viết (công tắc hiện rõ ở bước 3, tắt được trước khi bấm Bắt đầu viết).
+  const [reminderHour, setReminderHour] = useState<number | null>(start.reminderHour ?? DEFAULT_REMINDER_HOUR)
   // Đã rời bước 1 ít nhất một lần: quay lại thì đưa focus về tiêu đề.
   const [visited, setVisited] = useState(false)
 
@@ -40,7 +43,7 @@ export function Onboarding() {
       setStep(3)
     } else {
       save.mutate(
-        { display_name: name, icon_set_id: iconSetId, timezone: timeZone, onboarded: true },
+        { display_name: name, icon_set_id: iconSetId, timezone: timeZone, reminder_hour: reminderHour, onboarded: true },
         { onSuccess: () => navigate('/today', { replace: true }) },
       )
     }
@@ -106,6 +109,7 @@ export function Onboarding() {
         <>
           <StepHeading title={t('profile:onboarding.timeZoneStep.title')}>{t('profile:onboarding.timeZoneStep.desc')}</StepHeading>
           <TimeZoneField value={timeZone} onChange={setTimeZone} />
+          <ReminderField value={reminderHour} onChange={setReminderHour} />
         </>
       )}
     </OnboardingFrame>

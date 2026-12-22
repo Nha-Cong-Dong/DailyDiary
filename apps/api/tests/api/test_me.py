@@ -66,6 +66,9 @@ async def test_avatar_can_only_be_removed(make_client):
         {"custom_flag_colors": ["#3A7BD5", "#3a7bd5"]},  # trùng
         {"custom_flag_colors": [sorted(get_flag_colors().hexes)[0]]},  # đã có trong bảng màu
         {"custom_flag_colors": [{"$ne": None}]},
+        {"reminder_hour": 24},
+        {"reminder_hour": "21"},
+        {"reminder_hour": {"$gt": 0}},
     ],
 )
 async def test_patch_me_rejects_invalid_input(alice, body):
@@ -179,3 +182,14 @@ async def test_avatar_upload_url_has_its_own_stricter_rate_limit(alice):
         assert r.status_code == 429 and r.json()["error"]["code"] == "RATE_LIMITED"
     finally:
         limiter.reset()
+
+
+async def test_reminder_hour_set_and_turn_off(alice, bob, db):
+    assert (await alice.get("/me")).json()["reminder_hour"] is None
+    r = await alice.patch("/me", json={"reminder_hour": 21})
+    assert r.status_code == 200 and r.json()["reminder_hour"] == 21
+    # Sửa trường khác không đụng giờ nhắc; gửi null mới tắt.
+    assert (await alice.patch("/me", json={"display_name": "An"})).json()["reminder_hour"] == 21
+    assert (await alice.patch("/me", json={"reminder_hour": None})).json()["reminder_hour"] is None
+    await bob.patch("/me", json={"reminder_hour": 7})
+    assert (await db[c.USERS].find_one({"_id": alice.user["_id"]}))["reminder_hour"] is None

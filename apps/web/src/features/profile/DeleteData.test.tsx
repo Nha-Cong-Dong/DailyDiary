@@ -59,6 +59,7 @@ describe('Xóa dữ liệu và tài khoản (F-07)', () => {
     )
     fireEvent.click((await screen.findAllByRole('button', { name: /Xóa tài khoản/ }))[0])
     const dialog = await screen.findByRole('alertdialog', { name: 'Xóa tài khoản Jotly?' })
+    expect(within(dialog).getByText(/mục và ảnh bạn viết trong sổ chung/)).toBeInTheDocument()
     expect(within(dialog).getByText(/Góp ý bạn từng gửi được giữ lại nhưng không còn tên hay email/)).toBeInTheDocument()
     expect(within(dialog).getByText(/sao lưu tự động có thể còn dữ liệu tối đa 7 ngày/)).toBeInTheDocument()
     fireEvent.change(within(dialog).getByLabelText(/để xác nhận/), { target: { value: me.email } })

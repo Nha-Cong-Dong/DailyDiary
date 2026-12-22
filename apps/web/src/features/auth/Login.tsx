@@ -193,12 +193,8 @@ export function Login() {
           </div>
 
           <p className="mt-1.5 text-label font-normal text-ink-soft">
+            {/* Link Điều khoản sử dụng thêm lại khi có nội dung thật (MVP Bước 14). */}
             {t('auth:login.termsPrefix')}{' '}
-            {/* Chờ nội dung điều khoản thật trước khi ra mắt (MVP Bước 14). */}
-            <a href="#" className="link-underline">
-              {t('auth:login.terms')}
-            </a>{' '}
-            {t('auth:login.and')}{' '}
             <Link to="/privacy" className="link-underline">
               {t('auth:login.privacy')}
             </Link>

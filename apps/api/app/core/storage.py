@@ -117,9 +117,9 @@ class Storage:
 
         return await anyio.to_thread.run_sync(collect)
 
-    async def delete_prefix(self, prefix: str, *, keep: str | None = None) -> int:
+    async def delete_prefix(self, prefix: str, *, keep: tuple[str, ...] = ()) -> int:
         """Xóa mọi object theo tiền tố (trừ các key bắt đầu bằng `keep`); trả số object đã xóa."""
-        keys = [k for k in await self.list_keys(prefix) if not (keep and k.startswith(keep))]
+        keys = [k for k in await self.list_keys(prefix) if not k.startswith(keep)]
         await self.delete(*keys)
         return len(keys)
 

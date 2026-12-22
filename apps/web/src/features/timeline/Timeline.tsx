@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { BottomSheet } from '@/components/diary/BottomSheet'
 import { DayPeek } from '@/components/diary/DayPeek'
@@ -32,6 +32,7 @@ import { useCalendar } from './useCalendar'
 import { useMonth } from './useMonth'
 import { useQuickScore } from './useQuickScore'
 import { useT } from '@/lib/i18n'
+import { LastYearCard } from './LastYearCard'
 
 /** Số trang hiện trước khi bấm "Xem thêm". */
 const LIMIT = 7
@@ -42,7 +43,6 @@ const SCORE_BG: Record<Score, string> = {
   4: 'bg-score-4',
   5: 'bg-score-5',
 }
-const delay = (s: number) => ({ animationDelay: `${s.toFixed(2)}s` }) as CSSProperties
 /** Điện thoại (dưới 768 px, thiết kế B10): bấm một ngày mở bảng xem nhanh thay vì cuộn tới trang. */
 const isPhone = () => !(window.matchMedia?.('(min-width: 768px)').matches ?? true)
 
@@ -240,7 +240,7 @@ export function Timeline() {
         </div>
       </div>
 
-      <div className="flex animate-rise flex-wrap items-end justify-between gap-4 max-md:hidden">
+      <div className="flex flex-wrap items-end justify-between gap-4 max-md:hidden">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-title">{tr('timeline:title')}</h1>
           <p className="text-body text-ink-soft">{tr('timeline:subtitle')}</p>
@@ -289,12 +289,11 @@ export function Timeline() {
       </dl>
 
       <dl key={month} className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5 max-md:hidden">
-        {stats.map((st, i) => (
+        {stats.map((st) => (
           <div
             key={st.label}
             // Canvas .j-stat: di chuột nhấc 2px (chỉ chuột), không bóng.
-            className="flex animate-pop flex-col gap-0.5 rounded-[18px] border-[1.5px] border-stroke bg-card px-[18px] py-4 transition-transform duration-(--dur-fast) ease-out pointer-fine:hover:-translate-y-0.5 motion-reduce:transform-none"
-            style={delay(0.05 + i * 0.06)}
+            className="flex flex-col gap-0.5 rounded-[18px] border-[1.5px] border-stroke bg-card px-[18px] py-4 transition-transform duration-(--dur-fast) ease-out pointer-fine:hover:-translate-y-0.5 motion-reduce:transform-none"
           >
             <dt className="text-[13px] leading-5 text-ink-soft">{st.label}</dt>
             <dd className="inline-flex items-center gap-2 font-heading text-[26px] leading-[34px] font-bold whitespace-nowrap nums">
@@ -317,6 +316,8 @@ export function Timeline() {
       <div className="md:hidden">
         <MonthRhythmCompact key={`rc${month}`} data={t} />
       </div>
+
+      <LastYearCard today={today} />
 
       <Segmented
         options={views}
@@ -394,8 +395,7 @@ export function Timeline() {
           />
           {t.keywords.length ? (
             <div
-              className="flex animate-rise flex-col gap-2 md:gap-2.5 md:rounded-[20px] md:border-[1.5px] md:border-stroke md:bg-card md:p-[18px]"
-              style={delay(0.22)}
+              className="flex flex-col gap-2 md:gap-2.5 md:rounded-[20px] md:border-[1.5px] md:border-stroke md:bg-card md:p-[18px]"
             >
               <h2 className="text-sm leading-5 font-semibold md:text-body md:font-semibold">{tr('timeline:keywords.heading')}</h2>
               <ul className="flex flex-wrap gap-1.5">

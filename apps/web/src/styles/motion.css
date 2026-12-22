@@ -16,6 +16,10 @@
     --animate-rise: jot-rise 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
     --animate-pop: jot-pop 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
     --animate-stamp: jot-stamp 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    /* Chấm điểm ở Hôm nay: icon đập xuống ô, ô lún theo rồi bật lại, số chuỗi nhảy sau một nhịp (WeekStrip). */
+    --animate-stamp-down: jot-stamp-down 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    --animate-cell-hit: jot-cell-hit 240ms cubic-bezier(0.23, 1, 0.32, 1);
+    --animate-count: jot-count 220ms cubic-bezier(0.23, 1, 0.32, 1) 120ms backwards;
     --animate-fade: jot-fade 160ms ease both;
     --animate-fade-out: jot-fade-out 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
     --animate-scrim: jot-fade 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -25,7 +29,6 @@
     --animate-toast: jot-toast 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
     --animate-progress: jot-ring 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     --animate-pulse-3: jot-pulse 1.2s ease-in-out 3;
-    --animate-grow: jot-grow 220ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
     /* Thẻ hạ xuống chỗ (thẻ đăng nhập B9-Login): từ −8px, 220ms. */
     --animate-land: jot-land 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
     /* Lắc ngang báo lỗi (đăng nhập thất bại). */
@@ -58,6 +61,18 @@
         from { opacity: 0; scale: 1.04; }
         to { opacity: 1; scale: 1; }
     }
+    @keyframes jot-stamp-down {
+        from { opacity: 0.4; scale: 1.7; rotate: -9deg; }
+        65% { opacity: 1; scale: 0.94; rotate: 0deg; }
+        to { opacity: 1; scale: 1; }
+    }
+    @keyframes jot-cell-hit {
+        50% { translate: 2px 2px; box-shadow: 0 0 0 var(--ink-shadow); }
+    }
+    @keyframes jot-count {
+        from { translate: 0 -10px; scale: 1.25; }
+        to { translate: none; scale: 1; }
+    }
     @keyframes jot-in {
         from { opacity: 0; scale: 0.96; }
         to { opacity: 1; scale: 1; }
@@ -81,10 +96,6 @@
     }
     @keyframes jot-pulse {
         50% { opacity: 0.5; }
-    }
-    @keyframes jot-grow {
-        from { scale: 1 0; }
-        to { scale: 1 1; }
     }
     @keyframes jot-land {
         from { opacity: 0; translate: 0 -8px; }
@@ -183,6 +194,14 @@
         &:hover { transform: translateY(-2px); }
     }
     &:active { transform: translate(2px, 2px); box-shadow: none; transition-duration: var(--dur-press); }
+}
+
+/* Ô đang chọn trong một nhóm lift-sm: giữ nguyên thế đã ấn xuống. */
+@utility sunk {
+    transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out),
+        background-color var(--dur-press) var(--ease-out);
+    transform: translate(2px, 2px);
+    box-shadow: none;
 }
 
 /* Hàng danh sách / nút icon trong suốt: đổi nền khi di chuột/ấn, không dịch. */
@@ -310,9 +329,9 @@
     .animate-rise,
     .animate-pop,
     .animate-stamp,
+    .animate-stamp-down,
     .animate-dialog,
     .animate-sheet-in,
-    .animate-grow,
     .animate-menu,
     .animate-paint-in,
     .animate-drop,
@@ -329,6 +348,8 @@
     }
     .animate-shake,
     .animate-pulse-3,
+    .animate-cell-hit,
+    .animate-count,
     .reveal-on-scroll,
     .paint-on-scroll {
         animation: none !important;
@@ -339,6 +360,7 @@
     .press:hover, .press:active,
     .press-solid:active,
     .pick:hover, .pick:active,
+    .sunk,
     .tilt:hover {
         transform: none !important;
         translate: none !important;

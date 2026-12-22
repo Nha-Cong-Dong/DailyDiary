@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 39 (08/11/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 49 (21/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -53,6 +53,7 @@ dailydiary/
 │   ├── Deploy.md                     # hướng dẫn triển khai production từng bước, việc định kỳ, sự cố thường gặp
 │   ├── Roadmap.md                    # định hướng: bối cảnh, lộ trình, kiếm tiền, rủi ro, ý tưởng, nhật ký quyết định
 │   ├── Backlog.md                    # việc tồn đọng sau bản 1.0 (danh sách duy nhất)
+│   ├── Social_Plan.md                # kế hoạch tính năng xã hội: bạn bè, sổ chung, chuỗi (ADR 0007)
 │   └── adr/                          # quyết định kiến trúc: NNNN-<ten>.md
 │
 ├── shared/                           # dùng chung cho api và web; chỉ sửa ở đây
@@ -84,19 +85,21 @@ dailydiary/
     │   │   │   ├── client.py         # AsyncMongoClient, dependency Db
     │   │   │   ├── collections.py    # tên collection
     │   │   │   ├── migrate.py        # python -m app.db.migrate
-    │   │   │   └── migrations/       # m0001_initial.py, m0002_user_icon_set_onboarded.py, m0003_share_links.py, m0004_entries_icon_set_norm.py, m0005_user_custom_flag_colors.py, m0006_user_avatar_key.py, m0007_entries_norm_backfill.py, m0008_feedback_emailed_at.py, m0009_deletion_log.py, m0010_<mo_ta>.py ...
-    │   │   ├── schemas/              # Pydantic, một file mỗi tài nguyên: XxxCreate/XxxUpdate/XxxOut (users.py, entries.py, photos.py, calendar.py, pixels.py, search.py, shares.py, account.py, feedback.py)
+    │   │   │   └── migrations/       # m0001_initial.py, m0002_user_icon_set_onboarded.py, m0003_share_links.py, m0004_entries_icon_set_norm.py, m0005_user_custom_flag_colors.py, m0006_user_avatar_key.py, m0007_entries_norm_backfill.py, m0008_feedback_emailed_at.py, m0009_deletion_log.py, m0010_social_journal.py, m0011_journal_requests.py, m0012_letters.py, m0013_journal_generation.py, m0014_user_reminder.py, m0015_user_reminder_token.py, m0016_letter_notified_on.py
+    │   │   ├── schemas/              # Pydantic, một file mỗi tài nguyên: XxxCreate/XxxUpdate/XxxOut (users.py, entries.py, photos.py, calendar.py, pixels.py, search.py, shares.py, account.py, feedback.py, social.py, letters.py)
     │   │   ├── services/             # nghiệp vụ + truy vấn MongoDB; tham số đầu là user_id (users.py, entries.py, photos.py, calendar.py, pixels.py, search.py, shares.py,
     │   │   │                         # account.py: xóa toàn bộ dữ liệu, xóa tài khoản, dọn kho; feedback.py;
-    │   │   │                         # maintenance.py: dọn thùng rác quá hạn, không theo một người dùng)
+    │   │   │                         # maintenance.py: dọn thùng rác quá hạn, không theo một người dùng; reminders.py: email nhắc viết (ADR 0008);
+    │   │   │                         # friendships.py, journal_invites.py, shared_journals.py, shared_photos.py (F-11); letters.py)
     │   │   ├── routers/              # health, auth (Google + dev-login chỉ local/test), me, entries, photos, calendar, pixels,
     │   │   │                         # search (/search, /keywords/top, /sub-icons/top), shares (F-10: chủ trang + /public/shares);
-    │   │   │                         # feedback (POST /feedback)
+    │   │   │                         # feedback (POST /feedback), friendships + shared_journals (F-11), letters (thư gửi tương lai GET/POST/DELETE /letters), reminders (POST /public/reminders/{token}/off, ADR 0008)
     │   │   └── jobs/                 # tác vụ định kỳ: uv run python -m app.jobs.run <tên> (run.py);
     │   │                             # purge_accounts.py (làm nốt xóa tài khoản dang dở), backup_db.py (sao lưu + khôi phục DB),
     │   │                             # backup_photos.py (chép ảnh tăng dần sang kho sao lưu), blobstore.py (giao diện kho sao lưu)
     │   ├── scripts/                  # công cụ chạy tay, dùng môi trường của api (uv run python scripts/...)
     │   │   ├── export_openapi.py     # xuất OpenAPI cho web (npm run gen:api, CI kiểm tra lệch)
+    │   │   ├── metrics.py            # chỉ số giữ chân beta (D7/D30, ngày ghi/tuần, ghi đúng ngày, sổ chung còn ấm); chỉ đọc, chỉ in số tổng hợp
     │   │   └── seed_demo.py          # (B14) nạp dữ liệu mẫu 3 tháng vào DB local
     │   └── tests/
     │       ├── conftest.py           # DB *_test, client, make_client (phiên đăng nhập), alice/bob
@@ -104,7 +107,7 @@ dailydiary/
     │       ├── unit/                 # hàm thuần, không cần DB
     │       ├── db/                   # migration, index, validator
     │       ├── api/                  # test_<router>.py: thành công, dữ liệu sai, truy cập chéo
-    │       └── jobs/                 # test_<tác vụ>.py; test_minio_integration.py tự skip khi không có MinIO
+    │       └── jobs/                 # test_<tác vụ>.py (gồm test_metrics.py cho scripts/metrics.py); test_minio_integration.py tự skip khi không có MinIO
     │
     └── web/                          # Frontend: React + Vite + TypeScript
         ├── .claude/skills/           # web-conventions
@@ -130,7 +133,8 @@ dailydiary/
             │                         # route có khung riêng trên điện thoại khai báo handle.phoneChrome ('tabs' | 'none');
             │                         # trong bản build: LoginPage, OnboardingPage, TodayPage, ProfilePage, NotFoundPage,
             │                         # DayPage (/day/:date), DayEditPage (/day/:date/edit), BackfillPage (/day/:date/backfill),
-            │                         # SharePage (/s/:token), SharedListPage (/profile/shares), TrashPage (/profile/trash), TimelinePage (/timeline), PixelsPage (/pixels),
+            │                         # SharePage (/s/:token), SharedListPage (/profile/shares), LettersPage (/profile/letters), TrashPage (/profile/trash),
+            │                         # TimelinePage (/timeline), PixelsPage (/pixels),
             │                         # SearchPage (/search), PrivacyPage (/privacy, công khai); chỉ có khi chạy dev: DevUiPage (/dev/ui)
             ├── features/             # mỗi tính năng một thư mục
             │   ├── health/           # kiểm tra kết nối API
@@ -142,9 +146,9 @@ dailydiary/
             │   │                     # dung lượng ảnh (components/StorageUsage.tsx)
             │   ├── entry/            # màn Hôm nay, chi tiết một ngày, Sửa trang cũ, Ghi bù, Thùng rác (Trash.tsx); bản điện thoại B10;
             │   │                     # entries.ts: GET/PUT/DELETE /entries + khôi phục; useDay.ts (dayQuery); uploadPhoto.ts
-            │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (dải tháng hiện tại), useFrequentSubIcons.ts
+            │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (7 ngày qua, chuỗi, trang gần nhất), useFrequentSubIcons.ts
             │   │                     # (sub icon hay dùng); useAutosave.ts (tự lưu + nháp + xung đột, components/ConflictDialog.tsx);
-            │   │                     # components/DayClock.tsx (dải 24 giờ), MonthStrip.tsx (dải ngày của tháng); components/ vì ≥ 6 component
+            │   │                     # components/DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm); components/ vì ≥ 6 component
             │   ├── timeline/         # dòng thời gian theo tháng: danh sách, nhịp điểm, lịch, thống kê tháng, hôm nay chưa viết +
             │   │                     # chấm điểm nhanh, bản điện thoại (thiết kế B8, B10);
             │   │                     # GET /entries?month (danh sách), GET /calendar/{y}/{m} (lịch + chuỗi ngày)
@@ -153,6 +157,11 @@ dailydiary/
             │   ├── search/           # tìm theo từ khóa + bộ lọc; GET /search (chờ ngừng gõ 300 ms, Xem thêm theo cursor), /keywords/top
             │   ├── share/            # Chia sẻ một trang (F-10, thiết kế B8): hộp thoại, trang người nhận, trang đang chia sẻ,
             │   │                     # link đã tắt; kiểu lấy từ schema.d.ts, dữ liệu mẫu demoShares.ts; components/
+            │   ├── social/           # Bạn bè + sổ chung 1–1 (F-11, ADR 0007): SocialPage.tsx, social.ts (kiểu OpenAPI), useSocial.ts,
+            │   │                     # sharedPhotoUpload.ts (ảnh presigned), components/ (FriendCodeCard, SocialSections, JournalDetail);
+            │   │                     # route /social trong router.tsx + tab nav AppNav; test SocialPage.test.tsx
+            │   ├── letters/          # Thư gửi tương lai (GĐ2 giữ chân): Letters.tsx (form + danh sách, niêm phong/đến hạn),
+            │   │                     # useLetters.ts (GET/POST/DELETE /letters), LetterNotice.tsx (thẻ báo ở Hôm nay), lettersSeen.ts (đã xem trên máy), test; route /profile/letters
             │   ├── feedback/         # form góp ý (FeedbackDialog, useSendFeedback); trang Hồ sơ ghép vào
             │   └── legal/            # trang pháp lý công khai: PrivacyPolicy.tsx (chính sách quyền riêng tư, đặc tả 4.1; email liên hệ)
             ├── components/
@@ -170,7 +179,7 @@ dailydiary/
             │                         # khung công khai (PlainFrame: 404/lỗi khi chưa đăng nhập)
             ├── lib/                  # query.ts, limits.ts, utils.ts, catalog.ts (icons/cờ từ shared/),
             │                         # theme.ts (Sáng / Tối / Hệ thống / Theo giờ), date.ts (ngày theo múi giờ hồ sơ),
-            │                         # motion.ts (đường cong, thời lượng, giảm chuyển động, withViewTransition), flyTo.ts (icon bay vào ô hôm nay),
+            │                         # motion.ts (đường cong, thời lượng, giảm chuyển động, withViewTransition),
             │                         # profile.ts (GET/PATCH /me), session.ts (đăng xuất, đăng nhập thử), text.ts (bỏ dấu, tô sáng),
             │                         # demo.ts (dữ liệu mẫu chỉ cho dev, bỏ khi có API; ?demo=empty xem màn trống; demoWrite lưu tạm trong tab),
             │                         # i18n.ts (i18next: ngôn ngữ vi/en lưu ở localStorage, t cho code ngoài component, useT/useLanguage cho component; tiếng Anh tải riêng), rich.tsx (chữ dịch có thẻ <b> giữa câu), image.ts (kiểm tra loại/kích thước, nén WebP + ảnh thu nhỏ: preparePhoto/prepareAvatar), online.ts (trạng thái mạng), serverWake.ts (nhận ra request chậm khi máy chủ ngủ dậy, chờ máy chủ thức trước khi sang Google);
@@ -178,7 +187,7 @@ dailydiary/
             │                         # usage.ts (GET /me/data-summary: số trang/ảnh + dung lượng, dùng ở Hồ sơ và ô tải ảnh)
             ├── locales/              # bản dịch giao diện (ADR 0006): vi/ (nguồn chuẩn) và en/, mỗi tính năng một file <nhóm>.ts
             │                         # (common, catalog, errors, components, landing, auth, profile, entry, timeline, pixels, search,
-            │                         # share, feedback, legal), index.ts gom lại, shape.ts (kiểu Shape: bản dịch phải đủ khóa tiếng Việt),
+            │                         # share, social, letters, feedback, legal), index.ts gom lại, shape.ts (kiểu Shape: bản dịch phải đủ khóa tiếng Việt),
             │                         # i18next.d.ts (kiểu khóa lấy từ vi/)
             ├── styles/               # shadcn-tailwind.css (vendored), motion.css (keyframes jot-*, cử chỉ lift/cta/press/pick,
             │                         # chuyển cảnh nối View Transitions, giảm chuyển động), fonts.css (@font-face cho font tự host trong assets/fonts/)
@@ -355,3 +364,16 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 37 | 06/11/2026 | Thêm `project-map/` (có trong `.gitignore`): trang Vite + React minh họa mối liên hệ giữa các thành phần và công cụ ngoài, giải thích kiểu cho bé 5 tuổi; không thuộc bản build, không nằm trong CI |
 | 38 | 07/11/2026 | Thêm `lib/serverWake.ts` (+ test) và `components/layout/WakingBanner.tsx`: báo "Đang đánh thức máy chủ…" khi API ở gói miễn phí ngủ dậy; `api/client.ts` bọc fetch bằng `trackedFetch`; `Login.tsx` chờ máy chủ thức trước khi sang Google. `Deploy.md` mục 6 thêm cách giữ API không ngủ bằng Cloudflare Worker cron (cấu hình trên dashboard, không có file trong repo) |
 | 39 | 08/11/2026 | Thêm tiếng Anh cho giao diện web (ADR 0006): `src/locales/` (`vi/`, `en/`, `shape.ts`, `i18next.d.ts`), `lib/i18n.ts` (+ test), `lib/rich.tsx`, thư viện `i18next`, `react-i18next`; `lib/date.ts` lấy tên thứ, tháng từ bản dịch; ô chọn ngôn ngữ ở Landing và Hồ sơ hoạt động |
+| 40 | 12/11/2026 | Giai đoạn 0 của tính năng xã hội (ADR 0007): thêm `docs/Social_Plan.md` (kế hoạch: bạn bè, mã bạn, sổ chung 1–1, chuỗi ấm + badge đồng bộ, 3 collection mới `shared_journals`/`shared_entries`/`friendships`, trần 20 bạn/10 sổ ở `beta`/`free`), `docs/adr/0007-shared-journal.md` (thay thế một phần [ADR 0005](adr/0005-share-in-mvp.md)); cập nhật `adr/README.md`, `Project_Specs.md` (F-11, §2, §4.1, §5.4, §5.5), `Roadmap.md` (§1.2, §2, §3.2, §6), `MVP_Plan.md`, `Backlog.md` |
+| 41 | 16/11/2026 | Giai đoạn 1 frontend Social: thêm `features/social/` (mã bạn, bạn bè, yêu cầu, sổ chung, form mục chung, feed, ảnh presigned ≤ giới hạn), route `/social`, tab điều hướng, i18n `social.ts`, test UI; cập nhật OpenAPI type collision cho `features/share/shares.ts`. |
+| 42 | 22/11/2026 | GĐ2 giữ chân: Ngày này năm trước (`lib/date.ts` `sameDayLastYear`, thẻ ở `features/timeline/`) + Thư gửi tương lai: backend (`routers/services/schemas/letters.py`, collection `letters` + migration `m0012_letters.py`, xóa dữ liệu dọn thư), web `features/letters/` (form + danh sách, niêm phong/đến hạn), route `/profile/letters`, i18n `letters.ts` (vi+en), lỗi `LETTER_*` trong `errors.ts`, mock API letters trong `test/withMe.tsx`; tái sinh `openapi.json` + `schema.d.ts` |
+| 43 | 23/11/2026 | Trang Social gom 2 cụm thành một khối liền (`SocialPage.tsx`); hủy kết bạn (`DELETE /friends/{friend_id}/friendship`, menu ⋯ ở `FriendRow`); mở lại sổ sau khi kết thúc = sổ mới `generation` + 1, tối đa `journals_per_pair_max` (`shared/limits.json`) mỗi cặp: migration `m0013_journal_generation.py` (đổi unique `member_key` → `(member_key, generation)`, unique lời mời chỉ áp cho lời mời đang chờ); kết thúc sổ không còn hủy kết bạn; tái sinh `openapi.json` + `schema.d.ts` |
+| 44 | 27/11/2026 | Đồng bộ cây với code (không đổi cấu trúc): thêm tên router/service/schema/migration của F-11 và thư gửi tương lai |
+| 45 | 10/12/2026 | e2e cho tính năng xã hội: `apps/web/e2e/social.spec.ts` (kết bạn bằng mã, mở sổ chung, mục chung, nhật ký riêng không lộ) và `e2e/letters.spec.ts` (thư niêm phong, 1 thư/ngày); không đổi cấu trúc |
+| 46 | 10/12/2026 | Đo chỉ số beta (Roadmap §1.3): `apps/api/scripts/metrics.py` (chỉ đọc, không in dữ liệu cá nhân) + `tests/jobs/test_metrics.py`; không đổi cấu trúc |
+| 47 | 21/12/2026 | Làm theo UX audit (giữ chân, người mới): nhắc viết qua email (ADR 0008) — migration `m0014_user_reminder.py`, `services/reminders.py`, tác vụ `send_reminders` trong `jobs/run.py` + `jobs.yml`, `tests/jobs/test_reminders.py`; web `features/profile/components/ReminderField.tsx`, `features/entry/components/FirstVisitGuide.tsx`, tách `features/timeline/LastYearCard.tsx` (dùng ở Hôm nay); `docs/adr/0008-email-reminder.md`; tái sinh `openapi.json` + `schema.d.ts` |
+| 48 | 21/12/2026 | Link tắt nhắc viết một chạm trong email (ADR 0008): migration `m0015_user_reminder_token.py`, `routers/reminders.py` (`POST /public/reminders/{token}/off`), web `features/profile/ReminderOff.tsx` + `routes/ReminderOffPage.tsx` (route `/r/:token`, ngoài khung app); tái sinh `openapi.json` + `schema.d.ts` |
+| 49 | 21/12/2026 | Gỡ bản trang chủ đã đăng nhập (đã chuyển `/` → `/today`): bỏ `features/landing/AccountMenu.tsx`, `useHomeSummary.ts`; `Landing`, `OneTapDemo`, `LookBack` chỉ còn bản cho khách; bỏ khóa i18n `landing:account.*`, `greeting.*` và các khóa chỉ dùng cho bản đăng nhập |
+| 50 | 22/12/2026 | Màn Hôm nay làm lại khoảnh khắc chấm điểm: `features/entry/components/WeekStrip.tsx` (7 ngày + chuỗi) thay `MonthStrip.tsx`; thêm `lib/flyTo.test.ts` |
+| 51 | 22/12/2026 | Nhắc viết thưa dần rồi dừng, báo thư gửi tương lai tới ngày mở: migration `m0016_letter_notified_on.py`, web `features/letters/LetterNotice.tsx`, `lettersSeen.ts` (+ test) |
+| 52 | 22/12/2026 | Con dấu ở màn Hôm nay đóng tại chỗ, không bay nữa: xóa `lib/flyTo.ts`, `lib/flyTo.test.ts` |

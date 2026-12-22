@@ -26,6 +26,13 @@ from app.db.migrations import (
     m0007_entries_norm_backfill,
     m0008_feedback_emailed_at,
     m0009_deletion_log,
+    m0010_social_journal,
+    m0011_journal_requests,
+    m0012_letters,
+    m0013_journal_generation,
+    m0014_user_reminder,
+    m0015_user_reminder_token,
+    m0016_letter_notified_on,
 )
 
 MIGRATIONS = [
@@ -38,6 +45,13 @@ MIGRATIONS = [
     m0007_entries_norm_backfill,
     m0008_feedback_emailed_at,
     m0009_deletion_log,
+    m0010_social_journal,
+    m0011_journal_requests,
+    m0012_letters,
+    m0013_journal_generation,
+    m0014_user_reminder,
+    m0015_user_reminder_token,
+    m0016_letter_notified_on,
 ]
 
 

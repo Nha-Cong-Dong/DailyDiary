@@ -3,8 +3,8 @@
 |                |                                                                                                                                                                                                               |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Phiên bản**  | 1.0 — mô tả hệ thống **hiện tại**                                                                                                                                                                             |
-| **Cập nhật**   | 30/10/2026                                                                                                                                                                                                    |
-| **Trạng thái** | Bản 1.0 hoàn thành (30/10/2026), chạy production tại `https://jotly.io.vn`; việc chưa làm: [`Backlog.md`](Backlog.md) |
+| **Cập nhật**   | 27/11/2026 |
+| **Trạng thái** | Bản 1.0 (30/10/2026) chạy production tại `https://jotly.io.vn`. Bạn bè, sổ chung, thư gửi tương lai, "Ngày này năm trước" đã code trên nhánh `feat/social-journal`, **chưa phát hành**. Việc chưa làm: [`Backlog.md`](Backlog.md) |
 | **Liên quan**  | Bối cảnh, lộ trình, kiếm tiền: [`Roadmap.md`](Roadmap.md) · Tiến độ: [`MVP_Plan.md`](MVP_Plan.md) · Cây dự án: [`Project_Structure.md`](Project_Structure.md) · Quyết định kiến trúc: [`adr/`](adr/README.md) |
 
 **Nguồn sự thật:** giới hạn số → [`shared/limits.json`](../shared/limits.json) (cấp `beta`); API →
@@ -22,7 +22,8 @@
 
 **Jotly** (tên mã DailyDiary) — nhật ký cá nhân trên web, tiếng Việt: mỗi ngày một trang, chấm điểm tâm trạng 1–5 bằng
 biểu tượng, thêm chữ, từ khóa, ảnh; nhìn lại qua dòng thời gian, lịch tháng, Year in Pixels; chia sẻ từng trang qua
-link chỉ xem. Đăng nhập Google. Người dùng từ 16 tuổi.
+link chỉ xem; và (chưa phát hành) **sổ chung 1–1 với bạn bè** để hai người cùng ghi chép mỗi ngày. Đăng nhập Google.
+Người dùng từ 16 tuổi.
 
 |         |                                                                        |
 | ------- | ---------------------------------------------------------------------- |
@@ -42,12 +43,19 @@ link chỉ xem. Đăng nhập Google. Người dùng từ 16 tuổi.
 - Đăng nhập Google; chia sẻ một trang qua link chỉ xem (ADR 0005).
 - Thùng rác, xóa toàn bộ dữ liệu, xóa tài khoản, góp ý, chính sách quyền riêng tư.
 - Vận hành: hạn mức dung lượng, rate limit, tác vụ dọn dẹp, sao lưu/khôi phục.
+- **Bạn bè và sổ chung 1–1** (ADR 0007, chưa phát hành): kết bạn bằng mã bạn, mỗi cặp một sổ chung đang hoạt động,
+  mỗi người tối đa một mục mỗi ngày, chế độ cùng viết hoặc luân phiên, chuỗi và badge đồng bộ. **Nhật ký cá nhân
+  không đổi**: không ai đọc được `entries` của người khác. Kế hoạch đầy đủ: [`Social_Plan.md`](Social_Plan.md).
+- **Ngày này năm trước** (Dòng thời gian và Hôm nay) và **thư gửi tương lai** (chưa phát hành).
+- **Nhắc viết qua email** (ADR 0008): giờ địa phương người dùng chọn, chỉ khi hôm đó chưa ghi, tối đa một thư/ngày; lâu không
+  mở Jotly thì nhắc thưa dần (ngày 0–3, 7, 14, 30) rồi dừng.
 
 ### 2.2. Không có
 
-- Nhiều người dùng (nhật ký chung, bình luận, theo dõi) — chỉ chia sẻ một trang.
+- Nhật ký chung **nhiều hơn hai người** (nhóm, tổ chức — ADR 0007 M3, để giai đoạn sau), bình luận, theo dõi người
+  khác, feed công khai, khám phá người lạ.
 - Đăng nhập khác Google. Ngôn ngữ: giao diện web có tiếng Việt và tiếng Anh (ADR 0006); chính sách quyền riêng tư và email hệ thống chỉ có tiếng Việt.
-- Theme, sticker, bộ biểu tượng mới; AI; thông báo đẩy; PWA; ứng dụng desktop/di động; thanh toán.
+- Theme, sticker, bộ biểu tượng mới; AI; thông báo đẩy (nhắc viết chỉ qua email, ADR 0008); PWA; ứng dụng desktop/di động; thanh toán.
 - **Xuất dữ liệu** (bỏ 21/10/2026; Hồ sơ ghi rõ "Jotly không có tính năng xuất dữ liệu").
 - Bắt lỗi (Sentry) và phân tích sự kiện (Umami): **tạm gỡ**, xem 4.7.
 
@@ -59,17 +67,18 @@ link chỉ xem. Đăng nhập Google. Người dùng từ 16 tuổi.
 
 | Đường dẫn                                                | Màn                                                                                     | Đăng nhập |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------- |
-| `/`                                                      | Trang chủ: giới thiệu (khách) · lời chào, chấm điểm nhanh, tóm tắt tháng (đã đăng nhập) | Không     |
+| `/`                                                      | Trang chủ: giới thiệu (khách) · đã đăng nhập thì chuyển tới `/today`                    | Không     |
 | `/login`                                                 | Đăng nhập Google (+ "Đăng nhập thử" khi chạy dev)                                       | Không     |
 | `/privacy`                                               | Chính sách quyền riêng tư                                                               | Không     |
 | `/s/:token`                                              | Trang chia sẻ công khai                                                                 | Không     |
-| `/onboarding`                                            | 3 bước lần đầu: tên → bộ biểu tượng → múi giờ                                           | Có        |
-| `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua                                                 | Có        |
+| `/onboarding`                                            | 3 bước lần đầu: tên → bộ biểu tượng → múi giờ + nhắc viết                               | Có        |
+| `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua, ngày này năm trước, hướng dẫn lần đầu          | Có        |
 | `/day/:date` · `/day/:date/edit` · `/day/:date/backfill` | Xem một ngày · Sửa trang cũ · Ghi bù                                                    | Có        |
 | `/timeline?m=YYYY-MM`                                    | Dòng thời gian + lịch + thống kê tháng                                                  | Có        |
 | `/pixels`                                                | Year in Pixels                                                                          | Có        |
 | `/search`                                                | Tìm kiếm                                                                                | Có        |
-| `/profile` · `/profile/shares` · `/profile/trash`        | Hồ sơ & cài đặt · Trang đang chia sẻ · Thùng rác                                        | Có        |
+| `/profile` · `/profile/shares` · `/profile/letters` · `/profile/trash` | Hồ sơ & cài đặt · Trang đang chia sẻ · Thư gửi tương lai · Thùng rác | Có |
+| `/social` | Mã bạn, bạn bè, lời mời, sổ chung (mở một cuốn sổ ngay trong màn này; chưa phát hành) | Có |
 | `*`                                                      | 404 (khung app hoặc khung công khai tùy trạng thái đăng nhập)                           | –         |
 
 ### F-01. Viết nhật ký
@@ -136,7 +145,7 @@ link chỉ xem. Đăng nhập Google. Người dùng từ 16 tuổi.
 
 - **Thùng rác:** trang đã xóa trong 30 ngày, khôi phục từng trang; quá hạn → `purge_trash` xóa hẳn (ảnh → link → trang).
 - **Xóa toàn bộ dữ liệu:** gõ `XÓA`; xóa mọi trang (cả thùng rác), ảnh nhật ký, link chia sẻ; giữ tài khoản, cài đặt,
-  ảnh đại diện, góp ý.
+  ảnh đại diện, góp ý, thư, bạn bè, sổ chung và ảnh sổ chung.
 - **Xóa tài khoản:** gõ đúng email; chỉ khi đăng nhập **trong 10 phút** (quá → 403 `REAUTH_REQUIRED`, có nút đăng nhập
   lại). Đăng xuất mọi thiết bị, xóa nhật ký, ảnh, ảnh đại diện, link, hồ sơ, phiên; kho dọn trong nền, dở dang thì
   `purge_accounts` làm nốt (đang dọn → đăng nhập báo "đang chờ xóa", 403 `ACCOUNT_DELETED`). Góp ý giữ nội dung, **ẩn
@@ -158,6 +167,60 @@ email người gửi, Reply-To = người gửi; form ghi rõ). Gửi thư lỗi
 - Trang công khai: rate limit theo IP, `noindex`, `no-store`, `no-referrer`; không lộ email/`user_id`/id nội bộ; ảnh qua
   link ký 1 giờ; token không ghi log.
 
+### F-11. Bạn bè và sổ chung
+
+Đã code (giai đoạn 1 và 2), chưa phát hành (ADR 0007). Kế hoạch: [`Social_Plan.md`](Social_Plan.md). Lỗi đã biết:
+[`Backlog.md`](Backlog.md) mục 6.
+
+**Bạn bè**
+
+- Mỗi tài khoản có **mã bạn** 10 ký tự (bảng chữ không nhầm), **xoay được** bất cứ lúc nào → mã cũ chết ngay. Không
+  tìm bạn theo email.
+- Gửi mã → **yêu cầu** → người nhận **chấp nhận** → thành bạn. Yêu cầu chờ quá 30 ngày thì hết hạn. Không có tự động
+  kết bạn.
+- Danh sách bạn và thẻ sổ hiện **lần hoạt động** gần nhất của người kia (ghi theo request, tối đa 60 giây một lần;
+  làm tròn mốc 5 phút, từ 60 phút hiện giờ hoặc ngày).
+- **Hủy kết bạn**: kết thúc sổ đang hoạt động (giữ dữ liệu) và hủy lời mời mở sổ đang chờ.
+
+**Sổ chung 1–1**
+
+- Thành bạn **không** tự sinh sổ: một người gửi **lời mời mở sổ**, người kia chấp nhận mới tạo sổ.
+- Mỗi cặp tối đa một sổ **đang hoạt động** và 2 sổ tổng cộng (`shared.journals_per_pair_max`); mở lại sau khi kết
+  thúc là sổ mới (`generation` + 1).
+- **Mỗi người mỗi ngày tối đa một mục** (cùng bất biến "một ngày một trang" của `entries`).
+- Mục chung nhẹ hơn trang nhật ký: **bắt buộc có điểm** 1–5; tiêu đề ≤ 60, nội dung ≤ 500 ký tự, ≤ 2 ảnh; có thể có
+  sub icon và cờ hiệu; không có từ khóa. Sửa gửi kèm `updated_at` (409 khi xung đột).
+- `entry_date` là ngày địa phương **của người viết**; ghi bù vẫn hiện trong sổ nhưng **không** nối chuỗi.
+- **Chuỗi**: ngày nào sổ có ít nhất một mục của một trong hai người; đếm lùi từ "hôm nay" theo **múi giờ người xem**
+  (hai bên có thể thấy lệch 1 ngày). **Badge đồng bộ**: số ngày cả hai cùng có mục. Mốc 30/100 ngày hiện ở giao diện.
+- **Chế độ luân phiên** (tùy chọn, ai cũng bật/tắt được khi sổ đang hoạt động): mỗi ngày một người, đổi theo chẵn/lẻ
+  từ ngày tạo sổ (UTC); sai lượt không tạo được mục mới (`TURN_NOT_YOURS`), sửa/xóa mục cũ của mình vẫn được.
+- **Kết thúc sổ**: ai cũng bấm được, hiệu lực tức thì, không xóa gì. Mỗi người chỉ còn thấy **mục của chính mình**;
+  không viết thêm được. Kết thúc sổ không hủy kết bạn.
+- Ảnh nằm dưới tiền tố `{user_id}/shared/`; người kia xem qua link ký 1 giờ. Xóa mục là xóa mềm; **chưa có** khôi
+  phục; `purge_trash` xóa hẳn sau `entry.restore_days` của người viết. Ảnh tính vào hạn mức dung lượng của người viết;
+  sổ đã kết thúc không nhận thêm ảnh.
+- Trần theo cấp tài khoản (`limits.json`, mục `shared`): **20 bạn, 10 sổ chung**.
+
+**Riêng tư**
+
+- Nhật ký cá nhân (`entries`) **không ai trong sổ chung thấy**.
+- Mọi truy vấn chéo người dùng đi qua quan hệ đã chấp nhận; tài nguyên không thuộc người dùng → 404.
+- `author_id` lấy từ phiên, không lấy từ body. Mã bạn, nội dung mục chung không ghi log.
+- Xóa tài khoản xóa mục mình viết, quan hệ, lời mời và ảnh `shared/`; sổ còn người đồng sổ chuyển sang đã kết thúc,
+  không còn ai thì xóa. `deletion_log` loại `"social"` chỉ ghi loại, thời điểm, số lượng.
+- Lần hoạt động chỉ hiện ở danh sách bạn và thẻ sổ **đang hoạt động**.
+
+### F-12. Ngày này năm trước, thư gửi tương lai
+
+Đã code, chưa phát hành.
+
+- **Ngày này năm trước:** thẻ ở Dòng thời gian, chỉ hiện khi có trang đúng ngày này năm ngoái (29/2 → 28/2); mở sang
+  trang ngày đó.
+- **Thư gửi tương lai** (`/profile/letters`): chỉ chữ (độ dài tối đa như nội dung nhật ký), hẹn mở sau hôm nay, **tối
+  đa 1 thư mỗi ngày**. Trước ngày hẹn API không trả nội dung; "đến hạn" tính theo múi giờ hồ sơ lúc đọc; tới ngày
+  mở thì báo một email (từ 8 giờ sáng địa phương, không chứa nội dung) và một thẻ ở màn Hôm nay. Xóa là xóa hẳn. Xóa tài khoản xóa thư; **Xóa toàn bộ dữ liệu hiện giữ lại thư**.
+
 ---
 
 ## 4. Yêu cầu phi tính năng
@@ -175,6 +238,7 @@ email người gửi, Reply-To = người gửi; form ghi rõ). Gửi thư lỗi
 | Quyền DB   | User API/tác vụ chỉ `readWrite@dailydiary` (không sửa validator); migration bằng user riêng `dbAdmin` + `readWrite`                                                                                                          |
 | Bí mật     | Chỉ trong `apps/api/.env.prod` trên máy chạy API, GitHub Secrets, hoặc `.env` bị `.gitignore`; production từ chối khởi động khi thiếu `SESSION_SECRET` hoặc bật `DEV_LOGIN`; `/docs` tắt ở production                                       |
 | Pháp lý    | `/privacy` liệt kê dữ liệu, cookie, log, nhà cung cấp, thời gian lưu, quyền người dùng — đúng với code. **Chưa rà soát pháp lý** (gồm chuyển dữ liệu ra nước ngoài: Singapore, Canada) — bắt buộc trước khi ra mắt công khai |
+| Xã hội     | Bạn bè và sổ chung 1–1 (ADR 0007): nhật ký cá nhân **không ai** trong sổ thấy; bạn chỉ thấy mục **bạn gửi vào sổ chung** và mục của người kia **khi sổ còn active**; kết thúc sổ = mất quyền xem của bên kia (không xóa dữ liệu của mình); tìm bạn bằng **mã bạn** (xoay được), **không** tìm theo email; mã bạn và nội dung mục chung không ghi log; rà soát pháp lý (chuyển dữ liệu xuyên biên) phải xong **trước khi mở rộng ra ngoài nhóm beta** |
 
 ### 4.2. Toàn vẹn dữ liệu
 
@@ -217,6 +281,10 @@ Trần chống lạm dụng (`shared/limits.json`). Vượt → 429 + `Retry-Aft
 | `search`        | Tìm kiếm                                                         | 60/phút          | người |
 | `feedback`      | Gửi góp ý                                                        | 5/phút, 20/ngày  | người |
 | `destructive`   | Xóa toàn bộ dữ liệu, xóa tài khoản                               | 3/phút, 10/ngày  | người |
+| `friend_request` | Gửi yêu cầu kết bạn (thêm 20/giờ theo IP)                       | 10/ngày          | người |
+| `journal_invite` | Mời mở sổ chung                                                 | 10/ngày          | người |
+| `journal_read`  | Đọc chi tiết sổ chung và mục chung                               | 60/phút          | người |
+| `journal_write` | Viết mục chung                                                   | 40/ngày          | người |
 | `login`         | Đăng nhập                                                        | 5/phút           | IP    |
 | `logout`        | Đăng xuất                                                        | 20/phút          | IP    |
 | `share_view`    | Trang chia sẻ công khai                                          | 60/phút          | IP    |
@@ -224,7 +292,7 @@ Trần chống lạm dụng (`shared/limits.json`). Vượt → 429 + `Retry-Aft
 ### 4.5. Dung lượng
 
 - 500 MB/người (cấp `beta`); cảnh báo từ 80% ở Hồ sơ và ô tải ảnh; hết thì chặn tải ảnh (`STORAGE_QUOTA`).
-- Tính ảnh chính + ảnh nhỏ của mọi trang, kể cả thùng rác; không tính ảnh đại diện.
+- Tính ảnh chính + ảnh nhỏ của mọi trang, kể cả thùng rác; không tính ảnh đại diện. Ảnh sổ chung **chưa** được tính.
 - Gói hạ tầng hiện tại: Atlas M0 512 MB, R2 10 GB miễn phí, B2 10 GB miễn phí — theo dõi hằng tuần.
 
 ### 4.6. Tương thích
@@ -292,14 +360,18 @@ khung ban đầu: [`Project_Structure.md`](Project_Structure.md) (nguồn duy nh
 - `_id`/khóa tham chiếu là UUID (BSON subtype 4); thời gian BSON date UTC; `entry_date` là **chuỗi** `"YYYY-MM-DD"`.
 - Không transaction nhiều document; xóa tài khoản viết theo thứ tự, chạy lại được.
 - Validator `$jsonSchema` kiểm tra cấu trúc; giới hạn độ dài/số lượng kiểm tra ở backend theo `limits.json`.
-- Migration `python -m app.db.migrate`: chỉ tiến, chạy lại an toàn, lịch sử trong `_migrations` — hiện **0001–0009**.
+- Migration `python -m app.db.migrate`: chỉ tiến, chạy lại an toàn, lịch sử trong `_migrations` — code có **0001–0016**;
+  production mới chạy 0001–0009 (0010–0016 phải chạy trước khi merge nhánh xã hội).
 
 ```
 users
   _id uuid · google_sub string UNIQUE · email string (cập nhật mỗi lần đăng nhập)
   display_name string 1..50 · avatar_url string|null (link Google) · avatar_key string|null ("{user_id}/avatar/{id}.webp|jpg")
   timezone string (IANA) · icon_set_id string · onboarded_at date|null · custom_flag_colors ["#RRGGBB"] (≤ 8)
+  friend_code string UNIQUE sparse (mã bạn, 10 ký tự, xoay được)  -- ADR 0007
   account_tier "beta"|"free"|"premium" · joined_at date · deleted_at date|null (đang chờ xóa → chặn đăng nhập)
+  last_active date|null (ghi theo request, tối đa 60 giây một lần; bạn bè thấy được)
+  reminder_hour int 0..23|null INDEX sparse (giờ địa phương nhắc viết; null = tắt) · reminder_sent_on "YYYY-MM-DD"|null · reminder_token string UNIQUE partial (link tắt nhắc trong thư)  -- ADR 0008
 
 user_sessions                                  -- cookie dd_session
   _id binary (SHA-256 token; không lưu token, IP, user agent) · user_id uuid INDEX · created_at date
@@ -321,9 +393,41 @@ share_links                                    -- tắt link = xóa document
   created_at, updated_at · UNIQUE (user_id, entry_date)
 
 feedback       _id, user_id, message, created_at, emailed_at date|null, anonymized bool (tùy chọn)
-deletion_log   _id, kind ("journal"|"account"|"trash"), at, pages, photos, share_links, feedback_anonymized — không có
-               user_id/email/nội dung (validator chặn trường lạ) · INDEX (at)
+deletion_log   _id, kind ("journal"|"account"|"trash"|"social"), at, pages, photos, share_links,
+               feedback_anonymized; loại "social" thêm journals, shared_entries, friendships, journal_invites
+               — không có user_id/email/nội dung (validator chặn trường lạ) · INDEX (at)
 user_items     _id, user_id, item_id, source, acquired_at · UNIQUE (user_id, item_id) — chưa dùng
+
+shared_journals -- ADR 0007 (sổ chung; M1: scope "pair")
+  _id uuid · scope "pair"|"group" · mode "together"|"alternating" · status "active"|"ended"
+  member_key string (hai uuid đã sắp xếp, "uuidA|uuidB") · members [{user_id, role, joined_at}]
+  created_by uuid · created_at, updated_at · ended_at date|null
+  generation int (cuốn thứ mấy của cặp)
+  UNIQUE (member_key, generation) khi scope "pair" (partial) · INDEX (members.user_id), (status, created_at desc)
+
+shared_entries  -- ADR 0007 (một mục = một người, một ngày, trong một sổ)
+  _id uuid · journal_id uuid · author_id uuid (thành viên của sổ)
+  entry_date "YYYY-MM-DD" (ngày của người viết) · score int 1..5 (bắt buộc)
+  title string|null (≤ 60) · content string|null (≤ 500) · sub_icon, flag_color (như entries)
+  photos [{id, storage_key, thumb_key, width, height, size_bytes, position, created_at}] (≤ 2)
+        -- key "{user_id}/shared/{id}[_thumb].webp|jpg"
+  created_at, updated_at · deleted_at date|null
+  UNIQUE (journal_id, author_id, entry_date) · INDEX (journal_id, entry_date desc), (journal_id, author_id, entry_date desc)
+
+friendships     -- ADR 0007 (yêu cầu kết bạn)
+  _id uuid · requester_id, addressee_id uuid · status "pending"|"accepted"|"declined"|"ended"
+  journal_id uuid|null (sổ gần nhất của cặp) · created_at, responded_at date|null
+  INDEX (addressee_id, status), (requester_id), (status, created_at desc)
+
+journal_requests -- lời mời mở sổ chung
+  _id uuid · requester_id, addressee_id uuid · status "pending"|"accepted"|"declined"
+  journal_id uuid|null · created_at, responded_at date|null
+  UNIQUE (requester_id, addressee_id) khi đang chờ · INDEX (addressee_id, status), (requester_id)
+
+letters         -- thư gửi tương lai
+  _id uuid · user_id uuid · content string · reveal_date, authored_date "YYYY-MM-DD" · created_at date
+  notified_on "YYYY-MM-DD"? (đã gửi email báo tới ngày mở)
+  UNIQUE (user_id, authored_date) · INDEX (user_id, reveal_date), (reveal_date)
 ```
 
 ### 5.5. API
@@ -359,6 +463,24 @@ Request ghi có cookie phiên phải kèm `Origin` hợp lệ + `X-CSRF-Token`. 
 | Chia sẻ   | GET / PUT / DELETE | `/entries/{date}/share`                        | Xem / bật-chỉnh / tắt link                                              |
 |           | GET                | `/shares`                                      | Trang đang chia sẻ                                                      |
 |           | GET                | `/public/shares/{token}`                       | Trang công khai                                                         |
+| Bạn bè   | GET                | `/friends` · `/friends/requests`               | Danh sách bạn · yêu cầu đến/đi                                           |
+|           | POST               | `/friends/requests`                            | Gửi yêu cầu kết bạn `{code}`                                            |
+|           | POST               | `/friends/requests/{id}/accept` · `/decline`   | Chấp nhận (thành bạn) · từ chối                                         |
+|           | POST               | `/friends/{friend_id}/journal-invite`          | Mời mở sổ chung                                                         |
+|           | DELETE             | `/friends/{friend_id}/friendship`              | Hủy kết bạn                                                             |
+|           | DELETE             | `/friends/{journal_id}`                        | Kết thúc sổ chung                                                       |
+|           | GET                | `/me/friend-code`                              | Mã bạn của tôi                                                           |
+|           | POST               | `/me/friend-code/rotate`                       | Xoay mã bạn                                                             |
+| Sổ chung  | GET                | `/journals/invites`                            | Lời mời mở sổ đến/đi                                                    |
+|           | POST               | `/journals/invites/{id}/accept` · `/decline`   | Chấp nhận (tạo sổ) · từ chối                                            |
+|           | POST               | `/journals/{id}/mode`                          | Cùng viết / luân phiên                                                  |
+|           | GET                | `/journals` · `/journals/{id}`                 | Các sổ của tôi · chi tiết (chuỗi, badge đồng bộ)                        |
+|           | GET                | `/journals/{id}/entries`                       | Mục của cả hai, `?cursor=`                                               |
+|           | PUT / DELETE       | `/journals/{id}/entries/{date}`                | Viết mục của **tôi** · xóa mềm                                          |
+|           | POST               | `/journals/{id}/photos/upload-url` · `/photos` | Presigned URL ảnh · xác nhận ảnh                                         |
+|           | PATCH              | `/journals/{id}/photos/order`                  | Sắp xếp ảnh                                                             |
+| Thư       | GET / POST         | `/letters`                                     | Danh sách (thư niêm phong không trả nội dung) · viết thư                |
+|           | DELETE             | `/letters/{id}`                                | Xóa thư                                                                 |
 | Góp ý     | POST               | `/feedback`                                    | Lưu rồi gửi email trong nền                                             |
 
 ### 5.6. Luồng chính
@@ -396,14 +518,15 @@ tại, magic bytes WebP/JPEG, dung lượng, thêm vào `photos` bằng khóa l�
 
 `uv run python -m app.jobs.run <tác vụ>` (trong `apps/api`); production chạy qua GitHub Actions `jobs.yml` (cron mỗi giờ,
 phút 17, thực tế GitHub chạy thưa và lệch giờ; chạy tay được; action ghim theo commit SHA, khóa chỉ cấp cho bước chạy).
-Mỗi lần chạy làm cả 4 tác vụ; hai tác vụ sao lưu chạy với `--if-due`: tính hạn theo lần sao lưu gần nhất trong kho
+Mỗi lần chạy làm cả 5 tác vụ; hai tác vụ sao lưu chạy với `--if-due`: tính hạn theo lần sao lưu gần nhất trong kho
 (không theo giờ chạy), chưa đến hạn thì bỏ qua, cho phép sớm 30 phút. Mã thoát: `0` ổn, chưa cấu hình hoặc chưa đến
 hạn · `1` lỗi · `2` sai cú pháp.
 
 | Tác vụ                                       | Lịch                     | Việc                                                                                                      |
 | -------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `purge_accounts`                             | mỗi lần chạy             | Hoàn tất xóa tài khoản (kho, hồ sơ), gửi email xác nhận                                                   |
-| `purge_trash`                                | mỗi lần chạy             | Xóa hẳn trang quá 30 ngày trong thùng rác (ảnh → link → trang); kho lỗi thì giữ trang; ghi `deletion_log` |
+| `purge_trash`                                | mỗi lần chạy             | Xóa hẳn trang quá 30 ngày trong thùng rác (ảnh → link → trang) và mục chung đã xóa quá hạn (ảnh → mục); kho lỗi thì giữ lại; ghi `deletion_log` |
+| `send_reminders`                             | mỗi lần chạy             | Email nhắc viết cho người đã tới giờ nhắc (giờ địa phương) mà hôm nay chưa ghi; mỗi người tối đa một thư/ngày, vắng lâu thì thưa dần rồi dừng; báo thư gửi tương lai tới ngày mở; thiếu SMTP thì bỏ qua (ADR 0008) |
 | `backup_db --if-due`                         | 8 giờ một lần            | Mọi collection → `.tar.gz` ở `db/YYYY/MM/DD/…`; giữ `BACKUP_KEEP` = 21; hạn tính từ tên bản mới nhất      |
 | `backup_photos --if-due`                     | 24 giờ một lần           | Chép tăng dần ảnh (cả ảnh đại diện) sang `photos/`; ảnh mất ở kho chính > 7 ngày thì xóa bản sao; lượt không lỗi ghi mốc `state/backup_photos.json` |
 | `restore_db --target <db> [--key] [--force]` | khi cần                  | Chạy migration rồi nạp vào DB khác; từ chối DB đang chạy hoặc có dữ liệu nếu không `--force`              |

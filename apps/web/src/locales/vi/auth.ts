@@ -22,8 +22,6 @@ export default {
     waitingGoogle: 'Đang chờ Google…',
     cancel: 'Hủy',
     termsPrefix: 'Khi tiếp tục, bạn đồng ý với',
-    terms: '[Điều khoản sử dụng]',
-    and: 'và',
     privacy: 'Chính sách quyền riêng tư',
     devLogin: 'Đăng nhập thử (chỉ khi chạy dev)',
     devLoginFailed: 'Chưa đăng nhập thử được. Bật DEV_LOGIN=true trong apps/api/.env rồi chạy lại API.',

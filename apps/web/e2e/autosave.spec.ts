@@ -38,11 +38,11 @@ test('sửa ở 2 tab: tab sau gặp hộp thoại chọn bản, giữ bản c�
   await expect(other.getByRole('button', { name: 'Điểm 3, Nụ' })).toHaveAttribute('aria-pressed', 'true')
 
   await other.getByLabel('Tiêu đề').fill('Viết ở tab hai')
-  await other.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await other.getByRole('button', { name: 'Lưu ngay', exact: true }).click()
   await expect(other.getByText(/^Đã lưu lúc/)).toBeVisible()
 
   await page.getByLabel('Tiêu đề').fill('Viết ở tab một')
-  await page.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click()
   const dialog = page.getByRole('alertdialog', { name: 'Trang này vừa được sửa ở nơi khác' })
   await expect(dialog).toBeVisible()
   await expect(dialog.getByText('Viết ở tab hai')).toBeVisible()
@@ -75,6 +75,6 @@ test('F5 khi máy chủ chưa nhận được: chữ nạp lại từ nháp trê
   expect((await serverEntry(page)).title).toBeNull()
 
   await page.unroute('**/entries/**')
-  await page.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click()
   await expect.poll(async () => (await serverEntry(page)).title, { timeout: 10_000 }).toBe('Chỉ có trong nháp')
 })

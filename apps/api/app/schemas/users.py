@@ -4,7 +4,7 @@ from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.core.catalog import get_flag_colors, get_icons, normalize_hex
 from app.core.storage import Storage
@@ -36,8 +36,10 @@ class User(BaseModel):
     account_tier: AccountTier
     joined_at: datetime
     onboarded_at: datetime | None
+    last_active: datetime | None  # dùng app gần nhất (cập nhật theo request) để hiện "lần hoạt động"
     custom_flag_colors: tuple[str, ...] = ()
     avatar_key: str | None = None  # ảnh tự tải lên (kho ảnh); có thì thay ảnh Google
+    reminder_hour: int | None = None  # giờ địa phương nhận email nhắc viết; None = tắt (ADR 0008)
 
     @classmethod
     def from_doc(cls, doc: dict) -> "User":
@@ -51,8 +53,10 @@ class User(BaseModel):
             account_tier=doc["account_tier"],
             joined_at=doc["joined_at"],
             onboarded_at=doc.get("onboarded_at"),
+            last_active=doc.get("last_active"),
             custom_flag_colors=tuple(doc.get("custom_flag_colors") or ()),
             avatar_key=doc.get("avatar_key"),
+            reminder_hour=doc.get("reminder_hour"),
         )
 
 
@@ -69,6 +73,8 @@ class MeOut(BaseModel):
     onboarded: bool
     # Màu cờ người dùng tự thêm (#RRGGBB), xếp theo thứ tự thêm; 8 màu có sẵn ở shared/flag_colors.json.
     custom_flag_colors: list[str]
+    # Giờ địa phương (0–23) nhận email nhắc viết khi hôm đó chưa ghi; null = tắt.
+    reminder_hour: int | None
 
     @classmethod
     def from_user(cls, user: User, storage: Storage | None = None) -> "MeOut":
@@ -88,6 +94,7 @@ class MeOut(BaseModel):
             joined_at=user.joined_at,
             onboarded=user.onboarded_at is not None,
             custom_flag_colors=list(user.custom_flag_colors),
+            reminder_hour=user.reminder_hour,
         )
 
 
@@ -110,6 +117,8 @@ class MeUpdate(BaseModel):
     onboarded: Literal[True] | None = None
     # Thay cả danh sách màu cờ tùy chỉnh (thêm/gỡ). Số màu tối đa kiểm ở service, theo limits.json.
     custom_flag_colors: list[str] | None = None
+    # Giờ nhắc viết 0–23; gửi null để tắt (phân biệt với "không gửi trường" qua model_fields_set).
+    reminder_hour: int | None = Field(default=None, ge=0, le=23, strict=True)
 
     @field_validator("display_name")
     @classmethod

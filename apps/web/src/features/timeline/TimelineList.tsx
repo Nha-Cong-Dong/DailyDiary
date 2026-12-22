@@ -201,7 +201,7 @@ export function TimelineList({
               {canFold && i === cut ? <li className="flex justify-center py-0.5">{lessButton}</li> : null}
               <li
                 id={`d-${it.day}`}
-                className="reveal-on-scroll grid scroll-mt-24 grid-cols-[36px_minmax(0,1fr)] items-start gap-2.5 md:grid-cols-[48px_minmax(0,1fr)] md:gap-3.5"
+                className="grid scroll-mt-24 grid-cols-[36px_minmax(0,1fr)] items-start gap-2.5 md:grid-cols-[48px_minmax(0,1fr)] md:gap-3.5"
               >
                 <div className={cn('flex flex-col items-center md:gap-0.5', gutterPad)}>
                   <span

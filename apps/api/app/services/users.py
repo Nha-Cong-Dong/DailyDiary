@@ -125,6 +125,8 @@ async def update_me(db: AsyncDatabase, user: User, data: MeUpdate, storage: Stor
         if len(data.custom_flag_colors) > max_colors:
             raise ApiError(422, "FLAG_COLORS_LIMIT", f"Tối đa {max_colors} màu cờ tùy chỉnh")
         fields["custom_flag_colors"] = data.custom_flag_colors
+    if "reminder_hour" in data.model_fields_set:
+        fields["reminder_hour"] = data.reminder_hour
     if data.onboarded and user.onboarded_at is None:
         fields["onboarded_at"] = datetime.now(UTC)
     if not fields:

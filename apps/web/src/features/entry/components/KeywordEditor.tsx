@@ -75,7 +75,7 @@ export function KeywordEditor({ keywords, onChange }: KeywordEditorProps) {
             />
           </span>
         ) : (
-          <AddKeywordButton className="h-9 px-3 text-[13px] sm:h-8 sm:text-sm" onClick={() => setOpen(true)}>
+          <AddKeywordButton className="h-11 px-3 text-[13px] font-medium sm:h-9 sm:text-sm" onClick={() => setOpen(true)}>
             {t('entry:keywords.addButton')}
           </AddKeywordButton>
         )}

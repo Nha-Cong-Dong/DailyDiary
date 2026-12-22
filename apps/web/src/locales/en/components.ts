@@ -109,8 +109,11 @@ const en: Shape<typeof vi> = {
   nav: {
     today: 'Today',
     timeline: 'Timeline',
+    timelineShort: 'Timeline',
     pixels: 'Year in Pixels',
     pixelsShort: 'Full year',
+    social: 'Friends',
+    socialShort: 'Friends',
     profile: 'Profile',
     main: 'Main navigation',
     logoAria: 'Jotly, Today',

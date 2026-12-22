@@ -43,22 +43,26 @@ def _limit_error(max_photos: int) -> ApiError:
     return ApiError(422, "ENTRY_LIMIT_PHOTOS", f"Mỗi ngày tối đa {max_photos} ảnh")
 
 
-def _quota_error() -> ApiError:
+def quota_error() -> ApiError:
     return ApiError(422, "STORAGE_QUOTA", "Đã hết dung lượng lưu ảnh")
 
 
 async def used_bytes(db: AsyncDatabase, user_id: UUID) -> int:
-    """Dung lượng ảnh đang chiếm, gồm cả trang đã xóa mềm (ảnh còn trong kho tới khi dọn)."""
-    rows = await (
-        await db[c.ENTRIES].aggregate(
-            [
-                {"$match": {"user_id": user_id}},
-                {"$unwind": "$photos"},
-                {"$group": {"_id": None, "total": {"$sum": "$photos.size_bytes"}}},
-            ]
-        )
-    ).to_list()
-    return rows[0]["total"] if rows else 0
+    """Dung lượng ảnh đang chiếm (nhật ký và mục chung), gồm cả bản đã xóa mềm (ảnh còn trong kho
+    tới khi dọn)."""
+    total = 0
+    for name, owner in ((c.ENTRIES, "user_id"), (c.SHARED_ENTRIES, "author_id")):
+        rows = await (
+            await db[name].aggregate(
+                [
+                    {"$match": {owner: user_id}},
+                    {"$unwind": "$photos"},
+                    {"$group": {"_id": None, "total": {"$sum": "$photos.size_bytes"}}},
+                ]
+            )
+        ).to_list()
+        total += rows[0]["total"] if rows else 0
+    return total
 
 
 async def create_upload(
@@ -72,7 +76,7 @@ async def create_upload(
     if len(entry.get("photos", [])) >= limits.photos.per_day_max:
         raise _limit_error(limits.photos.per_day_max)
     if await used_bytes(db, user.id) >= limits.storage.quota_bytes:
-        raise _quota_error()
+        raise quota_error()
     photo_id = uuid4()
     ext = EXT[content_type]
     return PhotoUploadOut(
@@ -138,7 +142,7 @@ async def confirm_upload(
         raise await reject(ApiError(422, "PHOTO_INVALID", "Ảnh chưa tải lên đủ hoặc không đúng định dạng"))
     size = main_size + thumb_size
     if await used_bytes(db, user.id) + size > limits.storage.quota_bytes:
-        raise await reject(_quota_error())
+        raise await reject(quota_error())
 
     for _ in range(_RETRIES):
         entry = await find_active(db, user.id, day)
@@ -180,11 +184,17 @@ async def reorder(
 
 
 async def delete_photo(db: AsyncDatabase, storage: Storage, user: User, photo_id: UUID) -> None:
-    """Xóa một ảnh của trang chưa xóa; ảnh của người khác hoặc không tồn tại → 404."""
+    """Xóa một ảnh (cá nhân hoặc trong sổ chung) của trang/mục chưa xóa; ảnh của người khác → 404.
+
+    Ảnh trong trang nhật ký cá nhân xử lý trước; không có ở đó thì thử mục chung (ADR 0007).
+    Một URL xóa ảnh duy nhất, cả hai kho (`entries` và `shared_entries`).
+    """
+    found_personal = False
     for _ in range(_RETRIES):
         entry = await db[c.ENTRIES].find_one({"user_id": user.id, "photos.id": photo_id, **ACTIVE})
         if entry is None:
-            raise ApiError(404, "PHOTO_NOT_FOUND", "Không tìm thấy ảnh")
+            break  # không phải ảnh cá nhân → chuyển qua ảnh sổ chung
+        found_personal = True
         photos = _ordered(entry)
         gone = next(p for p in photos if p["id"] == photo_id)
         if await _swap_photos(db, entry, _renumber([p for p in photos if p["id"] != photo_id])) is None:
@@ -195,4 +205,9 @@ async def delete_photo(db: AsyncDatabase, storage: Storage, user: User, photo_id
         )
         await storage.delete(gone["storage_key"], gone["thumb_key"])
         return
-    raise _busy()
+    if found_personal:
+        raise _busy()
+    # Ảnh không ở trang cá nhân (hoặc trang bị xóa mềm): thử mục chung.
+    from app.services.shared_photos import delete_photo as delete_shared_photo
+
+    await delete_shared_photo(db, storage, user, photo_id)

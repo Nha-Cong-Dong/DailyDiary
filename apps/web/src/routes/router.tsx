@@ -41,6 +41,7 @@ export function createRouter(client: QueryClient) {
         { path: 'privacy', lazy: async () => ({ Component: (await import('./PrivacyPage')).PrivacyPage }) },
         // Trang người nhận xem: ngoài khung app, không cần đăng nhập.
         { path: 's/:token', lazy: async () => ({ Component: (await import('./SharePage')).SharePage }) },
+        { path: 'r/:token', lazy: async () => ({ Component: (await import('./ReminderOffPage')).ReminderOffPage }) },
         // Lần đầu: cần đăng nhập nhưng chưa xong onboarding vẫn vào được.
         { element: <RequireAuth allowNotOnboarded />, children: [{ path: 'onboarding', lazy: async () => ({ Component: (await import('./OnboardingPage')).OnboardingPage }) }] },
         {
@@ -58,8 +59,10 @@ export function createRouter(client: QueryClient) {
                 { path: 'search', lazy: async () => ({ Component: (await import('./SearchPage')).SearchPage }) },
                 { path: 'pixels', loader: warm(client, 'pixels'), lazy: async () => ({ Component: (await import('./PixelsPage')).PixelsPage }) },
                 { path: 'timeline', loader: warm(client, 'timeline'), lazy: async () => ({ Component: (await import('./TimelinePage')).TimelinePage }) },
+                { path: 'social', lazy: async () => ({ Component: (await import('./SocialPage')).SocialPage }) },
                 { path: 'profile', lazy: async () => ({ Component: (await import('./ProfilePage')).ProfilePage }) },
                 { path: 'profile/shares', lazy: async () => ({ Component: (await import('./SharedListPage')).SharedListPage }) },
+                { path: 'profile/letters', lazy: async () => ({ Component: (await import('./LettersPage')).LettersPage }) },
                 { path: 'profile/trash', lazy: async () => ({ Component: (await import('./TrashPage')).TrashPage }) },
               ],
             },

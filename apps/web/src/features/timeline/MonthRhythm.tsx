@@ -30,8 +30,7 @@ export function MonthRhythm({ data, today, selected, onSelect }: MonthRhythmProp
   return (
     <section
       aria-labelledby="rhythm-h"
-      className="flex animate-rise flex-col gap-3.5 rounded-[20px] border-[1.5px] border-stroke bg-card px-6 pt-5 pb-4 shadow-md"
-      style={{ animationDelay: '.1s' }}
+      className="flex flex-col gap-3.5 rounded-[20px] border-[1.5px] border-stroke bg-card px-6 pt-5 pb-4 shadow-md"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h2 id="rhythm-h" className="text-body font-semibold">
@@ -100,15 +99,14 @@ export function MonthRhythm({ data, today, selected, onSelect }: MonthRhythmProp
                       <span
                         className={cn(
                           'absolute inset-x-0 bottom-0 h-full origin-bottom rounded-t-[4px] border-[1.5px] border-b-0 transition-[height,filter] duration-200 ease-out pointer-fine:group-hover:h-[calc(100%+5px)] pointer-fine:group-hover:saturate-125 group-focus-visible:h-[calc(100%+5px)]',
-                          // Hôm nay chưa ghi: cột thấp nền đào tĩnh (mốc "bây giờ"), không mọc, không nhấp nháy.
+                          // Hôm nay chưa ghi: cột thấp nền đào tĩnh (mốc "bây giờ").
                           d.entry
-                            ? cn('animate-grow border-stroke', SCORE_BG[d.entry.score])
+                            ? cn('border-stroke', SCORE_BG[d.entry.score])
                             : d.kind === 'open'
                               ? 'border-dashed border-stroke bg-peach'
-                              : 'animate-grow border-dashed border-ink-soft',
+                              : 'border-dashed border-ink-soft',
                           selected === d.day && 'shadow-[0_0_0_2px_var(--card),0_0_0_3.5px_var(--stroke)]',
                         )}
-                        style={d.kind === 'open' ? undefined : { animationDelay: `${(0.15 + d.day * 0.018).toFixed(3)}s` }}
                       />
                       <span
                         aria-hidden="true"
@@ -201,7 +199,6 @@ export function MonthRhythmCompact({ data }: { data: MonthTimeline }) {
               title={tip}
               className={cn(
                 'origin-bottom rounded-t-[3px] border border-b-0',
-                d.kind !== 'open' && 'animate-grow',
                 d.entry
                   ? cn('border-stroke', SCORE_BG[d.entry.score])
                   : d.kind === 'missing'
@@ -212,7 +209,6 @@ export function MonthRhythmCompact({ data }: { data: MonthTimeline }) {
               )}
               style={{
                 height: d.entry ? `${d.entry.score * 20}%` : d.kind === 'missing' || d.kind === 'open' ? '6px' : '2px',
-                animationDelay: `${(0.1 + d.day * 0.015).toFixed(3)}s`,
               }}
             />
           )

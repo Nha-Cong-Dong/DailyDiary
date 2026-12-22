@@ -39,11 +39,15 @@ export function YearEmpty({
         <span className="nums text-heading font-bold">{year}</span>
       </div>
       <section aria-labelledby="year-empty-h" className="rounded-lg border-[1.5px] border-stroke bg-card p-4 shadow-md sm:p-6">
-        <div aria-hidden="true" className="overflow-x-auto p-1">
-          <div className="grid min-w-[720px] grid-cols-[36px_repeat(31,minmax(0,1fr))] items-center gap-1">
+        {/* Điện thoại xoay thành 12 cột tháng × 31 hàng ngày như YearGrid, để ô hôm nay luôn nằm trong màn. */}
+        <div aria-hidden="true" className="p-1">
+          <div className="grid grid-flow-col grid-cols-12 grid-rows-[auto_repeat(31,auto)] items-center gap-[3px] md:grid-flow-row md:grid-cols-[36px_repeat(31,minmax(0,1fr))] md:grid-rows-none md:gap-1">
             {grid.map((row, m) => (
               <Fragment key={m}>
-                <span className="text-label text-ink-soft">{t(`pixels:grid.monthHeader.${(m + 1) as Month}`)}</span>
+                <span className="text-center text-label text-ink-soft md:text-left">
+                  <span className="max-md:hidden">{t(`pixels:grid.monthHeader.${(m + 1) as Month}`)}</span>
+                  <span className="md:hidden">{m + 1}</span>
+                </span>
                 {row.map((c, d) =>
                   c.kind === 'none' ? (
                     <span key={d} />
@@ -51,7 +55,7 @@ export function YearEmpty({
                     <span
                       key={d}
                       className={cn(
-                        'aspect-square rounded-[5px]',
+                        'h-[13px] rounded-[3px] md:aspect-square md:h-auto md:rounded-[5px]',
                         c.date === today
                           ? 'animate-pulse-3 border-2 border-stroke bg-peach'
                           : c.kind === 'pre'

@@ -10,7 +10,16 @@ function keys(node: unknown, prefix = ''): string[] {
   return Object.entries(node as Record<string, unknown>).flatMap(([k, v]) => keys(v, prefix ? `${prefix}.${k}` : k))
 }
 
+function texts(node: unknown): string[] {
+  return typeof node === 'string' ? [node] : Object.values(node as Record<string, unknown>).flatMap(texts)
+}
+
 describe('i18n', () => {
+  it('biến trong câu dùng {{tên}}; {tên} một lớp ngoặc sẽ hiện nguyên văn cho người dùng', () => {
+    const broken = [...texts(vi), ...texts(en)].filter((s) => /\{\w+\}/.test(s.replace(/\{\{\w+\}\}/g, '')))
+    expect(broken).toEqual([])
+  })
+
   it('mặc định là tiếng Việt', () => {
     expect(currentLang()).toBe('vi')
     expect(storedLang()).toBe('vi')

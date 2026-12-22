@@ -13,5 +13,7 @@ import share from './share'
 import feedback from './feedback'
 import legal from './legal'
 import lib from './lib'
+import social from './social'
+import letters from './letters'
 
-export const en = { common, catalog, errors, components, landing, auth, profile, entry, timeline, pixels, search, share, feedback, legal, lib }
+export const en = { common, catalog, errors, components, landing, auth, profile, entry, timeline, pixels, search, share, feedback, legal, lib, social, letters }

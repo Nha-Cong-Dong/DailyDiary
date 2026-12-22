@@ -19,6 +19,11 @@ describe('ApiError.message theo ngôn ngữ giao diện', () => {
     )
   })
 
+  it('lỗi 422 không lộ tên trường kỹ thuật', async () => {
+    await setLanguage('vi')
+    expect(new ApiError(422, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ: code').message).toBe('Một vài thông tin chưa đúng dạng. Kiểm tra lại rồi lưu lần nữa.')
+  })
+
   it('mã lạ giữ thông báo gốc; không có thông báo thì dùng câu chung của ngôn ngữ đang dùng', async () => {
     await setLanguage('en')
     expect(new ApiError(400, 'SOMETHING_NEW', 'Lỗi mới').message).toBe('Lỗi mới')

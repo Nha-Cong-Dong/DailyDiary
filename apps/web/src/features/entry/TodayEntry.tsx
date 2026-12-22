@@ -1,5 +1,6 @@
 import { CircleCheck, Image } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { FlagPicker } from '@/components/diary/FlagPicker'
@@ -12,28 +13,33 @@ import { SyncStatus } from '@/components/diary/SyncStatus'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import type { Score } from '@/lib/catalog'
+import { flagName, type Score } from '@/lib/catalog'
 import type { DraftFields } from '@/lib/storage'
-import { longDateLabel, timeIn, todayIn, useNow } from '@/lib/date'
-import { flyTo } from '@/lib/flyTo'
+import { addDays, longDateLabel, timeIn, todayIn, useNow } from '@/lib/date'
 import { photoAccept } from '@/lib/image'
 import { tierLimits } from '@/lib/limits'
-import { useProfile } from '@/lib/profile'
+import { useMe, useProfile } from '@/lib/profile'
 import { ConflictDialog } from './components/ConflictDialog'
 import { KeywordEditor } from './components/KeywordEditor'
 import { DayClock } from './components/DayClock'
-import { MonthStrip } from './components/MonthStrip'
+import { FirstVisitGuide } from './components/FirstVisitGuide'
+import { LetterNotice } from '@/features/letters/LetterNotice'
+import { LastYearCard } from '@/features/timeline/LastYearCard'
+import { WeekStrip } from './components/WeekStrip'
 import { toDayEntry, type DayEntry } from './entries'
 import { deletePhoto, makeUploadPhoto, reorderPhotos } from './uploadPhoto'
 import { useAutosave } from './useAutosave'
 import { useDay } from './useDay'
-import { useRecentDays } from './useRecentDays'
-import { useT } from '@/lib/i18n'
+import { useRecentDays, wasAway } from './useRecentDays'
+import { t as i18nT, useT } from '@/lib/i18n'
+
+const chipClass =
+  'press inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-stroke px-3 text-[13px] font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-70 sm:h-9 sm:text-sm pointer-fine:hover:bg-secondary'
 
 /**
- * Màn "Hôm nay" (thiết kế B6, Jotly 1.1): dải 24 giờ, chấm điểm trước, các trường khác mở ra sau và đều không bắt buộc.
+ * Màn "Hôm nay": dải 24 giờ, chấm điểm trước, 7 ngày qua kèm chuỗi ngay dưới để thấy con dấu rơi vào ô hôm nay, các trường khác mở ra sau và đều không bắt buộc.
  * Chấm điểm là lưu ngay (PUT /entries/{hôm nay}); các trường khác tự lưu (nháp sau 1 s, máy chủ sau 4 s, F-06);
- * nút Lưu chỉ để lưu ngay.
+ * nút Lưu ngay chỉ để lưu ngay.
  */
 export function TodayEntry() {
   const t = useT()
@@ -59,9 +65,16 @@ export function TodayEntry() {
   return <TodayForm key={today} today={today} now={now} initial={entry ?? null} />
 }
 
+/** Ngày gọn "14/12"; khác năm thì kèm năm. */
+function shortDay(date: string, today: string): string {
+  const [y, m, d] = date.split('-').map(Number)
+  return today.startsWith(`${y}-`) ? i18nT('entry:fmt.dayMonth', { d, m }) : i18nT('entry:fmt.dayMonthYear', { d, m, y })
+}
+
 function TodayForm({ today, now, initial }: { today: string; now: Date; initial: DayEntry | null }) {
   const t = useT()
   const { timeZone, iconSetId } = useProfile()
+  const { data: me } = useMe()
   const limits = tierLimits()
   const ids = useId()
   const { data: recent } = useRecentDays(today)
@@ -73,6 +86,10 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
   const [title, setTitle] = useState(initial?.title ?? '')
   const [content, setContent] = useState(initial?.content ?? '')
   const [keywords, setKeywords] = useState<string[]>(initial?.keywords ?? [])
+  // Vừa chấm trên màn này: đóng dấu vào ô hôm nay. Mở lại trang đã ghi thì đứng yên.
+  const [picked, setPicked] = useState(false)
+  const [showSub, setShowSub] = useState(false)
+  const [showFlag, setShowFlag] = useState(false)
   const scoredAt = record ? new Date(record.created_at) : null
 
   // Ảnh (Bước 7): màn này tự lưu nên thêm ảnh là gắn vào trang ngay, bấm × là xóa ngay. Cần trang đã có (đã chấm điểm).
@@ -105,8 +122,6 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
     reorderPhotos(today, ids).then((next) => syncPhotos(toDayEntry(next).photos), () => {})
   }, [uploads.uploading, tileOrder, serverOrder, today, syncPhotos])
   const photoInput = useRef<HTMLInputElement>(null)
-  const picker = useRef<HTMLDivElement>(null)
-  const todayCell = useRef<HTMLDivElement>(null)
   const photoCount = uploads.tiles.filter(countsTowardLimit).length
 
   const autosave = useAutosave({
@@ -131,16 +146,28 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
 
   // Chấm (hoặc đổi) điểm: lưu ngay, cùng các trường đang có.
   function pick(next: Score) {
-    // Lần chấm đầu trong ngày: icon vừa chọn bay vào ô hôm nay ở dải tháng (B11-Motion). Đổi điểm sau đó thì không.
-    if (!score && !record) {
-      void flyTo(picker.current?.querySelector(`[data-score="${next}"] svg`) ?? null, todayCell.current?.querySelector('svg') ?? todayCell.current)
-    }
+    setPicked(true)
     setScore(next)
     void autosave.saveNow({ score: next, sub_icon: sub, flag_color: flag, title, content, keywords })
   }
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] md:gap-8">
+      <LetterNotice today={today} />
+      {!initial && recent?.last && wasAway(recent, today) ? (
+        <aside className="flex items-center justify-between gap-3 rounded-[14px] border-[1.5px] border-stroke bg-sage-soft px-3.5 py-3 text-sm leading-5">
+          <p>
+            <span className="block font-semibold">{t('entry:welcomeBack.title')}</span>
+            {t('entry:welcomeBack.last', { date: shortDay(recent.last, today) })}
+          </p>
+          <Link
+            to={`/day/${addDays(today, -1)}/backfill`}
+            className="press inline-flex min-h-11 shrink-0 items-center rounded-[12px] border-[1.5px] border-stroke bg-card px-3.5 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {t('entry:welcomeBack.backfill')}
+          </Link>
+        </aside>
+      ) : null}
       <section aria-labelledby={`${ids}-q`} className="flex flex-col gap-4 md:gap-5">
         <DayClock timeZone={timeZone} now={now} />
         <div className="flex flex-col gap-1 md:gap-1.5">
@@ -152,7 +179,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
             {t('entry:today.question')}
           </h1>
         </div>
-        <div ref={picker} role="group" aria-label={t('entry:today.scoreGroup')}>
+        <div role="group" aria-label={t('entry:today.scoreGroup')}>
           <ScorePicker
             iconSetId={iconSetId}
             value={score}
@@ -161,7 +188,20 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
             className="gap-1.5 sm:gap-3"
             iconClassName="size-10 md:size-[52px]"
           />
+          <p aria-hidden="true" className="mt-2 flex justify-between px-0.5 text-[13px] leading-[18px] text-ink-soft">
+            <span>{t('entry:today.lowest')}</span>
+            <span>{t('entry:today.highest')}</span>
+          </p>
         </div>
+        <WeekStrip
+          today={today}
+          iconSetId={iconSetId}
+          todayScore={score}
+          todaySub={sub}
+          joined={me ? todayIn(timeZone, new Date(me.joined_at)) : today}
+          stamp={picked}
+          recent={recent}
+        />
         <SyncStatus
           // Lần lưu đầu (vừa chấm điểm) đọc là "Đã ghi lại hôm nay lúc…"; các lần sau mới là "Đã lưu lúc…".
           status={autosave.status.kind === 'saved' && record?.updated_at === record?.created_at ? { kind: 'idle' } : autosave.status}
@@ -186,7 +226,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
       {score ? (
         <section
           aria-labelledby={`${ids}-more`}
-          className="flex animate-rise flex-col gap-[18px] rounded-[20px] border-[1.5px] border-stroke bg-card px-4 py-[18px] shadow-sm md:gap-6 md:rounded-lg md:p-7 md:shadow-md"
+          className="flex flex-col gap-[18px] rounded-[20px] border-[1.5px] border-stroke bg-card px-4 py-[18px] shadow-sm md:gap-6 md:rounded-lg md:p-7 md:shadow-md"
         >
           <div className="flex items-baseline justify-between gap-3">
             <h2 id={`${ids}-more`} className="text-lg leading-[26px] font-semibold md:text-xl md:leading-7">
@@ -195,24 +235,8 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
             <span className="text-xs leading-[18px] text-ink-soft md:text-[13px] md:leading-5">{t('entry:optional')}</span>
           </div>
 
-          <div className="flex flex-col gap-[18px] md:flex-row md:flex-wrap md:gap-x-10 md:gap-y-6">
-            <fieldset className="min-w-0 md:flex-[1_1_300px]">
-              <legend className="mb-2 text-[13px] leading-5 font-semibold md:mb-2.5 md:text-sm md:leading-[22px]">{t('entry:today.icon')}</legend>
-              {/* Điện thoại: một hàng cuộn ngang như thiết kế. Máy tính: lưới gói gọn ba hàng, cuộn dọc khi danh sách dài. */}
-              <SubIconPicker
-                value={sub}
-                onChange={setSub}
-                className="-mx-4 flex-nowrap overflow-x-auto px-4 pt-0.5 pb-1.5 md:mx-0 md:max-h-[154px] md:flex-wrap md:overflow-x-visible md:overflow-y-auto md:px-0.5"
-              />
-            </fieldset>
-            <fieldset className="min-w-0 md:flex-[0_1_220px]">
-              <legend className="mb-2 text-[13px] leading-5 font-semibold md:mb-2.5 md:text-sm md:leading-[22px]">{t('entry:today.flag')}</legend>
-              <FlagPicker value={flag} onChange={setFlag} compact />
-            </fieldset>
-          </div>
-
           <div className="flex flex-col gap-3">
-            <label htmlFor={`${ids}-title`} className="sr-only">
+            <label htmlFor={`${ids}-title`} className="-mb-1.5 text-[13px] leading-5 font-semibold md:text-sm">
               {t('entry:today.titleLabel')}
             </label>
             <Input
@@ -223,7 +247,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
               placeholder={t('entry:today.titlePlaceholder')}
               className="h-[46px] bg-paper font-heading text-lg font-semibold md:h-12"
             />
-            <label htmlFor={`${ids}-body`} className="sr-only">
+            <label htmlFor={`${ids}-body`} className="-mb-1.5 text-[13px] leading-5 font-semibold md:text-sm">
               {t('entry:today.contentLabel')}
             </label>
             <Textarea
@@ -238,6 +262,14 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
           </div>
 
           <div className="flex flex-wrap items-start gap-2">
+            <button type="button" aria-expanded={showSub} aria-controls={`${ids}-sub`} onClick={() => setShowSub((v) => !v)} className={chipClass}>
+              {t('entry:today.icon')}
+              {sub ? <span aria-hidden="true">{sub}</span> : null}
+            </button>
+            <button type="button" aria-expanded={showFlag} aria-controls={`${ids}-flag`} onClick={() => setShowFlag((v) => !v)} className={chipClass}>
+              {t('entry:today.flag')}
+              {flag ? ` · ${flagName(flag)}` : null}
+            </button>
             <KeywordEditor keywords={keywords} onChange={setKeywords} />
             {/* Nén trên trình duyệt + tải thẳng lên kho ảnh; chờ lần lưu đầu (vừa chấm điểm) xong mới có trang để gắn. */}
             <button
@@ -245,7 +277,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
               disabled={!record || photoCount >= limits.photos.per_day_max}
               title={record ? undefined : t('entry:today.photoWait')}
               onClick={() => photoInput.current?.click()}
-              className="press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-stroke px-3 text-[13px] font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-70 sm:h-8 sm:text-sm pointer-fine:hover:bg-card"
+              className={chipClass}
             >
               <Image className="size-4" aria-hidden="true" />
               {t('entry:today.photoButton', { n: photoCount, max: limits.photos.per_day_max })}
@@ -265,15 +297,29 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
               }}
             />
           </div>
+          <fieldset id={`${ids}-sub`} hidden={!showSub} className="min-w-0">
+            <legend className="sr-only">{t('entry:today.icon')}</legend>
+            {/* Điện thoại: một hàng cuộn ngang. Máy tính: lưới gói gọn ba hàng, cuộn dọc khi danh sách dài. */}
+            <SubIconPicker
+              value={sub}
+              onChange={setSub}
+              className="-mx-4 flex-nowrap overflow-x-auto px-4 pt-0.5 pb-1.5 md:mx-0 md:max-h-[154px] md:flex-wrap md:overflow-x-visible md:overflow-y-auto md:px-0.5"
+            />
+          </fieldset>
+          <fieldset id={`${ids}-flag`} hidden={!showFlag} className="min-w-0">
+            <legend className="sr-only">{t('entry:today.flag')}</legend>
+            <FlagPicker value={flag} onChange={setFlag} compact />
+          </fieldset>
           {uploads.tiles.length ? <PhotoUploader uploads={uploads} labelledBy={`${ids}-more`} /> : null}
 
           <div className="flex flex-col gap-3 border-line-soft pt-0 md:flex-row-reverse md:items-center md:justify-between md:border-t-[1.5px] md:border-dashed md:pt-[18px]">
             <Button
+              variant="outline"
               onClick={() => void autosave.flush()}
               disabled={autosave.status.kind === 'saving'}
               className="h-12 md:h-11 md:px-[22px]"
             >
-              {autosave.status.kind === 'saving' ? t('entry:saving') : t('entry:save')}
+              {autosave.status.kind === 'saving' ? t('entry:saving') : t('entry:today.saveNow')}
             </Button>
             <span className="text-center text-xs leading-[18px] text-ink-soft tabular-nums md:text-[13px] md:leading-5">
               {scoredAt ? t('entry:today.created', { time: timeIn(timeZone, scoredAt) }) : null}
@@ -285,14 +331,9 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
 
       <ConflictDialog conflict={autosave.conflict} onKeepMine={autosave.keepMine} onTakeTheirs={autosave.takeTheirs} />
 
-      <MonthStrip
-        today={today}
-        iconSetId={iconSetId}
-        todayScore={score}
-        todaySub={sub}
-        recent={recent}
-        todayCellRef={todayCell}
-      />
+      <LastYearCard today={today} />
+      {/* Chỉ ngày đầu tiên, sau khi đã có trang để xem lại. */}
+      {record && recent?.last === null ? <FirstVisitGuide /> : null}
     </div>
   )
 }

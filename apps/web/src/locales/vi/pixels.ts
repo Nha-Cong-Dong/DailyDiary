@@ -1,7 +1,7 @@
 // Bản dịch tiếng Việt, nhóm "pixels" (nguồn chuẩn: khóa ở đây quyết định khóa của mọi ngôn ngữ khác).
 export default {
-  title: 'Year in Pixels',
-  loading: 'Đang tải Year in Pixels…',
+  title: 'Cả năm',
+  loading: 'Đang mở trang Cả năm…',
   error: 'Không tải được dữ liệu cả năm. Thử tải lại trang.',
   subtitleJoined: 'Bạn bắt đầu dùng Jotly từ {{day}}/{{month}}/{{year}}.',
   subtitleDefault: 'Mỗi ô là một ngày, mỗi màu là một mức điểm.',
@@ -106,7 +106,7 @@ export default {
   empty: {
     subtitle: 'Năm của bạn bắt đầu từ hôm nay.',
     heading: 'Tô ô đầu tiên của năm',
-    body: 'Ô đang nhấp nháy là hôm nay. Mỗi ngày chấm điểm sẽ tô màu một ô, cuối năm thành cả một bức tranh.',
+    body: 'Ô màu đào là hôm nay. Mỗi ngày chấm điểm sẽ tô màu một ô, cuối năm thành cả một bức tranh.',
     cta: 'Chấm điểm hôm nay',
   },
 } as const

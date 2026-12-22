@@ -27,7 +27,8 @@ describe('Chi tiết một ngày', () => {
     expect(screen.getAllByText(/ghi đúng ngày/).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'Chia sẻ' })).toBeEnabled()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Xóa nhật ký ngày này' }))
+    // Máy tính và điện thoại cùng có nút "Xóa trang này" (CSS ẩn một nút; jsdom thấy cả hai).
+    fireEvent.click(screen.getAllByRole('button', { name: 'Xóa trang này' })[0])
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(await screen.findByText(/Đã chuyển trang ngày 18\/10 vào thùng rác/)).toBeInTheDocument()
     expect(screen.getByText(/Đã xóa trang này. Khôi phục được tới/)).toBeInTheDocument()

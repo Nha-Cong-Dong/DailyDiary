@@ -81,12 +81,10 @@ export function TimelineEmpty({ data, today }: { data: MonthTimeline; today: num
                 key={d.day}
                 className={cn(
                   'flex h-11 justify-center rounded-[10px] pt-1 text-[11px] leading-3 nums',
-                  // Hôm nay: nền đào tĩnh (mốc "bây giờ"); ngày đã qua trước khi dùng: không viền; chưa tới: viền nhạt.
+                  // Hôm nay: nền đào tĩnh (mốc "bây giờ"); các ngày khác không bấm được nên không viền.
                   d.day === today
                     ? 'border-2 border-stroke bg-peach font-bold text-on-accent'
-                    : d.day < today
-                      ? 'font-medium text-ink-faint'
-                      : 'border border-line-soft font-medium text-ink-soft',
+                    : 'font-medium text-ink-faint',
                 )}
               >
                 {d.day}

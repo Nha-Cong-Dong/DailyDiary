@@ -58,6 +58,8 @@ export class ApiError extends Error {
  */
 function localizedMessage(code: string, original: string | null): string {
   if (original === null) return t('errors:generic')
+  // Câu 422 của máy chủ kèm tên trường kỹ thuật ("…: code"): người dùng chỉ cần câu chung.
+  if (code === 'VALIDATION_ERROR') return t('errors:api.VALIDATION_ERROR' as 'errors:generic')
   if (currentLang() === 'vi') return original
   const key = `errors:api.${code}`
   if (!i18next.exists(key)) return original

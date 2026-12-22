@@ -17,6 +17,7 @@ import { AccountDeletedDialog, DeleteAccountDialog, DeleteDataDialog } from './c
 import { IconSetPicker } from './components/IconSetPicker'
 import { StorageUsage } from './components/StorageUsage'
 import { CustomFlagColors } from './components/CustomFlagColors'
+import { ReminderField } from './components/ReminderField'
 import { TimeZoneField } from './components/TimeZoneField'
 import { useDataSummary, useDeleteAccount, useWipeJournal } from './useJournalData'
 
@@ -274,6 +275,9 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
             }}
           />
         </div>
+        <div className="max-sm:px-4 max-sm:pt-3.5 max-sm:pb-4">
+          <ReminderField value={profile.reminderHour} onChange={(h) => save.mutate({ reminder_hour: h })} />
+        </div>
         <StorageUsage />
       </Section>
 
@@ -322,6 +326,23 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
               {t('profile:settings.allPrivate')}
             </p>
           )}
+        </div>
+      </Section>
+
+      <Section id={`${ids}-letters`} title={t('profile:settings.letters')} delay={0.17}>
+        <Link to="/profile/letters" className={cn(phoneRow, 'sm:hidden')}>
+          <Mail className="size-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1 font-semibold">{t('profile:settings.letters')}</span>
+          <ChevronRight className="size-[18px] shrink-0 text-ink-soft" aria-hidden="true" />
+        </Link>
+        <div className="max-sm:hidden">
+          <Row title={t('profile:settings.letters')} hint={t('profile:settings.lettersHint')}>
+            <Button asChild variant="secondary" size="sm" className="h-10">
+              <Link to="/profile/letters">
+                <Mail aria-hidden="true" /> {t('profile:settings.openLetters')}
+              </Link>
+            </Button>
+          </Row>
         </div>
       </Section>
 
@@ -425,9 +446,7 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
       </p>
 
       <footer className="flex flex-wrap gap-x-5 gap-y-2 px-1 text-sm leading-[22px] text-ink-soft max-sm:mt-2 max-sm:justify-center max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:text-label max-sm:leading-[18px] max-sm:font-normal">
-        <a href="#" className="link-underline">
-          {t('profile:settings.terms')}
-        </a>
+        {/* Link Điều khoản sử dụng thêm lại khi có nội dung thật (MVP Bước 14). */}
         <Link to="/privacy" className="link-underline">
           {t('profile:settings.privacy')}
         </Link>
