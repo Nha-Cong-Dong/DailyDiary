@@ -3,7 +3,7 @@
 |                 |                                                                                      |
 | --------------- | ------------------------------------------------------------------------------------ |
 | **Vai trò**     | Bối cảnh, lộ trình, kiếm tiền, rủi ro, ý tưởng và nhật ký quyết định. Hệ thống **đang chạy** mô tả ở [`Project_Specs.md`](Project_Specs.md) |
-| **Cập nhật**    | 30/10/2026                                                  |
+| **Cập nhật**    | 22/12/2026 |
 
 ## 1. Bối cảnh
 
@@ -20,7 +20,7 @@ Người viết nhật ký (giấy hoặc số), người thích trang trí sổ
 học sinh sinh viên, người thích du lịch, cha mẹ ghi lại quá trình con lớn, người đang trải qua thay đổi lớn; cặp đôi,
 nhóm bạn, gia đình. Từ 16 tuổi.
 
-**Giai đoạn 1 (đang xây, ADR 0007):** cặp đôi và nhóm bạn nhỏ dùng **sổ chung 1–1** — mỗi cặp một cuốn, mỗi người
+**Giai đoạn 1 (đã xây, ADR 0007):** cặp đôi và nhóm bạn nhỏ dùng **sổ chung 1–1** — mỗi cặp một cuốn, mỗi người
 tối đa một mục mỗi ngày, chuỗi ấm để hai người cùng giữ thói quen. **Giai đoạn sau:** nhóm và tổ chức (M3), với
 lớp an toàn riêng cho người dùng 16–17 tuổi.
 
@@ -43,12 +43,14 @@ múi giờ, tự động lưu, tải ảnh.
 
 ### 2.2. Giai đoạn 2 — hoàn thiện, tăng giữ chân
 
-- PWA, nhắc viết nhật ký (thông báo đẩy, email dự phòng).
+- Nhắc viết qua email ✅ 21/12/2026 (ADR 0008: giờ tự chọn, thưa dần khi lâu không mở, báo thư tới ngày mở); PWA và
+  thông báo đẩy chưa làm.
+- Người mới ✅ 22/12/2026: hướng dẫn từng bước ở màn Hôm nay, 7 ngày qua + chuỗi, lời chào khi quay lại.
 - Cá nhân hóa: chủ đề, theme, bộ biểu tượng mới; xác định phần **miễn phí vĩnh viễn** và phần trả phí mới.
 - "Ngày này năm trước" ✅ 22/11/2026 (thẻ ở màn Dòng thời gian) và thư gửi tương lai ✅ 22/11/2026 (mục Hồ sơ,
   tối đa 1 thư/ngày, mở đúng hẹn); còn lại của mục này: tiến trình/mục tiêu với so sánh trước – sau.
 - Đăng nhập Facebook; đánh giá lại trọng tâm nền tảng theo dữ liệu thiết bị.
-- **Bạn bè và sổ chung 1–1** (ADR 0007, [`Social_Plan.md`](Social_Plan.md)) ✅ code xong 23/11/2026, chưa phát hành:
+- **Bạn bè và sổ chung 1–1** (ADR 0007, [`Social_Plan.md`](Social_Plan.md)) ✅ code xong 23/11/2026, merge 22/12/2026:
   mỗi cặp một cuốn sổ chung đang hoạt động, mỗi người tối đa một mục mỗi ngày, cùng viết hoặc luân phiên, chuỗi và
   badge đồng bộ. Nhật ký cá nhân vẫn riêng tư. Trần `beta`/`free`: 20 bạn, 10 sổ — **điểm kiếm tiền đầu tiên** của
   tính năng.
@@ -183,3 +185,6 @@ Hướng chọn: web + PWA ở giai đoạn 1–2 → mobile khi đã chứng mi
 | 30/10/2026 | OAuth Google In production (thương hiệu đã xác minh); **chốt bản 1.0**, việc còn lại gom vào `Backlog.md` | Bước 14–15 |
 | 12/11/2026 | **Mở rộng sang nhiều người**: bạn bè + **sổ chung 1–1** + chuỗi ấm; M1 trước, nhóm (M3) để sau; tìm bạn bằng mã bạn (không theo email); trần `beta`/`free` 20 bạn / 10 sổ — điểm kiếm tiền đầu tiên; ADR 0007 thay một phần ADR 0005 | ADR 0007, `Social_Plan.md` |
 | 21–23/11/2026 | Thành bạn không tự sinh sổ (cần lời mời); hiện lần hoạt động; chế độ luân phiên (tùy chọn); "Ngày này năm trước" và thư gửi tương lai; hủy kết bạn; tối đa 2 sổ mỗi cặp | ADR 0007 (hiệu đính), `Social_Plan.md` |
+| 21/12/2026 | Nhắc viết qua **email** theo giờ người dùng chọn, chưa làm thông báo đẩy; đã đăng nhập thì `/` mở thẳng `/today` | ADR 0008, UX audit |
+| 22/12/2026 | Nhắc thưa dần rồi dừng khi lâu không mở; con dấu đóng tại chỗ; hướng dẫn từng bước cho người mới; bấm logo về trang giới thiệu | ADR 0008 (bổ sung), PR #21–#23 |
+| 22/12/2026 | Logo mới **Mầm chữ J** thay cuốn sổ, chọn từ năm mẫu | PR #24 |

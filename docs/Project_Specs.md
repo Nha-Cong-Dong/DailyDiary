@@ -3,8 +3,8 @@
 |                |                                                                                                                                                                                                               |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Phiên bản**  | 1.0 — mô tả hệ thống **hiện tại**                                                                                                                                                                             |
-| **Cập nhật**   | 27/11/2026 |
-| **Trạng thái** | Bản 1.0 (30/10/2026) chạy production tại `https://jotly.io.vn`. Bạn bè, sổ chung, thư gửi tương lai, "Ngày này năm trước" đã code trên nhánh `feat/social-journal`, **chưa phát hành**. Việc chưa làm: [`Backlog.md`](Backlog.md) |
+| **Cập nhật**   | 22/12/2026 |
+| **Trạng thái** | Bản 1.0 (30/10/2026) chạy production tại `https://jotly.io.vn`. Bạn bè, sổ chung, thư gửi tương lai, "Ngày này năm trước", nhắc viết qua email đã merge vào `main` 22/12/2026 (PR #21–#23); phần nào đã lên production: mục 5.7. Việc chưa làm: [`Backlog.md`](Backlog.md) |
 | **Liên quan**  | Bối cảnh, lộ trình, kiếm tiền: [`Roadmap.md`](Roadmap.md) · Tiến độ: [`MVP_Plan.md`](MVP_Plan.md) · Cây dự án: [`Project_Structure.md`](Project_Structure.md) · Quyết định kiến trúc: [`adr/`](adr/README.md) |
 
 **Nguồn sự thật:** giới hạn số → [`shared/limits.json`](../shared/limits.json) (cấp `beta`); API →
@@ -22,7 +22,7 @@
 
 **Jotly** (tên mã DailyDiary) — nhật ký cá nhân trên web, tiếng Việt: mỗi ngày một trang, chấm điểm tâm trạng 1–5 bằng
 biểu tượng, thêm chữ, từ khóa, ảnh; nhìn lại qua dòng thời gian, lịch tháng, Year in Pixels; chia sẻ từng trang qua
-link chỉ xem; và (chưa phát hành) **sổ chung 1–1 với bạn bè** để hai người cùng ghi chép mỗi ngày. Đăng nhập Google.
+link chỉ xem; và **sổ chung 1–1 với bạn bè** để hai người cùng ghi chép mỗi ngày. Đăng nhập Google.
 Người dùng từ 16 tuổi.
 
 |         |                                                                        |
@@ -43,10 +43,10 @@ Người dùng từ 16 tuổi.
 - Đăng nhập Google; chia sẻ một trang qua link chỉ xem (ADR 0005).
 - Thùng rác, xóa toàn bộ dữ liệu, xóa tài khoản, góp ý, chính sách quyền riêng tư.
 - Vận hành: hạn mức dung lượng, rate limit, tác vụ dọn dẹp, sao lưu/khôi phục.
-- **Bạn bè và sổ chung 1–1** (ADR 0007, chưa phát hành): kết bạn bằng mã bạn, mỗi cặp một sổ chung đang hoạt động,
+- **Bạn bè và sổ chung 1–1** (ADR 0007): kết bạn bằng mã bạn, mỗi cặp một sổ chung đang hoạt động,
   mỗi người tối đa một mục mỗi ngày, chế độ cùng viết hoặc luân phiên, chuỗi và badge đồng bộ. **Nhật ký cá nhân
   không đổi**: không ai đọc được `entries` của người khác. Kế hoạch đầy đủ: [`Social_Plan.md`](Social_Plan.md).
-- **Ngày này năm trước** (Dòng thời gian và Hôm nay) và **thư gửi tương lai** (chưa phát hành).
+- **Ngày này năm trước** (Dòng thời gian và Hôm nay) và **thư gửi tương lai**.
 - **Nhắc viết qua email** (ADR 0008): giờ địa phương người dùng chọn, chỉ khi hôm đó chưa ghi, tối đa một thư/ngày; lâu không
   mở Jotly thì nhắc thưa dần (ngày 0–3, 7, 14, 30) rồi dừng.
 
@@ -71,6 +71,7 @@ Người dùng từ 16 tuổi.
 | `/login`                                                 | Đăng nhập Google (+ "Đăng nhập thử" khi chạy dev)                                       | Không     |
 | `/privacy`                                               | Chính sách quyền riêng tư                                                               | Không     |
 | `/s/:token`                                              | Trang chia sẻ công khai                                                                 | Không     |
+| `/r/:token` | Tắt nhắc viết từ link trong email (ADR 0008) | Không |
 | `/onboarding`                                            | 3 bước lần đầu: tên → bộ biểu tượng → múi giờ + nhắc viết                               | Có        |
 | `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua, ngày này năm trước, hướng dẫn từng bước cho người mới (xem lại từ Hồ sơ) | Có        |
 | `/day/:date` · `/day/:date/edit` · `/day/:date/backfill` | Xem một ngày · Sửa trang cũ · Ghi bù                                                    | Có        |
@@ -78,7 +79,7 @@ Người dùng từ 16 tuổi.
 | `/pixels`                                                | Year in Pixels                                                                          | Có        |
 | `/search`                                                | Tìm kiếm                                                                                | Có        |
 | `/profile` · `/profile/shares` · `/profile/letters` · `/profile/trash` | Hồ sơ & cài đặt · Trang đang chia sẻ · Thư gửi tương lai · Thùng rác | Có |
-| `/social` | Mã bạn, bạn bè, lời mời, sổ chung (mở một cuốn sổ ngay trong màn này; chưa phát hành) | Có |
+| `/social` | Mã bạn, bạn bè, lời mời, sổ chung (mở một cuốn sổ ngay trong màn này) | Có |
 | `*`                                                      | 404 (khung app hoặc khung công khai tùy trạng thái đăng nhập)                           | –         |
 
 ### F-01. Viết nhật ký
@@ -169,8 +170,7 @@ email người gửi, Reply-To = người gửi; form ghi rõ). Gửi thư lỗi
 
 ### F-11. Bạn bè và sổ chung
 
-Đã code (giai đoạn 1 và 2), chưa phát hành (ADR 0007). Kế hoạch: [`Social_Plan.md`](Social_Plan.md). Lỗi đã biết:
-[`Backlog.md`](Backlog.md) mục 6.
+Giai đoạn 1 và 2 của ADR 0007. Kế hoạch: [`Social_Plan.md`](Social_Plan.md).
 
 **Bạn bè**
 
@@ -213,8 +213,6 @@ email người gửi, Reply-To = người gửi; form ghi rõ). Gửi thư lỗi
 
 ### F-12. Ngày này năm trước, thư gửi tương lai
 
-Đã code, chưa phát hành.
-
 - **Ngày này năm trước:** thẻ ở Dòng thời gian, chỉ hiện khi có trang đúng ngày này năm ngoái (29/2 → 28/2); mở sang
   trang ngày đó.
 - **Thư gửi tương lai** (`/profile/letters`): chỉ chữ (độ dài tối đa như nội dung nhật ký), hẹn mở sau hôm nay, **tối
@@ -236,7 +234,7 @@ email người gửi, Reply-To = người gửi; form ghi rõ). Gửi thư lỗi
 | Ảnh        | Kho riêng tư; khóa bắt đầu `user_id/`; link xem 1 giờ, link tải lên 5 phút                                                                                                                                                   |
 | Log        | Mã người dùng nội bộ, phương thức, đường dẫn (bỏ query, che token chia sẻ), mã trạng thái, thời gian. **Không**: tiêu đề, nội dung, từ khóa, ảnh, IP, user agent, body. Giữ 14–30 ngày                                       |
 | Quyền DB   | User API/tác vụ chỉ `readWrite@dailydiary` (không sửa validator); migration bằng user riêng `dbAdmin` + `readWrite`                                                                                                          |
-| Bí mật     | Chỉ trong `apps/api/.env.prod` trên máy chạy API, GitHub Secrets, hoặc `.env` bị `.gitignore`; production từ chối khởi động khi thiếu `SESSION_SECRET` hoặc bật `DEV_LOGIN`; `/docs` tắt ở production                                       |
+| Bí mật     | Chỉ trong `apps/api/.env.prod` trên máy chạy API, GitHub Secrets, hoặc `.env` bị `.gitignore`; production từ chối khởi động khi thiếu `SESSION_SECRET` hoặc bật `DEV_LOGIN`; `/docs`, `/redoc`, `/openapi.json` tắt ở production                                       |
 | Pháp lý    | `/privacy` liệt kê dữ liệu, cookie, log, nhà cung cấp, thời gian lưu, quyền người dùng — đúng với code. **Chưa rà soát pháp lý** (gồm chuyển dữ liệu ra nước ngoài: Singapore, Canada) — bắt buộc trước khi ra mắt công khai |
 | Xã hội     | Bạn bè và sổ chung 1–1 (ADR 0007): nhật ký cá nhân **không ai** trong sổ thấy; bạn chỉ thấy mục **bạn gửi vào sổ chung** và mục của người kia **khi sổ còn active**; kết thúc sổ = mất quyền xem của bên kia (không xóa dữ liệu của mình); tìm bạn bằng **mã bạn** (xoay được), **không** tìm theo email; mã bạn và nội dung mục chung không ghi log; rà soát pháp lý (chuyển dữ liệu xuyên biên) phải xong **trước khi mở rộng ra ngoài nhóm beta** |
 
@@ -292,13 +290,16 @@ Trần chống lạm dụng (`shared/limits.json`). Vượt → 429 + `Retry-Aft
 ### 4.5. Dung lượng
 
 - 500 MB/người (cấp `beta`); cảnh báo từ 80% ở Hồ sơ và ô tải ảnh; hết thì chặn tải ảnh (`STORAGE_QUOTA`).
-- Tính ảnh chính + ảnh nhỏ của mọi trang, kể cả thùng rác; không tính ảnh đại diện. Ảnh sổ chung **chưa** được tính.
+- Tính ảnh chính + ảnh nhỏ của mọi trang, kể cả thùng rác, và ảnh trong sổ chung; không tính ảnh đại diện.
 - Gói hạ tầng hiện tại: Atlas M0 512 MB, R2 10 GB miễn phí, B2 10 GB miễn phí — theo dõi hằng tuần.
 
 ### 4.6. Tương thích
 
 Chrome, Edge, Firefox, Safari bản mới trên máy tính; trình duyệt điện thoại từ 360 px. Font: Commissioner biến thiên
 (toàn bộ giao diện, tiêu đề dùng trục FLAR), Young Serif (chỉ chữ "Jotly" trong logo).
+
+**Logo** (từ 22/12/2026): mầm cây chữ J, thân mực, lá đào và lá sage (`components/layout/Logo.tsx`). Favicon và biểu
+tượng app đặt trên nền oải hương (`apps/web/public/`).
 
 ### 4.7. Theo dõi và đo lường — tạm gỡ
 
@@ -361,7 +362,7 @@ khung ban đầu: [`Project_Structure.md`](Project_Structure.md) (nguồn duy nh
 - Không transaction nhiều document; xóa tài khoản viết theo thứ tự, chạy lại được.
 - Validator `$jsonSchema` kiểm tra cấu trúc; giới hạn độ dài/số lượng kiểm tra ở backend theo `limits.json`.
 - Migration `python -m app.db.migrate`: chỉ tiến, chạy lại an toàn, lịch sử trong `_migrations` — code có **0001–0016**;
-  production mới chạy 0001–0009 (0010–0016 phải chạy trước khi merge nhánh xã hội).
+  **production mới chạy 0001–0009** (log `backup_db` 22/12/2026), tiếp theo là 0010–0016: [`Backlog.md`](Backlog.md) mục 1.
 
 ```
 users
@@ -443,7 +444,7 @@ Request ghi có cookie phiên phải kèm `Origin` hợp lệ + `X-CSRF-Token`. 
 |           | GET                | `/auth/google/callback`                        | Tạo/cập nhật người dùng, đặt cookie phiên                               |
 |           | POST               | `/auth/logout`                                 | Hủy phiên                                                               |
 |           | POST               | `/auth/dev-login`                              | Chỉ local/test khi `DEV_LOGIN`, không có trong OpenAPI                  |
-| Hồ sơ     | GET / PATCH        | `/me`                                          | Lấy / sửa tên, ảnh đại diện, múi giờ, bộ biểu tượng, màu cờ, onboarding |
+| Hồ sơ     | GET / PATCH        | `/me`                                          | Lấy / sửa tên, ảnh đại diện, múi giờ, bộ biểu tượng, màu cờ, giờ nhắc viết, onboarding |
 |           | POST               | `/me/avatar/upload-url`                        | Presigned URL ảnh đại diện                                              |
 |           | GET                | `/me/data-summary`                             | Số trang/ảnh/link; dung lượng đã dùng, hạn mức, ngưỡng cảnh báo         |
 |           | DELETE             | `/me`                                          | Xóa tài khoản `{confirm_email}`                                         |
@@ -481,6 +482,7 @@ Request ghi có cookie phiên phải kèm `Origin` hợp lệ + `X-CSRF-Token`. 
 |           | PATCH              | `/journals/{id}/photos/order`                  | Sắp xếp ảnh                                                             |
 | Thư       | GET / POST         | `/letters`                                     | Danh sách (thư niêm phong không trả nội dung) · viết thư                |
 |           | DELETE             | `/letters/{id}`                                | Xóa thư                                                                 |
+| Nhắc viết | POST | `/public/reminders/{token}/off` | Tắt nhắc viết từ email, không cần đăng nhập (ADR 0008) |
 | Góp ý     | POST               | `/feedback`                                    | Lưu rồi gửi email trong nền                                             |
 
 ### 5.6. Luồng chính
@@ -508,6 +510,8 @@ tại, magic bytes WebP/JPEG, dung lượng, thêm vào `photos` bằng khóa l�
 
 - **Triển khai:** merge vào `main` qua PR (CI phải xanh) → build lại API trên máy chạy production
   (`docker compose -f docker-compose.prod.yml up -d --build`) và build web rồi tải `dist` lên Pages. Chưa tự động.
+- **Đang chạy trên production (kiểm tra từ bên ngoài 22/12/2026):** API đã có bạn bè, sổ chung, thư và link tắt nhắc viết; web
+  là bản cũ hơn, có `/social` và `/profile/letters` nhưng chưa có `/r/:token`, hướng dẫn cho người mới, biểu tượng app.
 - **Migration:** chạy **tay** bằng user `jotly_migrate` *trước* khi merge code cần nó; container không chạy migration.
 - **Cấu hình:** danh sách biến và giải thích — `apps/api/.env.example`, `apps/web/.env.example`; khóa production ở
   `apps/api/.env.prod` (máy chạy API) và GitHub Secrets. Các bước dựng từ đầu, việc định kỳ, sự cố: [`Deploy.md`](Deploy.md).

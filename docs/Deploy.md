@@ -3,7 +3,7 @@
 |                 |                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------- |
 | **Mục đích**    | Cách hạ tầng production đang được dựng, cách dựng lại từ đầu, và việc làm định kỳ        |
-| **Cập nhật**    | 30/10/2026                                                                               |
+| **Cập nhật**    | 22/12/2026 |
 | **Liên quan**   | Đặc tả mục 5.2 (hạ tầng), 5.7 (môi trường), 6 (vận hành) · `docker-compose.prod.yml` · `.github/workflows/jobs.yml` · Việc chưa làm: [`Backlog.md`](Backlog.md) |
 
 > [!IMPORTANT]
@@ -57,8 +57,8 @@ Bản ghi DNS không cần tạo tay: `api` do tunnel tạo (mục 6), `jotly.io
 
 ## 2. MongoDB Atlas
 
-Cluster **Atlas M0, Singapore, `cluster0.auszmkf`**, DB `dailydiary`, tạo ngày 21/10/2026; đã chạy đủ migration
-0001–0009. Hai user:
+Cluster **Atlas M0, Singapore, `cluster0.auszmkf`**, DB `dailydiary`, tạo ngày 21/10/2026; đã chạy migration
+0001–0009 (kiểm tra 22/12/2026); tiếp theo là 0010–0016. Hai user:
 
 | User | Dùng cho | Quyền cần có |
 | --- | --- | --- |
@@ -233,11 +233,11 @@ Không có `404.html` nên Pages phục vụ `index.html` cho mọi đường d�
    ```
    In `Đã dọn xong N tài khoản.` thì chuỗi đúng; nếu GitHub vẫn lỗi `OperationFailure`, secret `MONGODB_URI` khác chuỗi này.
 3. **Actions → Jobs → Run workflow** → nhánh `main`, ô Tác vụ chọn lần lượt `purge_accounts`, `backup_db`,
-   `backup_photos`, `purge_trash`. Mỗi lần phải xanh; vào B2 thấy file `db/YYYY/MM/DD/dailydiary-….tar.gz` và
+   `backup_photos`, `purge_trash`, `send_reminders`. Mỗi lần phải xanh; vào B2 thấy file `db/YYYY/MM/DD/dailydiary-….tar.gz` và
    `state/backup_photos.json`. Chọn tác vụ cụ thể thì chạy ngay, không xét hạn.
 
 **Lịch:** cron đặt mỗi giờ (phút 17), nhưng GitHub chạy thưa và lệch giờ thất thường (có ngày 4–8 tiếng mới chạy một
-lần). Vì vậy mỗi lần chạy (`auto`) làm đủ 4 tác vụ: `purge_accounts`, `purge_trash` luôn chạy; `backup_db --if-due`,
+lần). Vì vậy mỗi lần chạy (`auto`) làm đủ 5 tác vụ: `purge_accounts`, `purge_trash`, `send_reminders` (email nhắc viết, ADR 0008) luôn chạy; `backup_db --if-due`,
 `backup_photos --if-due` chỉ sao lưu khi lần gần nhất trong kho đã cũ hơn chu kỳ (`BACKUP_DB_INTERVAL_HOURS` = 8,
 `BACKUP_PHOTOS_INTERVAL_HOURS` = 24, cho phép sớm 30 phút), nếu chưa thì in "chưa đến hạn". Mốc lấy từ chính kho sao
 lưu (tên bản DB mới nhất; `state/backup_photos.json` cho ảnh), nên lỡ một lượt thì lượt kế tiếp bù ngay. Repo công khai:
@@ -251,7 +251,7 @@ không có commit 60 ngày thì GitHub tắt lịch — bật lại ở tab Acti
 - Header: `https://jotly.io.vn` và `https://api.jotly.io.vn/health` có `strict-transport-security`, `x-frame-options: DENY`,
   `x-content-type-options: nosniff`.
 - `https://www.jotly.io.vn/…` và `http://…` chuyển 301 về `https://jotly.io.vn/…`.
-- `https://api.jotly.io.vn/docs`, `/redoc` trả 404.
+- `https://api.jotly.io.vn/docs`, `/redoc`, `/openapi.json` trả 404.
 - Hiệu năng: <https://pagespeed.web.dev/> với `https://jotly.io.vn` (mobile).
 
 ## 10. Sao lưu chính thức và thử khôi phục

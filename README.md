@@ -37,6 +37,11 @@ lịch tháng và Year in Pixels.
 | Year in Pixels | Cả năm trên một màn hình, mỗi ngày một ô màu theo điểm hoặc theo cờ. |
 | Tìm kiếm | Theo từ khóa, tiêu đề, nội dung (không phân biệt dấu); lọc theo điểm, khoảng thời gian, có ảnh. |
 | Chia sẻ một trang | Link chỉ xem, tự chọn phần được hiện, tắt bất cứ lúc nào. |
+| Bạn bè và sổ chung | Kết bạn bằng mã, mỗi cặp một sổ chung, cùng viết hoặc luân phiên, giữ chuỗi ngày. Nhật ký cá nhân vẫn riêng tư. |
+| Thư gửi tương lai và Ngày này năm trước | Viết thư hẹn ngày mở; xem lại trang đúng ngày này năm ngoái. |
+| Nhắc viết qua email | Giờ tự chọn, chỉ gửi khi hôm đó chưa ghi, tắt một chạm từ trong thư. |
+| Hướng dẫn cho người mới | Từng bước trên màn Hôm nay, xem lại được từ Hồ sơ. |
+| Tiếng Việt và tiếng Anh | Đổi ngôn ngữ giao diện bất cứ lúc nào. |
 | Xóa và quyền riêng tư | Thùng rác 30 ngày, xóa toàn bộ dữ liệu, xóa tài khoản; chính sách quyền riêng tư tại `/privacy`. |
 | Điện thoại và giao diện tối | Bố cục riêng cho màn hình từ 360 px, chế độ sáng và tối. |
 | Vận hành | Hạn mức dung lượng ảnh, giới hạn tần suất, tác vụ dọn dẹp, sao lưu và khôi phục cơ sở dữ liệu và ảnh. |
@@ -166,6 +171,7 @@ bước 2 và bước 3.
 | --- | --- | --- |
 | `purge_accounts` | mỗi lần lịch chạy | Dọn hẳn tài khoản đã yêu cầu xóa (DB và ảnh), gửi email xác nhận |
 | `purge_trash` | mỗi lần lịch chạy | Xóa vĩnh viễn trang quá 30 ngày trong thùng rác, kèm ảnh |
+| `send_reminders` | mỗi lần lịch chạy | Email nhắc viết theo giờ người dùng chọn, báo thư gửi tương lai tới ngày mở |
 | `backup_db [--if-due]` | 8 giờ một lần | Sao lưu MongoDB thành `.tar.gz` lên kho sao lưu, giữ `BACKUP_KEEP` bản |
 | `backup_photos [--if-due]` | 24 giờ một lần | Chép tăng dần ảnh sang kho sao lưu; bản sao của ảnh đã xóa giữ tối đa 7 ngày |
 | `restore_db --target <db> [--key …] [--force]` | khi cần | Khôi phục vào DB khác; từ chối DB đang chạy |
@@ -219,6 +225,7 @@ Cây đầy đủ và quy ước đặt file: [`docs/Project_Structure.md`](docs
 | [`docs/Backlog.md`](docs/Backlog.md) | Việc chưa làm sau bản 1.0 |
 | [`docs/Deploy.md`](docs/Deploy.md) | Triển khai production, việc định kỳ, sự cố thường gặp |
 | [`docs/Roadmap.md`](docs/Roadmap.md) | Định hướng: bối cảnh, lộ trình, kiếm tiền, rủi ro, nhật ký quyết định |
+| [`docs/Social_Plan.md`](docs/Social_Plan.md) | Kế hoạch bạn bè, sổ chung (ADR 0007) |
 | [`docs/MVP_Plan.md`](docs/MVP_Plan.md) | Kế hoạch theo bước và kết quả từng bước |
 | [`docs/Project_Structure.md`](docs/Project_Structure.md) | Cây thư mục chuẩn và lịch sử thay đổi |
 | [`docs/adr/`](docs/adr/README.md) | Quyết định kiến trúc |
