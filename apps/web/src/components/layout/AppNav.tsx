@@ -108,7 +108,7 @@ export function AppHeader() {
   )
 }
 
-/** Thanh tab dưới cho điện thoại (dưới 768 px): bốn màn chính. */
+/** Thanh tab dưới cho điện thoại (dưới 768 px): năm màn chính, mỗi mục một ô bấm viền nhạt; ô đang mở viền mực, bóng 2px. */
 export function BottomTabs() {
   const t = useT()
   const forced = useActiveSection()
@@ -118,11 +118,11 @@ export function BottomTabs() {
     <nav
       aria-label={t('components:nav.tabs')}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 border-t-[1.5px] border-stroke bg-card px-2 pt-1.5 pb-[max(14px,env(safe-area-inset-bottom))] md:hidden',
+        'fixed inset-x-0 bottom-0 z-40 border-t-[1.5px] border-stroke bg-card px-2.5 pt-2 pb-[max(14px,env(safe-area-inset-bottom))] md:hidden',
         phoneChrome === 'none' && 'invisible',
       )}
     >
-      <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
+      <ul className="mx-auto grid max-w-md grid-cols-5 gap-1.5">
         {tabs.map((item) => (
           <li key={item.to}>
             <NavLink
@@ -130,25 +130,16 @@ export function BottomTabs() {
               data-tour={'tour' in item ? item.tour : undefined}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-12 flex-col items-center gap-[3px] rounded-md pt-1 text-[11px] leading-[14px] transition-transform duration-150 ease-out active:scale-[.97] motion-reduce:active:scale-100',
-                  isActive || forced === item.to ? 'font-semibold text-ink' : 'font-medium text-ink-soft',
+                  'flex min-h-[52px] flex-col items-center justify-center gap-[3px] rounded-[12px] border-[1.5px] text-[12px] leading-4 whitespace-nowrap transition-[scale] duration-150 ease-out active:scale-[.97] motion-reduce:active:scale-100',
+                  isActive || forced === item.to
+                    ? 'border-stroke bg-secondary font-semibold text-ink shadow-[2px_2px_0_var(--ink-shadow)]'
+                    : 'border-line-soft font-medium text-ink-soft',
                   focusRing,
                 )
               }
             >
-              {({ isActive }) => (
-                <>
-                  <span
-                    className={cn(
-                      'inline-flex h-8 w-[52px] items-center justify-center rounded-full border-[1.5px]',
-                      isActive || forced === item.to ? 'border-stroke bg-secondary shadow-[2px_2px_0_var(--ink-shadow)]' : 'border-transparent',
-                    )}
-                  >
-                    <item.icon className="size-5" aria-hidden="true" />
-                  </span>
-                  {t(item.short)}
-                </>
-              )}
+              <item.icon className="size-5" aria-hidden="true" />
+              {t(item.short)}
             </NavLink>
           </li>
         ))}
