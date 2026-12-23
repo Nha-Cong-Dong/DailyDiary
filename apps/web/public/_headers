@@ -17,9 +17,8 @@
 /sw.js
   Cache-Control: no-cache
 
-# File build có mã băm trong tên: cache lâu dài.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+# /assets/* cố ý không đặt cache dài: ngay lúc đăng bản mới, Pages có thể trả nhầm nội dung cho file chưa tới, và cache dài
+# giữ luôn bản sai (sự cố 24/12/2026). Mặc định của Pages là hỏi lại bằng ETag; service worker đã giữ sẵn file trên máy.
 
 # Trang chia sẻ công khai: không gửi Referer (đường dẫn chứa token), không cho máy tìm kiếm lập chỉ mục.
 /s/*

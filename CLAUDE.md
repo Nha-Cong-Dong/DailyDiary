@@ -38,5 +38,15 @@ Cây thư mục chuẩn **duy nhất**: `docs/Project_Structure.md`. Mọi việ
   (CI báo lỗi nếu lệch).
 - Không cài CLI `shadcn` vào dự án và không chạy `npm audit fix --force`; thêm component bằng `npx shadcn@4.22.0 add <tên>`.
 
+## Version control
+Trên GitHub chỉ có ba nhánh lâu dài, không xóa: `develop` (gom việc của phiên đang làm), `main` (bản đã ổn), `release`
+(đúng bản đang chạy trên trang thật).
+- Mỗi việc một nhánh ngắn tách từ `origin/develop` (`feat/…`, `fix/…`, `docs/…`, `chore/…`), mở PR vào **`develop`**,
+  không mở thẳng vào `main`. Merge xong thì xóa nhánh đó; việc sửa tiếp tách nhánh mới, không push lên nhánh đã merge.
+- Hết phiên mà mọi thứ ổn và người dùng đồng ý thì mở một PR `develop` → `main`, merge bằng merge commit (không squash)
+  để hai nhánh không lệch lịch sử.
+- `dist` build từ `main`. Tải lên và kiểm tra trang thật xong thì đưa `release` tới đúng commit đó.
+- Sửa gấp khi trang thật hỏng: được build `dist` từ nhánh sửa, rồi đưa phần sửa qua `develop` → `main` ngay sau đó.
+
 ## Tài liệu thư viện
 - Khi viết code dùng FastAPI, PyMongo, Pydantic, Authlib, React, Vite, TanStack Query, Tailwind: luôn tra tài liệu phiên bản hiện tại qua Context7 trước khi viết.

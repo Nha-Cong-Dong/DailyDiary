@@ -116,8 +116,9 @@ Project Google Cloud `jotly-512910`, OAuth client loại **Web application** tê
 
 ## 5. Đưa code lên `main`
 
-`main` có branch protection: bắt buộc PR, CI `api`, `web`, `e2e` phải xanh, cấm force-push và xóa nhánh. Merge nhánh
-đang làm vào `main` qua PR trước khi build lại API (mục 6) hoặc web (mục 7).
+`main` có branch protection: bắt buộc PR, CI `api`, `web`, `e2e` phải xanh, cấm force-push và xóa nhánh. Việc đang
+làm vào `develop` trước; hết phiên mà ổn thì mở PR `develop` → `main`, rồi mới build lại API (mục 6) hoặc web (mục 7).
+Quy tắc các nhánh: `CLAUDE.md`, mục Version control.
 
 ## 6. API: Docker trên máy cá nhân + Cloudflare Tunnel
 
@@ -208,7 +209,9 @@ phải build và tải lên lại.
    - Điều kiện: Hostname *equals* `www.jotly.io.vn`.
    - Then: **Dynamic**, `concat("https://jotly.io.vn", http.request.uri.path)`, mã **301**, bật **Preserve query string**.
 
-Không có `404.html` nên Pages phục vụ `index.html` cho mọi đường dẫn (SPA). Header bảo mật lấy từ `apps/web/public/_headers`
+Không có `404.html` ở gốc nên Pages phục vụ `index.html` cho mọi đường dẫn (SPA); riêng `/assets/` có `404.html` để file
+thiếu trả 404 thay vì HTML. Đừng đặt cache dài cho `/assets/*` (lý do ghi trong `_headers`).
+ Header bảo mật lấy từ `apps/web/public/_headers`
 (CSP đang Report-Only). Trang `*.pages.dev` mở được nhưng không đăng nhập được (khác tên miền với API).
 
 **Service worker** (`dist/sw.js`, sinh lúc build): máy đã mở Jotly giữ khung app, nên tải `dist` lên xong vẫn thấy bản cũ
@@ -309,6 +312,7 @@ không có commit 60 ngày thì GitHub tắt lịch — bật lại ở tab Acti
 | `backup_db`/`backup_photos` lỗi `InvalidRegionError` | Secret `BACKUP_S3_REGION` sai (đúng: `ca-east-006`); bản code trước 11/2026 không tự cắt dấu cách nên secret dính dấu cách cũng gây lỗi này (mục 8.1) |
 | Sao lưu lỗi `SignatureDoesNotMatch`/`InvalidAccessKeyId` | `BACKUP_S3_ACCESS_KEY`/`BACKUP_S3_SECRET_KEY` sai hoặc khóa B2 bị thu hồi; tạo Application Key mới, nhập lại cả hai |
 | Jobs xanh nhưng lâu không có bản sao lưu mới | Đọc log nhóm `backup_db`/`backup_photos`: "chưa đến hạn" là bình thường; "Chưa cấu hình kho sao lưu" là thiếu `BACKUP_S3_BUCKET`; hoặc lịch đã bị GitHub tắt (tab Actions) |
+| "Jotly đang gặp trục trặc" ở vài trang ngay sau khi tải `dist` lên; Console báo module có MIME `text/html` | Một file trong `/assets/` bị cache nhầm nội dung: Cloudflare → Caching → Purge Cache → Purge Everything, rồi tải lại trang |
 | Đã tải `dist` lên mà vẫn thấy bản cũ | Khung app do service worker giữ; bấm "Tải lại" hoặc đóng hết tab rồi mở lại (mục 7) |
 | Web gọi `localhost:8000` | Bản build thiếu `VITE_API_URL`; build lại (mục 7.1) |
 | Workflow Jobs không tự chạy | Lịch bị tắt sau 60 ngày không commit; hoặc cron GitHub trễ |
