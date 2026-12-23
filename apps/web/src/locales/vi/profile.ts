@@ -158,7 +158,6 @@ export default {
     deleteFailed: 'Chưa xóa được tài khoản.',
     retryNote: 'Kiểm tra kết nối rồi thử lại; chưa có gì bị xóa.',
     privacy: 'Chính sách quyền riêng tư',
-    devBuild: 'Jotly · bản dev',
     editSheet: 'Sửa hồ sơ',
     cancel: 'Hủy',
     save: 'Lưu',

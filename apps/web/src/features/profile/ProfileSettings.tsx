@@ -1,6 +1,7 @@
 import { ApiError, googleLoginUrl } from '@/api/client'
 import { ArchiveRestore, ChevronRight, Compass, CircleCheck, Eraser, Link2, Lock, LogOut, Mail, MessageSquare, Trash2 } from 'lucide-react'
 import { REPLAY_TOUR } from '@/features/entry/tour'
+import { AppIcon, InstallButton } from '@/features/install/InstallButton'
 import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BottomSheet } from '@/components/diary/BottomSheet'
@@ -9,10 +10,12 @@ import { ThemePicker } from '@/components/layout/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { LANGS, type Lang, useLanguage, useT } from '@/lib/i18n'
+import { useInstallWay } from '@/lib/install'
 import { tierLimits } from '@/lib/limits'
 import { useProfile, useUpdateProfile, useUploadAvatar } from '@/lib/profile'
 import { SIGNED_OUT, useLogout } from '@/lib/session'
 import { cn } from '@/lib/utils'
+import { version } from '../../../package.json'
 import { AvatarField } from './components/AvatarField'
 import { AccountDeletedDialog, DeleteAccountDialog, DeleteDataDialog } from './components/DeleteAccountDialog'
 import { IconSetPicker } from './components/IconSetPicker'
@@ -64,6 +67,22 @@ function Section({ id, title, delay, className, children }: { id: string; title:
   )
 }
 
+/** Hàng của mục Ứng dụng, dùng cho cả điện thoại và máy tính. */
+function AppRow({ icon, title, hint, action }: { icon: ReactNode; title: string; hint: string; action: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-sm:px-4 max-sm:py-3.5">
+      <div className="flex min-w-0 flex-[1_1_180px] items-center gap-3">
+        {icon}
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h3 className="text-body font-semibold">{title}</h3>
+          <p className="text-sm leading-5 text-ink-soft">{hint}</p>
+        </div>
+      </div>
+      {action}
+    </div>
+  )
+}
+
 /** Hàng "tiêu đề + mô tả | nút" của máy tính (Góp ý, Tài khoản). */
 function Row({ title, hint, children, danger }: { title: string; hint: string; children: ReactNode; danger?: boolean }) {
   return (
@@ -102,6 +121,7 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
   const ids = useId()
   const t = useT()
   const [lang, setLang] = useLanguage()
+  const installWay = useInstallWay()
   const [name, setName] = useState(profile.displayName)
   const [saved, setSaved] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
@@ -216,26 +236,28 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
         ) : null}
       </div>
 
-      <section
-        aria-labelledby={`${ids}-guide`}
-        className="flex animate-rise flex-wrap items-center gap-x-4 gap-y-3 rounded-[18px] edge bg-lavender-soft p-4 shadow-sm sm:rounded-lg sm:px-[clamp(20px,4vw,32px)] sm:py-5 sm:shadow-md"
-        style={{ animationDelay: '0.06s' }}
-      >
-        <div className="flex min-w-0 flex-[1_1_240px] items-start gap-3">
-          <Compass className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 id={`${ids}-guide`} className="text-body font-semibold">
-              {t('profile:settings.guide')}
-            </h2>
-            <p className="text-sm leading-[22px] text-ink-soft">{t('profile:settings.guideHint')}</p>
-          </div>
-        </div>
-        <Button asChild variant="secondary" className="h-11 max-sm:w-full">
-          <Link to="/today" state={REPLAY_TOUR}>
-            {t('profile:settings.openGuide')}
-          </Link>
-        </Button>
-      </section>
+      <Section id={`${ids}-app`} title={t('install:section')} delay={0.02}>
+        {installWay ? (
+          <AppRow
+            icon={<AppIcon className="size-11" />}
+            title={t('install:rowTitle')}
+            hint={t('install:rowHint')}
+            action={<InstallButton way={installWay} label={t('install:rowButton')} className="h-11" />}
+          />
+        ) : null}
+        <AppRow
+          icon={<Compass className="size-6 shrink-0" aria-hidden="true" />}
+          title={t('profile:settings.guide')}
+          hint={t('profile:settings.guideHint')}
+          action={
+            <Button asChild variant="secondary">
+              <Link to="/today" state={REPLAY_TOUR}>
+                {t('profile:settings.openGuide')}
+              </Link>
+            </Button>
+          }
+        />
+      </Section>
 
       <Section id={`${ids}-profile`} title={t('profile:settings.profileSection')} delay={0.04} className="max-sm:hidden">
         <AvatarField {...avatarProps} />
@@ -472,7 +494,7 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
         <Link to="/privacy" className="link-underline">
           {t('profile:settings.privacy')}
         </Link>
-        <span>{t('profile:settings.devBuild')}</span>
+        <span>Jotly {version}</span>
       </footer>
 
       {/* Chỉ mở từ thẻ hồ sơ trên điện thoại (thiết kế B10). */}

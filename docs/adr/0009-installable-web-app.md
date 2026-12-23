@@ -19,6 +19,9 @@ Kotlin) nghĩa là hai giao diện phải giữ khớp nhau, trong khi web đã 
 - Mất mạng thì viết được trang hôm nay, trang cũ thì không mở được. Máy chỉ nhớ mã tài khoản đã băm, múi giờ và bộ biểu
   tượng; xóa khi đăng xuất hoặc phiên hết hạn.
 - Có bản mới thì mời bấm "Tải lại", không tự tải lại vì người dùng có thể đang viết dở.
+- Lời mời cài hiện ở cuối màn Hôm nay khi đã có ít nhất 3 trang gần đây, tắt được; Hồ sơ luôn có lối cài trên điện thoại.
+  iPhone không cho web mở hộp cài nên chỉ từng bước bằng tay (chưa thử trên máy thật). Máy tính dùng nút cài sẵn có của
+  trình duyệt.
 - Chưa làm thông báo đẩy; nhắc viết vẫn qua email (ADR 0008).
 
 ## Hệ quả
