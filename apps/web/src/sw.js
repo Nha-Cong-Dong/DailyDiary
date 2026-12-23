@@ -11,10 +11,10 @@ const CACHE = PREFIX + VERSION
 const NETWORK_ONLY = /^\/(s|r|\.well-known)\//
 
 async function store(cache, path) {
-  // File trong /assets/ có mã băm nên dùng lại được bản trình duyệt đã tải; file khác phải lấy mới.
-  const response = await fetch(new Request(path, { cache: path.startsWith('/assets/') ? 'default' : 'reload' }))
+  // Hỏi lại máy chủ (ETag) chứ không tin bản trình duyệt đang giữ; không đổi thì chỉ tốn một phản hồi 304.
+  const response = await fetch(new Request(path, { cache: 'no-cache' }))
   const html = (response.headers.get('Content-Type') ?? '').includes('text/html')
-  // Pages trả index.html (mã 200) cho file chưa có: giữ nhầm thì app hỏng tới bản sau. Bỏ lần cài này, trình duyệt thử lại.
+  // File chưa tới nơi hoặc bị trả nhầm HTML: giữ lại thì app hỏng tới bản sau. Bỏ lần cài này, trình duyệt thử lại.
   if (!response.ok || html !== (path === '/')) throw new Error(`Không tải được ${path}`)
   await cache.put(path, response)
 }

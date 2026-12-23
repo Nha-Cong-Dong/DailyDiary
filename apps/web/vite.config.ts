@@ -67,6 +67,8 @@ export default defineConfig({
   },
   build: {
     // Font nhỏ (logo, ~3 KB) không nhúng vào CSS: CSS chặn vẽ trang, còn file font tải song song và được cache riêng.
+    // "v2": bỏ hẳn các đường dẫn cũ mà trình duyệt có thể đang giữ bản sai tới một năm (sự cố 24/12/2026).
+    assetsDir: 'assets/v2',
     assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
   },
   server: {
