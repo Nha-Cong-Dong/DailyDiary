@@ -116,8 +116,9 @@ Project Google Cloud `jotly-512910`, OAuth client loại **Web application** tê
 
 ## 5. Đưa code lên `main`
 
-`main` có branch protection: bắt buộc PR, CI `api`, `web`, `e2e` phải xanh, cấm force-push và xóa nhánh. Merge nhánh
-đang làm vào `main` qua PR trước khi build lại API (mục 6) hoặc web (mục 7).
+`main` có branch protection: bắt buộc PR, CI `api`, `web`, `e2e` phải xanh, cấm force-push và xóa nhánh. Việc đang
+làm vào nhánh `deploy` trước; hết phiên mà ổn thì mở PR `deploy` → `main` (quy tắc ở `CLAUDE.md`, mục Version control).
+Tên `deploy` chỉ là nơi gom việc, không tự đưa gì lên trang thật: API (mục 6) và web (mục 7) vẫn build từ `main`.
 
 ## 6. API: Docker trên máy cá nhân + Cloudflare Tunnel
 
