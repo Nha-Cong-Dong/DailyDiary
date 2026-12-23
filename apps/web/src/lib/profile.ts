@@ -4,6 +4,7 @@ import type { components } from '@/api/schema'
 import { defaultIconSetId, presetFlag } from './catalog'
 import { prepareAvatar } from './image'
 import { tierLimits } from './limits'
+import { forgetOfflineProfile, rememberOfflineProfile } from './offline'
 import { sendPendingDrafts } from './pendingDrafts'
 import { browserTimeZone } from './date'
 import { intlLocale, t } from './i18n'
@@ -77,7 +78,13 @@ export const meRetryDelay = (attempt: number) => Math.min(2000 * 2 ** attempt, 1
 export const meQuery = queryOptions({
   queryKey: ME_KEY,
   queryFn: async ({ client }) => {
-    const me = await fetchMe()
+    const me = await fetchMe().catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) forgetOfflineProfile()
+      throw error
+    })
+    // Ở đây chứ không ở RequireAuth: trang chủ, trang đăng nhập cũng đọc /me, và người khác có thể vừa đăng nhập trên máy này.
+    if (me.onboarded) await rememberOfflineProfile(me)
+    else forgetOfflineProfile()
     // Lần đầu có hồ sơ (vừa mở app): gửi bài viết lúc mất mạng trước khi màn nào tải trang của mình.
     if (!client.getQueryData(ME_KEY)) await sendPendingDrafts(me.email, me.timezone)
     return me

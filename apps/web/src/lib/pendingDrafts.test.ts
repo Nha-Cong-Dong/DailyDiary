@@ -1,9 +1,10 @@
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { QueryClient } from '@tanstack/react-query'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeEntry, makeMe, mockApi } from '@/test/withMe'
 import { addDays, todayIn } from './date'
+import { readOfflineProfile, rememberOfflineProfile } from './offline'
 import { sendPendingDrafts, strandedDrafts } from './pendingDrafts'
 import { ME_KEY, meQuery } from './profile'
 import { draftUserKey, loadDraft, resetStorageForTests, saveDraft, type DraftFields } from './storage'
@@ -20,6 +21,27 @@ beforeEach(async () => {
   globalThis.indexedDB = new IDBFactory()
   resetStorageForTests()
   key = await draftUserKey(me.email)
+})
+
+describe('hồ sơ ngoại tuyến theo /me', () => {
+  const read = () => new QueryClient().fetchQuery({ ...meQuery, retry: false }).catch(() => null)
+
+  it('phiên hết hạn ở bất kỳ màn nào cũng xóa', async () => {
+    await rememberOfflineProfile(me)
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 401 }))
+    await read()
+    expect(readOfflineProfile()).toBeNull()
+  })
+
+  it('người khác đăng nhập: thay bằng mã của họ, chưa xong lần đầu thì xóa', async () => {
+    await rememberOfflineProfile(me)
+    mockApi(makeMe({ email: 'binh@example.com' }))
+    await read()
+    expect(readOfflineProfile()?.userKey).toBe(await draftUserKey('binh@example.com'))
+    mockApi(makeMe({ email: 'chi@example.com', onboarded: false }))
+    await read()
+    expect(readOfflineProfile()).toBeNull()
+  })
 })
 
 describe('sendPendingDrafts', () => {
