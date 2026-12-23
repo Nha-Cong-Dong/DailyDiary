@@ -1,12 +1,23 @@
 {
+  "id": "/",
   "name": "Jotly",
   "short_name": "Jotly",
+  "description": "Nhật ký mỗi ngày một trang: chấm điểm, chọn biểu tượng, viết vài dòng nếu muốn.",
+  "lang": "vi",
   "start_url": "/today",
-  "display": "browser",
+  "scope": "/",
+  "display": "standalone",
   "background_color": "#FFFCF8",
   "theme_color": "#FFFCF8",
+  "categories": ["lifestyle", "productivity"],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Viết hôm nay", "url": "/today", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Theo tháng", "url": "/timeline", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kệ sổ", "url": "/pixels?view=shelf", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

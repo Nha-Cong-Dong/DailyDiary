@@ -55,7 +55,8 @@ Người dùng từ 16 tuổi.
 - Nhật ký chung **nhiều hơn hai người** (nhóm, tổ chức — ADR 0007 M3, để giai đoạn sau), bình luận, theo dõi người
   khác, feed công khai, khám phá người lạ.
 - Đăng nhập khác Google. Ngôn ngữ: giao diện web có tiếng Việt và tiếng Anh (ADR 0006); chính sách quyền riêng tư và email hệ thống chỉ có tiếng Việt.
-- Theme, sticker, bộ biểu tượng mới; AI; thông báo đẩy (nhắc viết chỉ qua email, ADR 0008); PWA; ứng dụng desktop/di động; thanh toán.
+- Theme, sticker, bộ biểu tượng mới; AI; thông báo đẩy (nhắc viết chỉ qua email, ADR 0008); ứng dụng desktop; thanh toán. (Cài web lên điện thoại và
+  Google Play: đã đưa vào phạm vi, ADR 0009.)
 - **Xuất dữ liệu** (bỏ 21/10/2026; Hồ sơ ghi rõ "Jotly không có tính năng xuất dữ liệu").
 - Bắt lỗi (Sentry) và phân tích sự kiện (Umami): **tạm gỡ**, xem 4.7.
 

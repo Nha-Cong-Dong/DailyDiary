@@ -408,6 +408,9 @@
     }
     body {
         @apply bg-paper text-ink;
+        /* Điện thoại nằm ngang: chừa phần màn hình bị khoét (viewport-fit=cover). */
+        padding-right: env(safe-area-inset-right);
+        padding-left: env(safe-area-inset-left);
     }
     html {
         @apply font-sans;

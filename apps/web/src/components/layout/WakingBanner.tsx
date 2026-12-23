@@ -16,7 +16,7 @@ export function WakingBanner() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center md:bottom-6"
+      className="pointer-events-none fixed inset-x-4 bottom-[calc(82px+max(14px,env(safe-area-inset-bottom)))] z-50 flex justify-center md:bottom-6"
     >
       <div className="pointer-events-auto flex max-w-[460px] animate-rise items-start gap-3 rounded-md edge bg-card px-4 py-3 shadow-lg">
         <LoaderCircle className="mt-0.5 size-5 shrink-0 animate-spin text-ink-soft" aria-hidden="true" />

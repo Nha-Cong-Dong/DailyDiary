@@ -55,7 +55,7 @@ export function PhoneBar({
 }) {
   const Title = heading ? 'h1' : 'p'
   return (
-    <div className="fixed inset-x-0 top-0 z-[31] grid h-[60px] grid-cols-[96px_minmax(0,1fr)_96px] items-center border-b-[1.5px] border-stroke bg-paper px-1.5 md:hidden">
+    <div className="fixed inset-x-0 top-0 z-[31] grid h-[60px] grid-cols-[96px_minmax(0,1fr)_96px] items-center border-b-[1.5px] border-stroke bg-paper pr-[max(6px,env(safe-area-inset-right))] pl-[max(6px,env(safe-area-inset-left))] md:hidden">
       <div className="flex items-center">{start}</div>
       <Title className="truncate text-center font-sans text-base leading-[22px] font-semibold">{title}</Title>
       <div className="flex items-center justify-end">{end}</div>
