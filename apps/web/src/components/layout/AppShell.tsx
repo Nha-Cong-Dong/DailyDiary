@@ -9,7 +9,7 @@ import { OfflineBanner } from './OfflineBanner'
  */
 export function AppShell({ children }: { children?: ReactNode }) {
   return (
-    <div className="min-h-dvh pb-24 md:pb-0">
+    <div className="min-h-dvh pb-[calc(82px+max(14px,env(safe-area-inset-bottom)))] md:pb-0">
       <AppHeader />
       <OfflineBanner />
       <main className="mx-auto w-full max-w-[1120px] px-4 py-4 md:px-8 md:py-12">

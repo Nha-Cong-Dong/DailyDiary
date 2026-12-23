@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 54 (22/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 57 (23/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -382,3 +382,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 54 | 22/12/2026 | Đồng bộ tài liệu với code sau PR #21–#24 (logo mầm chữ J): cập nhật cây và bảng đếm; không đổi cấu trúc |
 | 55 | 22/12/2026 | Hướng dẫn cho người mới có phóng màn hình: thêm `features/entry/tour.test.ts`; không thêm thư mục |
 | 56 | 23/12/2026 | Tổng kết tháng/năm kiểu kệ sổ (đợt 1): `features/recap/`, `routes/MonthBookPage.tsx` (`/timeline/:month`), `locales/*/recap.ts`; dùng API sẵn có |
+| 57 | 23/12/2026 | Web cài được lên màn hình chính (ADR 0009): sửa `public/manifest.webmanifest`, `index.html`; không thêm thư mục |

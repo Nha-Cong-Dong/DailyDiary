@@ -219,7 +219,7 @@ function EditForm({ entry, today }: { entry: DayEntry; today: DateString }) {
       />
 
       {/* scroll-mb: ô đang nhập không bị thanh lưu dính đáy (máy tính) che khi được cuộn tới. */}
-      <div className="mx-auto flex w-full max-w-[680px] flex-col gap-[22px] max-md:px-4 max-md:pt-[76px] max-md:pb-10 md:[&_:is(input,textarea,button)]:scroll-mb-24">
+      <div className="mx-auto flex w-full max-w-[680px] flex-col gap-[22px] max-md:px-4 max-md:pt-[76px] max-md:pb-[calc(40px+env(safe-area-inset-bottom))] md:[&_:is(input,textarea,button)]:scroll-mb-24">
         <BackLink to={`/day/${date}`} className="max-md:hidden">
           {t('entry:edit.backLink', { day: dayMonth(date) })}
         </BackLink>

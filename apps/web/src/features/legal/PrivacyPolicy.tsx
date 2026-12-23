@@ -1,6 +1,7 @@
+import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { PlainFrame } from '@/components/layout/PlainFrame'
 import { t } from '@/lib/i18n'
 import { tierLimits } from '@/lib/limits'
@@ -38,11 +39,24 @@ const Mail = () => (
 export function PrivacyPolicy() {
   const { i18n } = useTranslation() // vẽ lại khi đổi ngôn ngữ
   const { restore_days } = tierLimits().entry
+  const navigate = useNavigate()
+  // App đã cài không có nút quay lại của trình duyệt. 'default' = mở thẳng trang này, không có màn trước.
+  const canGoBack = useLocation().key !== 'default'
   return (
     <PlainFrame>
       <title>{t('legal:pageTitle')}</title>
       <article className="mx-auto flex w-full max-w-[720px] flex-col gap-10 py-6 text-body md:py-10 md:text-reading">
         <header className="flex flex-col gap-2">
+          {canGoBack ? (
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="press back-nudge -ml-2 inline-flex h-11 items-center gap-1.5 self-start rounded-[12px] pr-3 pl-2 text-sm font-medium"
+            >
+              <ArrowLeft className="size-[18px]" aria-hidden="true" />
+              {t('legal:back')}
+            </button>
+          ) : null}
           {i18n.language === 'en' ? (
             <p role="note" className="rounded-md border-[1.5px] border-line-soft bg-sunk px-3.5 py-2.5 text-label font-medium">
               {t('legal:englishNotice')}

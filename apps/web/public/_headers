@@ -9,6 +9,10 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://*.r2.cloudflarestorage.com; connect-src 'self' https://api.jotly.io.vn https://*.r2.cloudflarestorage.com; font-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.jotly.io.vn
 
+# Để trình duyệt nhận đúng loại file khi cài lên màn hình chính.
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+
 # File build có mã băm trong tên: cache lâu dài.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

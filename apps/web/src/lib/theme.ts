@@ -97,6 +97,9 @@ function scheduleHour() {
 
 function apply() {
   document.documentElement.classList.toggle('dark', resolveDark(preference))
+  // Thanh trạng thái của điện thoại cùng màu nền trang.
+  const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()
+  if (paper) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper)
   scheduleHour()
   listeners.forEach((l) => l())
 }

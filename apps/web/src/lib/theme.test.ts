@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isNightHour, msUntilNextSwitch, resolveDark } from './theme'
+import { isNightHour, msUntilNextSwitch, resolveDark, setThemePreference } from './theme'
 
 const at = (h: number, m = 0) => new Date(2026, 10, 6, h, m)
 
@@ -18,4 +18,16 @@ describe('chế độ Theo giờ', () => {
     expect(msUntilNextSwitch(at(4))).toBe(60 * 60_000)
     expect(msUntilNextSwitch(at(22))).toBe(7 * 60 * 60_000)
   })
+})
+
+it('đổi chế độ thì màu thanh trạng thái theo màu nền trang', () => {
+  document.head.innerHTML =
+    '<meta name="theme-color" content=""><style>:root{--paper:#fffcf8}.dark{--paper:#14110d}</style>'
+  const color = () => document.querySelector('meta[name="theme-color"]')?.getAttribute('content')
+  setThemePreference('dark')
+  expect(color()).toBe('#14110d')
+  setThemePreference('light')
+  expect(color()).toBe('#fffcf8')
+  setThemePreference('system')
+  document.head.innerHTML = ''
 })

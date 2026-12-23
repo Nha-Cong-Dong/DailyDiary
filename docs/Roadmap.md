@@ -43,8 +43,9 @@ múi giờ, tự động lưu, tải ảnh.
 
 ### 2.2. Giai đoạn 2 — hoàn thiện, tăng giữ chân
 
-- Nhắc viết qua email ✅ 21/12/2026 (ADR 0008: giờ tự chọn, thưa dần khi lâu không mở, báo thư tới ngày mở); PWA và
-  thông báo đẩy chưa làm.
+- Nhắc viết qua email ✅ 21/12/2026 (ADR 0008: giờ tự chọn, thưa dần khi lâu không mở, báo thư tới ngày mở); thông
+  báo đẩy chưa làm.
+- Ứng dụng trên điện thoại (ADR 0009): đợt A cài từ trình duyệt, **đang làm** (khung app 23/12/2026); đợt B Google Play.
 - Người mới ✅ 22/12/2026: hướng dẫn từng bước ở màn Hôm nay, 7 ngày qua + chuỗi, lời chào khi quay lại.
 - Cá nhân hóa: chủ đề, theme, bộ biểu tượng mới; xác định phần **miễn phí vĩnh viễn** và phần trả phí mới.
 - "Ngày này năm trước" ✅ 22/11/2026 (thẻ ở màn Dòng thời gian) và thư gửi tương lai ✅ 22/11/2026 (mục Hồ sơ,
