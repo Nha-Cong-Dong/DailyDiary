@@ -137,6 +137,14 @@ const en: Shape<typeof vi> = {
     skip: 'Skip the guide',
     progress: 'Step {{n}} of {{total}}',
   },
+  offline: {
+    prompt: 'Tap one level to start.',
+    kept: "Kept on this device. It will save when you're back online.",
+    notKept: "This browser won't keep your text on this device. Copy it somewhere else before closing.",
+    maybeTwo: 'If today already has a saved version, Jotly will ask which one to keep.',
+    held: 'What you wrote offline on {{date}} is not saved yet. That day may already have another version.',
+    review: 'Review',
+  },
   today: {
     opening: "Opening today's page…",
     openFailed: "Couldn't open today's page. Try reloading.",

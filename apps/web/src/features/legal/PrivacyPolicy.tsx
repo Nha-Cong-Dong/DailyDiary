@@ -194,7 +194,9 @@ export function PrivacyPolicy() {
             </li>
             <li>
               Trình duyệt lưu lựa chọn giao diện (sáng/tối, cách tô màu Year in Pixels) và bản nháp đang viết dở để không mất
-              chữ khi mất mạng. Nháp bị xóa khi đã lưu lên máy chủ và khi bạn đăng xuất.
+              chữ khi mất mạng. Nháp bị xóa khi đã lưu lên máy chủ và khi bạn đăng xuất. Để mở được khi mất mạng, trình duyệt còn
+              giữ phần khung của ứng dụng (không có nội dung nhật ký) cùng mã tài khoản đã băm, múi giờ và bộ biểu tượng của
+              bạn; phần của tài khoản bị xóa khi bạn đăng xuất.
             </li>
             <li>Jotly không dùng cookie quảng cáo hay cookie theo dõi của bên thứ ba.</li>
           </List>

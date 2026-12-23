@@ -24,6 +24,11 @@ export type Draft = {
   /** `updated_at` của bản máy chủ mà nháp dựa vào; null = ngày đó chưa có trang. */
   baseUpdatedAt: string | null
   savedAt: string
+  /**
+   * Nháp này phải tự lên máy chủ: 'now' = viết ở màn ngoại tuyến, 'later' = màn tự lưu chưa kịp gửi
+   * (lib/pendingDrafts.ts). Không có = nháp Sửa trang cũ, chỉ gửi khi bấm Lưu.
+   */
+  send?: 'now' | 'later'
 }
 
 interface JotlyDB extends DBSchema {
@@ -82,11 +87,23 @@ export function loadDraft(userKey: string, date: string): Promise<Draft | null> 
   return safe(null, async (d) => (await d.get('drafts', keyOf(userKey, date))) ?? null)
 }
 
-export function saveDraft(userKey: string, date: string, fields: DraftFields, baseUpdatedAt: string | null): Promise<void> {
-  const draft: Draft = { key: keyOf(userKey, date), userKey, date, fields, baseUpdatedAt, savedAt: new Date().toISOString() }
-  return safe(undefined, async (d) => {
+/** Trả `false` khi trình duyệt không cho ghi. */
+export function saveDraft(
+  userKey: string,
+  date: string,
+  fields: DraftFields,
+  baseUpdatedAt: string | null,
+  send?: Draft['send'],
+): Promise<boolean> {
+  const draft: Draft = { key: keyOf(userKey, date), userKey, date, fields, baseUpdatedAt, savedAt: new Date().toISOString(), send }
+  return safe(false, async (d) => {
     await d.put('drafts', draft)
+    return true
   })
+}
+
+export function listDrafts(userKey: string): Promise<Draft[]> {
+  return safe([], (d) => d.getAllFromIndex('drafts', 'by-user', userKey))
 }
 
 export function deleteDraft(userKey: string, date: string): Promise<void> {

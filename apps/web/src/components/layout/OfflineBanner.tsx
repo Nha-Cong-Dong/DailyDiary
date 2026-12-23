@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, LoaderCircle, WifiOff } from 'lucide-react'
+import { Check, WifiOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { useLocation } from 'react-router'
 import { onReconnectSynced, resetReconnectSynced } from '@/lib/autosave'
 import { useOnline } from '@/lib/online'
 import { cn } from '@/lib/utils'
@@ -17,9 +17,10 @@ export const BACK_ONLINE_MS = 4000
 export function OfflineBanner() {
   const t = useT()
   const online = useOnline()
+  const { pathname } = useLocation()
+  const body = pathname === '/today' ? 'offlineToday' : pathname.startsWith('/day/') ? 'offlineBody' : 'offlineOther'
   const client = useQueryClient()
   const [backOnline, setBackOnline] = useState(false)
-  const [retrying, setRetrying] = useState(false)
   // Số trang tự động lưu xong sau khi có mạng lại (F-06).
   const [synced, setSynced] = useState(0)
   useEffect(() => onReconnectSynced(setSynced), [])
@@ -49,15 +50,6 @@ export function OfflineBanner() {
     }
   }, [client])
 
-  async function retry() {
-    setRetrying(true)
-    try {
-      await client.refetchQueries({ type: 'active' })
-    } finally {
-      setRetrying(false)
-    }
-  }
-
   if (online && !backOnline) return null
 
   return (
@@ -83,12 +75,8 @@ export function OfflineBanner() {
           <>
             <WifiOff className="size-5 shrink-0" aria-hidden="true" />
             <p className="flex-[1_1_360px] text-sm leading-[22px]">
-              <strong className="font-semibold">{t('components:offline.offline')}</strong> {t('components:offline.offlineBody')}
+              <strong className="font-semibold">{t('components:offline.offline')}</strong> {t(`components:offline.${body}`)}
             </p>
-            <Button variant="secondary" size="sm" className="h-9 shadow-none" disabled={retrying} onClick={retry}>
-              {retrying ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-              {retrying ? t('components:offline.trying') : t('components:offline.reconnect')}
-            </Button>
           </>
         )}
       </div>

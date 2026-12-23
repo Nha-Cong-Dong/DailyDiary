@@ -110,7 +110,7 @@ function makeEngine(ctx: EngineContext) {
     equals: sameFields,
     persist: async (fields) => {
       const key = await keyPromise
-      if (key) await saveDraft(key, date, fields, box.server?.updated_at ?? null)
+      if (key) await saveDraft(key, date, fields, box.server?.updated_at ?? null, ctx.mode === 'auto' ? 'later' : undefined)
     },
     sync: async (fields) => {
       const body = toWrite({ ...fields, score: fields.score as DayEntry['score'] }, box.server?.updated_at ?? null)

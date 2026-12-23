@@ -14,7 +14,11 @@ Kotlin) nghĩa là hai giao diện phải giữ khớp nhau, trong khi web đã 
 - **Đợt A:** web cài được từ trình duyệt (PWA), chạy toàn màn hình, mở được khi mất mạng.
 - **Đợt B:** đưa lên Google Play bằng một lớp vỏ mở chính `jotly.io.vn` (Trusted Web Activity). Có ADR riêng khi thêm
   `apps/android`.
-- Service worker (chưa có, làm ở PR sau) chỉ lưu khung app: không lưu phản hồi API, không lưu ảnh nhật ký.
+- Service worker (`apps/web/src/sw.js`) chỉ lưu khung app: không lưu phản hồi API, không lưu ảnh nhật ký. Tự viết khoảng
+  60 dòng thay vì `vite-plugin-pwa`: thư viện đó kéo theo Workbox và hơn 200 gói cho đúng một việc là giữ file tĩnh.
+- Mất mạng thì viết được trang hôm nay, trang cũ thì không mở được. Máy chỉ nhớ mã tài khoản đã băm, múi giờ và bộ biểu
+  tượng; xóa khi đăng xuất hoặc phiên hết hạn.
+- Có bản mới thì mời bấm "Tải lại", không tự tải lại vì người dùng có thể đang viết dở.
 - Chưa làm thông báo đẩy; nhắc viết vẫn qua email (ADR 0008).
 
 ## Hệ quả

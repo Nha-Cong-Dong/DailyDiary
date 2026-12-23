@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BACK_ONLINE_MS, OfflineBanner } from './OfflineBanner'
 
@@ -10,10 +11,12 @@ function setOnline(value: boolean) {
   })
 }
 
-function renderBanner() {
+function renderBanner(path = '/today') {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <OfflineBanner />
+      <MemoryRouter initialEntries={[path]}>
+        <OfflineBanner />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -34,7 +37,7 @@ describe('OfflineBanner', () => {
     renderBanner()
     setOnline(false)
     expect(screen.getByRole('status')).toHaveTextContent('Bạn đang ngoại tuyến.')
-    expect(screen.getByRole('button', { name: 'Thử kết nối lại' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Vẫn viết được trang hôm nay.')
 
     setOnline(true)
     expect(screen.getByRole('status')).toHaveTextContent('Đã có mạng lại.')

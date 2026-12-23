@@ -2,7 +2,9 @@ import type { PhotoItem } from '@/components/diary/PhotoViewer'
 import type { Score } from '@/lib/catalog'
 import { dayOfMonth, timeIn, todayIn, type DateString } from '@/lib/date'
 import { t } from '@/lib/i18n'
-import type { DayEntry, EntryWrite } from './entries'
+import type { DayEntry } from './entries'
+
+export { toWrite } from '@/lib/pendingDrafts'
 
 /** Các trường sửa được của một trang (F-01). */
 export type EntryDraft = {
@@ -55,23 +57,6 @@ export function changedFields(saved: EntryDraft, current: EntryDraft): DraftFiel
 export function fieldsLabel(fields: DraftField[]): string {
   const names = fields.map((f) => t(`entry:draftFields.${LABEL_KEY[f]}`))
   return names.length > 1 ? t('entry:fmt.fieldsAnd', { list: names.slice(0, -1).join(', '), last: names.at(-1) }) : (names[0] ?? '')
-}
-
-/**
- * Thân PUT /entries/{day} từ bản nháp. `updatedAt` = bản đang sửa (null khi tạo mới).
- * Ảnh không đi qua PUT: thêm/xóa/sắp xếp bằng API ảnh riêng (uploadPhoto.ts).
- */
-export function toWrite(draft: Omit<EntryDraft, 'photos'>, updatedAt: string | null): EntryWrite {
-  const text = (s: string) => s.normalize('NFC').trim() || null
-  return {
-    score: draft.score,
-    sub_icon: draft.sub_icon,
-    flag_color: draft.flag_color,
-    title: text(draft.title),
-    content: text(draft.content),
-    keywords: draft.keywords,
-    ...(updatedAt ? { updated_at: updatedAt } : {}),
-  }
 }
 
 /** Ghi các trường của bản nháp vào trang; chuỗi rỗng lưu thành null, nội dung chuẩn hóa NFC. */

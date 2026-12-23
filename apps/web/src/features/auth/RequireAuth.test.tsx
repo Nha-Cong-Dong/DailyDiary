@@ -1,8 +1,13 @@
-import { screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import 'fake-indexeddb/auto'
+import { onlineManager, useQuery } from '@tanstack/react-query'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { googleLoginUrl } from '@/api/client'
+import { todayIn } from '@/lib/date'
+import { readOfflineProfile, rememberOfflineProfile } from '@/lib/offline'
 import { ME_KEY } from '@/lib/profile'
-import { makeMe, renderWithMe } from '@/test/withMe'
+import { draftUserKey, loadDraft } from '@/lib/storage'
+import { makeMe, mockApi, renderWithMe } from '@/test/withMe'
 import { Login } from './Login'
 import { RequireAuth } from './RequireAuth'
 
@@ -59,6 +64,98 @@ describe('RequireAuth', () => {
   it('đã xong lần đầu thì vào được trang', async () => {
     renderWithMe(routes, '/today', makeMe())
     expect(await screen.findByText('Hôm nay')).toBeInTheDocument()
+  })
+})
+
+describe('RequireAuth khi tải lại hồ sơ', () => {
+  it('/me lỗi rồi hồi lại thì màn đang mở không bị gỡ, chữ đang gõ còn nguyên', async () => {
+    const { client } = renderWithMe([{ Component: RequireAuth, children: [{ path: '/x', element: <input aria-label="ô" /> }] }], '/x', makeMe())
+    const input = await screen.findByLabelText('ô')
+    fireEvent.change(input, { target: { value: 'đang gõ' } })
+    client.setQueryDefaults(ME_KEY, { retry: false })
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('{}', { status: 503 }))
+    await client.invalidateQueries({ queryKey: ME_KEY })
+    await waitFor(() => expect(client.getQueryState(ME_KEY)?.status).toBe('error'))
+    expect(screen.getByLabelText('ô')).toBe(input)
+    mockApi(makeMe())
+    await client.invalidateQueries({ queryKey: ME_KEY })
+    await waitFor(() => expect(client.getQueryState(ME_KEY)?.status).toBe('success'))
+    expect(screen.getByLabelText('ô')).toBe(input)
+    expect(input).toHaveValue('đang gõ')
+  })
+})
+
+describe('RequireAuth khi mất mạng', () => {
+  function setOnline(value: boolean) {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(value)
+    act(() => {
+      onlineManager.setOnline(value)
+      window.dispatchEvent(new Event(value ? 'online' : 'offline'))
+    })
+  }
+  function Month() {
+    const { data } = useQuery({ queryKey: ['calendar', 2026, 10], queryFn: () => 'Lịch tháng 10' })
+    return <p>{data ?? 'Đang tải'}</p>
+  }
+  const withMonth = [...routes, { Component: RequireAuth, children: [{ path: '/timeline', Component: Month }] }]
+
+  afterEach(() => {
+    setOnline(true)
+    localStorage.removeItem('jotly:offline')
+  })
+
+  it('mở /today: viết được, giữ ngay vào kho nháp; có mạng lại thì tự gửi rồi vào trang', async () => {
+    const me = makeMe()
+    const calls = mockApi(me)
+    await rememberOfflineProfile(me)
+    setOnline(false)
+    renderWithMe(routes, '/today', null)
+    fireEvent.click(await screen.findByRole('button', { name: /Hé nở/ }))
+    fireEvent.change(screen.getByLabelText('Nội dung'), { target: { value: 'Nấu canh chua' } })
+    expect(await screen.findByText('Đã giữ trên máy này. Có mạng sẽ tự lưu.')).toBeInTheDocument()
+    expect(calls).toHaveLength(0)
+    const today = todayIn(me.timezone)
+    const key = await draftUserKey(me.email)
+    await waitFor(async () => expect((await loadDraft(key, today))?.fields.content).toBe('Nấu canh chua'))
+
+    setOnline(true)
+    expect(await screen.findByText('Hôm nay')).toBeInTheDocument()
+    expect(calls.find((c) => c.method === 'PUT')?.body).toMatchObject({ score: 4, content: 'Nấu canh chua' })
+    expect(await loadDraft(key, today)).toBeNull()
+  })
+
+  it('mở màn khác thì báo cần có mạng, mời viết hôm nay', async () => {
+    await rememberOfflineProfile(makeMe())
+    setOnline(false)
+    renderWithMe(withMonth, '/timeline', null)
+    expect(await screen.findByRole('heading', { name: 'Cần có mạng để mở trang này' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Viết hôm nay' })).toHaveAttribute('href', '/today')
+  })
+
+  it('máy chưa từng đăng nhập thì không mời viết', async () => {
+    setOnline(false)
+    renderWithMe(routes, '/today', null)
+    expect(await screen.findByRole('heading', { name: 'Cần có mạng để mở trang này' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Viết hôm nay' })).not.toBeInTheDocument()
+  })
+
+  it('đang dùng thì mất mạng: màn chưa tải báo cần có mạng, có mạng lại thì tự hiện', async () => {
+    setOnline(false)
+    renderWithMe(withMonth, '/timeline', makeMe())
+    expect(await screen.findByRole('heading', { name: 'Cần có mạng để mở trang này' })).toBeInTheDocument()
+    setOnline(true)
+    expect(await screen.findByText('Lịch tháng 10')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Cần có mạng để mở trang này' })).not.toBeInTheDocument()
+  })
+
+  it('máy chỉ nhớ mã đã băm, múi giờ, bộ biểu tượng; phiên hết hạn thì xóa', async () => {
+    const { client } = renderWithMe(routes, '/today', makeMe())
+    await waitFor(() => expect(readOfflineProfile()).not.toBeNull())
+    expect(Object.keys(JSON.parse(localStorage.getItem('jotly:offline')!)).sort()).toEqual(['iconSetId', 'timeZone', 'userKey'])
+    expect(localStorage.getItem('jotly:offline')).not.toContain('an@example.com')
+    mock401()
+    await client.invalidateQueries({ queryKey: ME_KEY })
+    await waitFor(() => expect(readOfflineProfile()).toBeNull())
   })
 })
 

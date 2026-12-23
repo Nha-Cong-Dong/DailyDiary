@@ -211,6 +211,18 @@ phải build và tải lên lại.
 Không có `404.html` nên Pages phục vụ `index.html` cho mọi đường dẫn (SPA). Header bảo mật lấy từ `apps/web/public/_headers`
 (CSP đang Report-Only). Trang `*.pages.dev` mở được nhưng không đăng nhập được (khác tên miền với API).
 
+**Service worker** (`dist/sw.js`, sinh lúc build): máy đã mở Jotly giữ khung app, nên tải `dist` lên xong vẫn thấy bản cũ
+tới khi bấm "Tải lại" ở thẻ "Jotly có bản mới", hoặc đóng hết tab rồi mở lại. Nếu bản lên bị hỏng, tải lên bản sửa như
+thường. Cần gỡ hẳn service worker thì thay nội dung `dist/sw.js` bằng đoạn dưới rồi tải lên (**không** xóa file: Pages sẽ
+trả `index.html` và máy cũ giữ nguyên bản hỏng):
+
+```js
+self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('activate', (e) =>
+  e.waitUntil(caches.keys().then((k) => Promise.all(k.map((n) => caches.delete(n)))).then(() => self.registration.unregister())),
+)
+```
+
 ## 8. GitHub Secrets và chạy thử tác vụ
 
 1. Repo → **Settings → Secrets and variables → Actions → New repository secret**:
@@ -297,6 +309,7 @@ không có commit 60 ngày thì GitHub tắt lịch — bật lại ở tab Acti
 | `backup_db`/`backup_photos` lỗi `InvalidRegionError` | Secret `BACKUP_S3_REGION` sai (đúng: `ca-east-006`); bản code trước 11/2026 không tự cắt dấu cách nên secret dính dấu cách cũng gây lỗi này (mục 8.1) |
 | Sao lưu lỗi `SignatureDoesNotMatch`/`InvalidAccessKeyId` | `BACKUP_S3_ACCESS_KEY`/`BACKUP_S3_SECRET_KEY` sai hoặc khóa B2 bị thu hồi; tạo Application Key mới, nhập lại cả hai |
 | Jobs xanh nhưng lâu không có bản sao lưu mới | Đọc log nhóm `backup_db`/`backup_photos`: "chưa đến hạn" là bình thường; "Chưa cấu hình kho sao lưu" là thiếu `BACKUP_S3_BUCKET`; hoặc lịch đã bị GitHub tắt (tab Actions) |
+| Đã tải `dist` lên mà vẫn thấy bản cũ | Khung app do service worker giữ; bấm "Tải lại" hoặc đóng hết tab rồi mở lại (mục 7) |
 | Web gọi `localhost:8000` | Bản build thiếu `VITE_API_URL`; build lại (mục 7.1) |
 | Workflow Jobs không tự chạy | Lịch bị tắt sau 60 ngày không commit; hoặc cron GitHub trễ |
 | CI job `api`/`e2e` lỗi "MongoDB cannot start … kernel 6.19" | Runner kernel mới (SERVER-121912). `ci.yml` đặt `GLIBC_TUNABLES=glibc.pthread.rseq=1` cho container mongo để tránh lỗi; vẫn lỗi thì chạy lại job, hoặc đổi image sang `mongo:7.0` (kém khớp với Atlas) |
