@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 59 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 60 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -114,7 +114,7 @@ dailydiary/
         ├── package.json  package-lock.json  .npmrc  .oxlintrc.json  components.json
         ├── vite.config.ts  playwright.config.ts  tsconfig.json  tsconfig.app.json  tsconfig.node.json
         ├── index.html  .env.example
-        ├── public/                   # file tĩnh phục vụ nguyên trạng: favicon, biểu tượng app (app-icon.svg gốc + PNG, manifest.webmanifest), _headers (header bảo mật, cache cho Cloudflare Pages)
+        ├── public/                   # file tĩnh phục vụ nguyên trạng: favicon, biểu tượng app (app-icon.svg gốc + PNG, manifest.webmanifest), _headers (header bảo mật, cache cho Cloudflare Pages), assets/404.html (file build thiếu thì trả 404)
         ├── scripts/                  # công cụ chạy tay, không vào bản build: subset_fonts.py (tạo font tự host trong src/assets/fonts/)
         ├── e2e/                      # smoke test Playwright: <luồng>.spec.ts; session.ts (đăng nhập thử)
         └── src/
@@ -387,3 +387,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 57 | 23/12/2026 | Web cài được lên màn hình chính (ADR 0009): sửa `public/manifest.webmanifest`, `index.html`; không thêm thư mục |
 | 58 | 24/12/2026 | Mở app khi mất mạng + báo bản mới (ADR 0009): `src/sw.js`, `lib/{offline,pendingDrafts,appUpdate}.ts`, `features/entry/OfflineToday.tsx`, `components/HeldDraftNotice.tsx` (+ test), `features/auth/useNeedsNetwork.ts`, `components/layout/UpdatePrompt.tsx`; không thêm thư mục |
 | 59 | 24/12/2026 | Lời mời cài (ADR 0009): thêm thư mục `features/install/`, `lib/install.ts`, `locales/*/install.ts`; phiên bản app 0.2.0 lấy từ `package.json`, hiện ở Hồ sơ |
+| 60 | 24/12/2026 | Sửa trang trắng sau khi đăng bản mới: thêm `apps/web/public/assets/404.html`, file build chuyển sang `dist/assets/v2/` |
