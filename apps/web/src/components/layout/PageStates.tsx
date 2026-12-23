@@ -1,4 +1,5 @@
-import { LoaderCircle } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { LoaderCircle, WifiOff } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { buttonVariants } from '@/components/ui/button'
@@ -72,6 +73,45 @@ export function PageLoading({ className }: { className?: string }) {
         ))}
       </div>
     </div>
+  )
+}
+
+/**
+ * Màn cần dữ liệu trên máy chủ mà đang mất mạng (canvas Jotly trên điện thoại). `canWrite`: máy này từng đăng nhập nên
+ * trang hôm nay vẫn viết được.
+ */
+export function OfflineState({ canWrite }: { canWrite: boolean }) {
+  const t = useT()
+  const client = useQueryClient()
+  const [stillOffline, setStillOffline] = useState(false)
+  return (
+    <section className="mx-auto flex w-full max-w-[520px] animate-rise flex-col items-start gap-4 px-2 py-12 md:py-20">
+      <WifiOff className="size-12" strokeWidth={1.75} aria-hidden="true" />
+      <h1 className="text-[25px] leading-8 font-bold">{t('components:states.offlineTitle')}</h1>
+      <p className="text-body leading-[26px] text-ink-soft">
+        {t('components:states.offlineBody')} {canWrite ? t('components:states.offlineCanWrite') : null}
+      </p>
+      <div className="mt-1 flex flex-wrap items-center gap-3">
+        {canWrite ? (
+          <Link to="/today" className={cta}>
+            {t('components:states.writeToday')}
+          </Link>
+        ) : null}
+        <button
+          type="button"
+          className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'cursor-pointer')}
+          onClick={() => {
+            setStillOffline(!navigator.onLine)
+            void client.refetchQueries({ type: 'active' })
+          }}
+        >
+          {t('components:states.retry')}
+        </button>
+      </div>
+      <p role="status" className="text-label font-medium text-ink-soft">
+        {stillOffline ? t('components:states.stillOffline') : null}
+      </p>
+    </section>
   )
 }
 

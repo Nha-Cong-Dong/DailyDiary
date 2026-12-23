@@ -146,6 +146,9 @@ Người dùng từ 16 tuổi.
 - Trạng thái: Đang lưu / Đã lưu / Chưa đồng bộ. Lỗi tạm thời: thử lại 2, 4, 8… s (tối đa 60 s), thử ngay khi có mạng.
 - Xung đột: gửi kèm `updated_at` đã biết; máy chủ mới hơn (409) → hỏi giữ bản nào.
 - Nháp gắn người dùng (băm email); xóa khi đã đồng bộ, đăng xuất, xóa dữ liệu/tài khoản.
+- Mở app khi mất mạng (ADR 0009): trang hôm nay chấm điểm, viết tiêu đề và nội dung được, giữ vào kho nháp ngay từng thay
+  đổi; màn khác báo cần có mạng. Lần mở có mạng kế tiếp tự gửi, kể cả nháp của ngày trước. Ngày đó đã có bản khác thì
+  không ghi đè: hỏi giữ bản nào. Trang gửi sang ngày sau tính là cập nhật muộn, không nối chuỗi.
 
 ### F-07. Thùng rác, xóa dữ liệu, xóa tài khoản
 

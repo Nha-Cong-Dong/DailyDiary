@@ -4,6 +4,7 @@ import type { components } from '@/api/schema'
 import { defaultIconSetId, presetFlag } from './catalog'
 import { prepareAvatar } from './image'
 import { tierLimits } from './limits'
+import { sendPendingDrafts } from './pendingDrafts'
 import { browserTimeZone } from './date'
 import { intlLocale, t } from './i18n'
 
@@ -66,13 +67,25 @@ async function fetchMe(): Promise<Me> {
 /** Chỉ thử lại lỗi tạm thời (mất mạng, 429, 5xx); 401/403 trả ngay để chuyển về /login. */
 export function shouldRetryMe(failureCount: number, error: unknown): boolean {
   if (failureCount >= 3) return false
-  if (!(error instanceof ApiError)) return true
+  // Đang mất mạng thì không chờ thử lại: có mạng là OfflineBanner tải lại ngay.
+  if (!(error instanceof ApiError)) return navigator.onLine
   return error.status === 429 || error.status >= 500
 }
 
 export const meRetryDelay = (attempt: number) => Math.min(2000 * 2 ** attempt, 15_000)
 
-export const meQuery = queryOptions({ queryKey: ME_KEY, queryFn: fetchMe, staleTime: 5 * 60_000 })
+export const meQuery = queryOptions({
+  queryKey: ME_KEY,
+  queryFn: async ({ client }) => {
+    const me = await fetchMe()
+    // Lần đầu có hồ sơ (vừa mở app): gửi bài viết lúc mất mạng trước khi màn nào tải trang của mình.
+    if (!client.getQueryData(ME_KEY)) await sendPendingDrafts(me.email, me.timezone)
+    return me
+  },
+  staleTime: 5 * 60_000,
+  // Không nối được dù trình duyệt báo có mạng (wifi chưa đăng nhập, máy chủ tắt): không có sự kiện 'online' để chờ nên tự hỏi lại.
+  refetchInterval: ({ state }) => (state.data === undefined && state.error && !(state.error instanceof ApiError) ? 30_000 : false),
+})
 
 // Cách thử lại của /me đặt ở QueryClient của app (lib/query.ts) để test dùng client riêng, không thử lại.
 export function useMe() {

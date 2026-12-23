@@ -18,17 +18,20 @@ import type { DraftFields } from '@/lib/storage'
 import { addDays, longDateLabel, timeIn, todayIn, useNow } from '@/lib/date'
 import { photoAccept } from '@/lib/image'
 import { tierLimits } from '@/lib/limits'
+import { readOfflineProfile, useUnreachable } from '@/lib/offline'
 import { useMe, useProfile } from '@/lib/profile'
 import { ConflictDialog } from './components/ConflictDialog'
 import { KeywordEditor } from './components/KeywordEditor'
 import { DayClock } from './components/DayClock'
 import { GuideTour } from './components/GuideTour'
+import { HeldDraftNotice } from './components/HeldDraftNotice'
 import { LetterNotice } from '@/features/letters/LetterNotice'
 import { RecapNotice } from '@/features/recap/RecapCard'
 import { LastYearCard } from '@/features/timeline/LastYearCard'
 import { WeekStrip } from './components/WeekStrip'
 import { toDayEntry, type DayEntry } from './entries'
 import { deletePhoto, makeUploadPhoto, reorderPhotos } from './uploadPhoto'
+import { OfflineToday } from './OfflineToday'
 import { useAutosave } from './useAutosave'
 import { useDay } from './useDay'
 import { isReplayTour, markTourSeen, tourSeen, tourStepsFor, type TourStep } from './tour'
@@ -48,7 +51,13 @@ export function TodayEntry() {
   const { timeZone } = useProfile()
   const now = useNow()
   const today = todayIn(timeZone, now)
-  const { data: entry, isPending, isError } = useDay(today)
+  const day = useDay(today)
+  const { data: entry, isPending, isError } = day
+  // Đang dùng thì mất mạng mà trang hôm nay chưa kịp tải: viết vào kho nháp như lúc mở app khi mất mạng.
+  if (useUnreachable(day)) {
+    const profile = readOfflineProfile()
+    if (profile) return <OfflineToday profile={profile} />
+  }
   if (isPending) {
     return (
       <p role="status" className="mx-auto w-full max-w-[640px] text-ink-soft">
@@ -169,6 +178,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] md:gap-8">
+      <HeldDraftNotice />
       <LetterNotice today={today} />
       {tourOpen ? null : <RecapNotice today={today} />}
       {!initial && recent?.last && wasAway(recent, today) ? (

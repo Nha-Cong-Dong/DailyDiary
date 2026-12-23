@@ -24,7 +24,7 @@ test('mất mạng: gõ tiếp, có mạng lại thì tự đồng bộ', async 
   await context.setOffline(true)
   await page.getByLabel('Nội dung').fill('Viết lúc mất mạng.')
   await expect(page.getByText('Sẽ tự lưu khi có mạng.')).toBeVisible({ timeout: 10_000 })
-  await expect(page.getByText(/vẫn được giữ trên trình duyệt này/)).toBeVisible()
+  await expect(page.getByText('Vẫn viết được trang hôm nay.')).toBeVisible()
 
   await context.setOffline(false)
   await expect(page.getByText(/^Đã lưu lúc/)).toBeVisible({ timeout: 10_000 })

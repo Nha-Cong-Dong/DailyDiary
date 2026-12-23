@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 57 (23/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 58 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -119,6 +119,7 @@ dailydiary/
         ├── e2e/                      # smoke test Playwright: <luồng>.spec.ts; session.ts (đăng nhập thử)
         └── src/
             ├── main.tsx  App.tsx  index.css  vite-env.d.ts
+            ├── sw.js                     # service worker: chỉ giữ khung app (ADR 0009); vite.config.ts điền danh sách file lúc build
             ├── assets/
             │   └── fonts/            # [sinh bằng scripts/subset_fonts.py] commissioner-vi.woff2 (Commissioner biến thiên,
             │                         # wght 400–800 + FLAR 0–100), young-serif-logo.woff2 (chữ logo); đã cắt còn ký tự
@@ -139,7 +140,7 @@ dailydiary/
             ├── features/             # mỗi tính năng một thư mục
             │   ├── health/           # kiểm tra kết nối API
             │   ├── landing/          # trang chủ /: bản giới thiệu cho khách; đã đăng nhập thì `/` mở /today, trừ khi bấm logo (/?landing).
-            │   ├── auth/             # trang đăng nhập + trạng thái lỗi (loginState.ts), RequireAuth (bảo vệ route)
+            │   ├── auth/             # trang đăng nhập + trạng thái lỗi (loginState.ts), RequireAuth (bảo vệ route, mở khi mất mạng), useNeedsNetwork.ts
             │   ├── profile/          # 3 bước lần đầu, Hồ sơ & cài đặt (giao diện; components/ vì ≥ 6 component);
             │   │                     # PATCH /me; xóa toàn bộ dữ liệu, xóa tài khoản (confirm.ts, useJournalData.ts);
             │   │                     # dung lượng ảnh (components/StorageUsage.tsx); giờ nhắc viết (components/ReminderField.tsx), trang tắt nhắc từ email (ReminderOff.tsx)
@@ -147,7 +148,7 @@ dailydiary/
             │   │                     # entries.ts: GET/PUT/DELETE /entries + khôi phục; useDay.ts (dayQuery); uploadPhoto.ts
             │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (7 ngày qua, chuỗi, trang gần nhất), useFrequentSubIcons.ts
             │   │                     # (sub icon hay dùng); useAutosave.ts (tự lưu + nháp + xung đột, components/ConflictDialog.tsx);
-            │   │                     # components/DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: phóng vào từng chỗ, làm xám phần còn lại); components/ vì ≥ 6 component
+            │   │                     # OfflineToday.tsx (trang hôm nay khi mất mạng), components/HeldDraftNotice.tsx (bài ngoại tuyến chưa gửi được), DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: phóng vào từng chỗ, làm xám phần còn lại); components/ vì ≥ 6 component
             │   ├── timeline/         # dòng thời gian theo tháng: danh sách, nhịp điểm, lịch, thống kê tháng, hôm nay chưa viết +
             │   │                     # chấm điểm nhanh, bản điện thoại (thiết kế B8, B10);
             │   │                     # GET /entries?month (danh sách), GET /calendar/{y}/{m} (lịch + chuỗi ngày)
@@ -176,7 +177,7 @@ dailydiary/
             │   │                     # DayMorph (chuyển cảnh nối icon ngày → trang ngày, React <ViewTransition>); NotebookPage + FlagRibbon (khung trang sổ:
             │   │                     # lỗ đục, lề hồng, ruy băng cờ); EntryCard + EntryPhoto + EntryPhotoStack (thẻ / trang ngày B11-DayCard, B7)
             │   └── layout/           # logo, ảnh đại diện, thanh điều hướng (máy tính + tab dưới điện thoại), khung trang,
-            │                         # thanh ngoại tuyến (OfflineBanner), thẻ nổi "Đang đánh thức máy chủ…" (WakingBanner), trạng thái trang (PageStates: đang tải, 404, lỗi), logo Google (GoogleMark), nút chọn ngôn ngữ VI/EN (LanguageSwitch),
+            │                         # thanh ngoại tuyến (OfflineBanner), thẻ nổi "Đang đánh thức máy chủ…" (WakingBanner) và "Jotly có bản mới" (UpdatePrompt), trạng thái trang (PageStates: đang tải, 404, lỗi, cần có mạng), logo Google (GoogleMark), nút chọn ngôn ngữ VI/EN (LanguageSwitch),
             │                         # khung công khai (PlainFrame: 404/lỗi khi chưa đăng nhập)
             ├── lib/                  # query.ts, limits.ts, utils.ts, catalog.ts (icons/cờ từ shared/),
             │                         # theme.ts (Sáng / Tối / Hệ thống / Theo giờ), date.ts (ngày theo múi giờ hồ sơ),
@@ -184,7 +185,7 @@ dailydiary/
             │                         # profile.ts (GET/PATCH /me), session.ts (đăng xuất, đăng nhập thử), text.ts (bỏ dấu, tô sáng),
             │                         # demo.ts (dữ liệu mẫu chỉ cho dev, bỏ khi có API; ?demo=empty xem màn trống; demoWrite lưu tạm trong tab),
             │                         # i18n.ts (i18next: ngôn ngữ vi/en lưu ở localStorage, t cho code ngoài component, useT/useLanguage cho component; tiếng Anh tải riêng), rich.tsx (chữ dịch có thẻ <b> giữa câu), image.ts (kiểm tra loại/kích thước, nén WebP + ảnh thu nhỏ: preparePhoto/prepareAvatar), online.ts (trạng thái mạng), serverWake.ts (nhận ra request chậm khi máy chủ ngủ dậy, chờ máy chủ thức trước khi sang Google);
-            │                         # autosave.ts (bộ máy tự lưu, F-06), storage.ts (nháp IndexedDB qua `idb`);
+            │                         # autosave.ts (bộ máy tự lưu, F-06), storage.ts (nháp IndexedDB qua `idb`), pendingDrafts.ts (gửi nháp còn kẹt lúc mở app), offline.ts (hồ sơ rút gọn để mở khi mất mạng), appUpdate.ts (đăng ký service worker, báo bản mới);
             │                         # usage.ts (GET /me/data-summary: số trang/ảnh + dung lượng, dùng ở Hồ sơ và ô tải ảnh)
             ├── locales/              # bản dịch giao diện (ADR 0006): vi/ (nguồn chuẩn) và en/, mỗi tính năng một file <nhóm>.ts
             │                         # (common, catalog, errors, components, landing, auth, profile, entry, timeline, pixels, search,
@@ -383,3 +384,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 55 | 22/12/2026 | Hướng dẫn cho người mới có phóng màn hình: thêm `features/entry/tour.test.ts`; không thêm thư mục |
 | 56 | 23/12/2026 | Tổng kết tháng/năm kiểu kệ sổ (đợt 1): `features/recap/`, `routes/MonthBookPage.tsx` (`/timeline/:month`), `locales/*/recap.ts`; dùng API sẵn có |
 | 57 | 23/12/2026 | Web cài được lên màn hình chính (ADR 0009): sửa `public/manifest.webmanifest`, `index.html`; không thêm thư mục |
+| 58 | 24/12/2026 | Mở app khi mất mạng + báo bản mới (ADR 0009): `src/sw.js`, `lib/{offline,pendingDrafts,appUpdate}.ts`, `features/entry/OfflineToday.tsx`, `components/HeldDraftNotice.tsx` (+ test), `features/auth/useNeedsNetwork.ts`, `components/layout/UpdatePrompt.tsx`; không thêm thư mục |

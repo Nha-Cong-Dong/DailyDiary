@@ -59,7 +59,7 @@ describe('storage (nháp IndexedDB)', () => {
     })
     resetStorageForTests()
     const key = await draftUserKey('alice@example.com')
-    await expect(saveDraft(key, '2026-10-18', fields, null)).resolves.toBeUndefined()
+    await expect(saveDraft(key, '2026-10-18', fields, null)).resolves.toBe(false)
     await expect(loadDraft(key, '2026-10-18')).resolves.toBeNull()
     await expect(clearDrafts(key)).resolves.toBeUndefined()
     vi.stubGlobal('indexedDB', undefined)

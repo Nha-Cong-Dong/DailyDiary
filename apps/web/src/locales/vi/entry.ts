@@ -129,6 +129,14 @@ export default {
     skip: 'Bỏ qua hướng dẫn',
     progress: 'Bước {{n}} / {{total}}',
   },
+  offline: {
+    prompt: 'Chấm một mức để bắt đầu.',
+    kept: 'Đã giữ trên máy này. Có mạng sẽ tự lưu.',
+    notKept: 'Trình duyệt không cho giữ chữ trên máy này. Hãy chép lại nơi khác trước khi đóng.',
+    maybeTwo: 'Nếu hôm nay đã có bản lưu trước đó, Jotly sẽ hỏi bạn giữ bản nào.',
+    held: 'Bản bạn viết ngày {{date}} khi mất mạng chưa lưu được, có thể vì ngày đó đã có bản khác.',
+    review: 'Xem lại',
+  },
   today: {
     opening: 'Đang mở trang hôm nay…',
     openFailed: 'Không mở được trang hôm nay. Thử tải lại.',
