@@ -15,6 +15,7 @@ import { LettersPage } from '@/routes/LettersPage'
 import { SharedListPage } from '@/routes/SharedListPage'
 import { TimelinePage } from '@/routes/TimelinePage'
 import { TodayPage } from '@/routes/TodayPage'
+import { MonthBookPage } from '@/routes/MonthBookPage'
 import { TrashPage } from '@/routes/TrashPage'
 import { makeEntry, makeMe, mockApi, renderWithMe } from '@/test/withMe'
 
@@ -49,6 +50,8 @@ const SCREENS: { name: string; route: RouteObject; path: string; guest?: boolean
   { name: 'sửa ngày', route: { path: '/day/:date/edit', Component: DayEditPage }, path: '/day/2026-10-18/edit', ready: /Save/ },
   { name: 'Dòng thời gian', route: { path: '/timeline', Component: TimelinePage }, path: '/timeline', ready: /Timeline|Month/ },
   { name: 'Year in Pixels', route: { path: '/pixels', Component: PixelsPage }, path: '/pixels', ready: /Year in Pixels|pixels/i },
+  { name: 'Cuốn sổ tháng', route: { path: '/timeline/:month', Component: MonthBookPage }, path: '/timeline/2026-10', ready: /October book/ },
+  { name: 'Kệ sổ', route: { path: '/pixels', Component: PixelsPage }, path: '/pixels?view=shelf&y=2026&m=10', ready: /October, 2 pages/ },
   { name: 'Tìm kiếm', route: { path: '/search', Component: SearchPage }, path: '/search', ready: /Search/ },
   { name: 'Hồ sơ', route: { path: '/profile', Component: ProfilePage }, path: '/profile', ready: /Profile|Language/ },
   { name: 'Đang chia sẻ', route: { path: '/profile/shares', Component: SharedListPage }, path: '/profile/shares', ready: /shar/i },

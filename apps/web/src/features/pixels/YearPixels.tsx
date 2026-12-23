@@ -1,6 +1,6 @@
 import { ArrowRight, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { BottomSheet } from '@/components/diary/BottomSheet'
 import { DayPeek } from '@/components/diary/DayPeek'
 import { DayMorph } from '@/components/diary/DayMorph'
@@ -10,6 +10,9 @@ import { PixelLegend } from '@/components/diary/PixelCell'
 import type { PixelFilter } from '@/components/diary/pixelFilter'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Segmented } from '@/components/ui/segmented'
+import { shelfBooks } from '@/features/recap/recap'
+import { YearShelf } from '@/features/recap/YearShelf'
 import { flagHex, scoreLabel, type Score } from '@/lib/catalog'
 import { longDateLabel, todayIn, useNow, type DateString } from '@/lib/date'
 import { useProfile } from '@/lib/profile'
@@ -17,7 +20,7 @@ import { useDarkMode } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { ColorByToggle, FlagLegend } from './ColorByFlag'
 import { useColorBy } from './useColorBy'
-import { useDayPreview, usePixels } from './usePixels'
+import { useDayPreview, usePixels, yearParam } from './usePixels'
 import { YearEmpty } from './YearEmpty'
 import { YearGrid } from './YearGrid'
 import { decimal, yearStats, type Month } from './yearStats'
@@ -201,14 +204,17 @@ export function YearPixels() {
   const { timeZone, iconSetId } = useProfile()
   const now = useNow()
   const today = todayIn(timeZone, now)
-  const [year, setYear] = useState(() => Number(today.slice(0, 4)))
-  const [selected, setSelected] = useState<DateString | null>(today)
+  // Cách xem, năm và cuốn đang rút nằm trên URL (?view=shelf&y=2026&m=11) để mở một cuốn rồi quay lại vẫn đúng chỗ.
+  const [params, setParams] = useSearchParams()
+  const shelf = params.get('view') === 'shelf'
+  const year = yearParam(params) ?? Number(today.slice(0, 4))
+  const [selected, setSelected] = useState<DateString | null>(() => (today.startsWith(`${year}-`) ? today : null))
   const [filter, setFilter] = useState<PixelFilter | null>(null)
   const [highlight, setHighlight] = useState<PixelFilter | null>(null)
   const [sheet, setSheet] = useState<DateString | null>(null)
   const [colorBy, setColorBy] = useColorBy()
   const byFlag = colorBy === 'flag'
-  const { data, isPending, isError } = usePixels(year, today)
+  const { data, isPending, isError, isPlaceholderData } = usePixels(year, today)
 
   if (isPending) return <YearSkeleton />
   if (isError)
@@ -227,6 +233,7 @@ export function YearPixels() {
   const at = years.indexOf(year)
   const prevYear = at > 0 ? years[at - 1] : null
   const nextYear = at < years.length - 1 ? years[at + 1] : null
+  const books = shelfBooks(s.grid, data.joined, today)
   const pastYear = `${year}-12-31` < today
   const joinedThisYear = data.joined.startsWith(`${year}-`)
   const avgLevel = s.average ? (Math.max(1, Math.round(s.average)) as Score) : null
@@ -237,8 +244,22 @@ export function YearPixels() {
     filter === 'missing' ? c.kind === 'missing' : filter === 'future' ? c.kind === 'future' : c.score === filter,
   ).length
 
+  function setUrl(next: Record<string, string | null>) {
+    setParams(
+      (p) => {
+        const n = new URLSearchParams(p)
+        for (const [k, v] of Object.entries(next)) {
+          if (v) n.set(k, v)
+          else n.delete(k)
+        }
+        return n
+      },
+      { replace: true, preventScrollReset: true },
+    )
+  }
+
   function changeYear(y: number) {
-    setYear(y)
+    setUrl({ y: String(y), m: null })
     setFilter(null)
     setHighlight(null)
     setSelected(y === Number(today.slice(0, 4)) ? today : null)
@@ -303,9 +324,11 @@ export function YearPixels() {
         <div className="flex flex-col gap-1.5">
           <h1 className="text-title">{t('pixels:title')}</h1>
           <p className="text-body text-ink-soft max-md:hidden">
-            {joinedThisYear
-              ? t('pixels:subtitleJoined', { day: joinedDay, month: joinedMonth, monthShort: joinedMonthShort, year })
-              : t('pixels:subtitleDefault')}
+            {shelf
+              ? t('recap:shelf.subtitle', { pages: s.recorded, books: books.filter((b) => b.pages).length })
+              : joinedThisYear
+                ? t('pixels:subtitleJoined', { day: joinedDay, month: joinedMonth, monthShort: joinedMonthShort, year })
+                : t('pixels:subtitleDefault')}
           </p>
         </div>
         <div role="group" aria-label={t('pixels:year.group')} className="inline-flex items-center gap-1.5">
@@ -335,105 +358,126 @@ export function YearPixels() {
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-        {stats.map((st, i) => (
-          <div
-            key={st.label}
-            className="flex animate-rise flex-col rounded-[16px] border-[1.5px] border-stroke bg-card px-3 py-2.5 shadow-sm md:gap-1 md:rounded-[18px] md:px-5 md:py-[18px]"
-            style={delay(0.04 + i * 0.05)}
-          >
-            <dt className="text-label font-normal text-ink-soft">{st.label}</dt>
-            <dd className="nums inline-flex items-center gap-1.5 text-xl leading-7 font-bold whitespace-nowrap [font-variation-settings:'FLAR'_60] md:gap-2.5 md:text-[22px] md:leading-9 lg:text-[28px]">
-              {st.swatch ? <span aria-hidden="true" className={cn('size-3.5 shrink-0 rounded-[4px] border border-stroke', SCORE_BG[st.swatch])} /> : null}
-              {st.value}
-            </dd>
-            <dd className="text-label font-normal text-ink-soft">{st.sub}</dd>
-          </div>
-        ))}
-      </dl>
+      <Segmented
+        options={[
+          { value: 'grid', label: t('recap:shelf.grid') },
+          { value: 'shelf', label: t('recap:shelf.shelf') },
+        ]}
+        value={shelf ? 'shelf' : 'grid'}
+        onChange={(v) => setUrl({ view: v === 'shelf' ? 'shelf' : null, m: null })}
+        ariaLabel={t('recap:shelf.view')}
+        className="w-full md:w-60"
+      />
 
-      <ColorByToggle value={colorBy} onChange={changeColorBy} className="-mb-2 self-start md:-mb-4" />
-
-      {/* Điện thoại: chú thích lọc là hàng chip cuộn ngang trên bảng. */}
-      <div className={cn('flex flex-col gap-2 md:hidden', byFlag && 'hidden')}>
-        <PixelLegend
-          className="-mx-4 scroll-quiet flex-nowrap overflow-x-auto pl-4 after:block after:w-3 after:shrink-0 after:content-[''] [&_button]:h-9 [&_button]:touch-manipulation [&_button]:border-line-soft [&_button]:whitespace-nowrap [&_button]:select-none [&_button[aria-pressed=true]]:border-stroke"
-          active={filter}
-          onToggle={(k) => setFilter((f) => (f === k ? null : k))}
-          hide={pastYear ? ['future'] : []}
-        />
-        {filter !== null ? (
-          <p role="status" className="flex animate-fade items-center justify-between gap-2 text-label font-normal text-ink-soft">
-            {filterText}
-            <button type="button" onClick={() => setFilter(null)} className="link-underline min-h-11 cursor-pointer px-1 font-semibold text-ink">
-              {t('pixels:filter.clear')}
-            </button>
-          </p>
-        ) : null}
-      </div>
-
-      <section
-        aria-label={t('pixels:grid.aria')}
-        className={cn(panel, 'flex animate-rise flex-col gap-[18px] rounded-[18px] p-3 shadow-sm md:rounded-lg md:p-6 md:shadow-md')}
-        style={delay(0.1)}
-      >
-        <YearGrid
-          grid={s.grid}
-          monthAverages={s.monthAverages}
-          today={today}
-          selected={selected}
-          onSelect={pick}
-          focus={byFlag ? null : (highlight ?? filter)}
-          colorBy={colorBy}
-          flags={data.flags}
-        />
-        {byFlag ? <FlagLegend flags={data.flags} written={s.recorded} className="border-t-[1.5px] border-dashed border-line-soft pt-3.5" /> : null}
-        <div className={cn('flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-dashed border-line-soft pt-3.5 max-md:hidden', byFlag && 'hidden')}>
-          <PixelLegend
-            active={filter}
-            onToggle={(k) => setFilter((f) => (f === k ? null : k))}
-            onHighlight={setHighlight}
-            hide={pastYear ? ['future'] : []}
-          />
-          {filter !== null ? (
-            <div className="inline-flex items-center gap-2.5 text-label font-normal text-ink-soft">
-              <span aria-live="polite">{filterText}</span>
-              <Button variant="outline" size="sm" onClick={() => setFilter(null)}>
-                {t('pixels:filter.clear')}
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      </section>
-
-      <p className="-mt-2 text-label font-normal text-ink-soft md:hidden">
-        {t('pixels:phoneHint')}
-      </p>
-
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))] items-start gap-6 max-md:hidden">
-        <SelectedDay date={selected} iconSetId={iconSetId} today={today} morph={sheet !== selected} />
-        <section aria-labelledby="dist-h" className={cn(panel, 'flex animate-rise flex-col gap-4')} style={delay(0.26)}>
-          <h2 id="dist-h" className={panelHeading}>
-            {t('pixels:distribution', { year })}
-          </h2>
-          <ul className="flex flex-col gap-3">
-            {([5, 4, 3, 2, 1] as Score[]).map((k) => (
-              <li key={k} className="grid grid-cols-[96px_minmax(0,1fr)_36px] items-center gap-3">
-                <span className="text-label font-medium">
-                  {t('pixels:scoreRow', { score: k, label: scoreLabel(iconSetId, k) })}
-                </span>
-                <span aria-hidden="true" className="h-3.5 overflow-hidden rounded-full border-[1.5px] border-stroke bg-sunk">
-                  <span
-                    className={cn('block h-full origin-left animate-paint border-r-[1.5px] border-stroke', SCORE_BG[k])}
-                    style={{ width: `${Math.round((counts[k - 1] / maxCount) * 100)}%` }}
-                  />
-                </span>
-                <span className="nums text-right text-label">{counts[k - 1]}</span>
-              </li>
+      {shelf ? (
+        isPlaceholderData ? (
+          <span aria-hidden="true" className="skeleton h-[420px]" />
+        ) : (
+          <YearShelf key={year} books={books} month={Number(params.get('m')) || null} onPick={(m) => setUrl({ m: String(m) })} />
+        )
+      ) : (
+        <>
+          <dl className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
+            {stats.map((st, i) => (
+              <div
+                key={st.label}
+                className="flex animate-rise flex-col rounded-[16px] border-[1.5px] border-stroke bg-card px-3 py-2.5 shadow-sm md:gap-1 md:rounded-[18px] md:px-5 md:py-[18px]"
+                style={delay(0.04 + i * 0.05)}
+              >
+                <dt className="text-label font-normal text-ink-soft">{st.label}</dt>
+                <dd className="nums inline-flex items-center gap-1.5 text-xl leading-7 font-bold whitespace-nowrap [font-variation-settings:'FLAR'_60] md:gap-2.5 md:text-[22px] md:leading-9 lg:text-[28px]">
+                  {st.swatch ? <span aria-hidden="true" className={cn('size-3.5 shrink-0 rounded-[4px] border border-stroke', SCORE_BG[st.swatch])} /> : null}
+                  {st.value}
+                </dd>
+                <dd className="text-label font-normal text-ink-soft">{st.sub}</dd>
+              </div>
             ))}
-          </ul>
-        </section>
-      </div>
+          </dl>
+
+          <ColorByToggle value={colorBy} onChange={changeColorBy} className="-mb-2 self-start md:-mb-4" />
+
+          {/* Điện thoại: chú thích lọc là hàng chip cuộn ngang trên bảng. */}
+          <div className={cn('flex flex-col gap-2 md:hidden', byFlag && 'hidden')}>
+            <PixelLegend
+              className="-mx-4 scroll-quiet flex-nowrap overflow-x-auto pl-4 after:block after:w-3 after:shrink-0 after:content-[''] [&_button]:h-9 [&_button]:touch-manipulation [&_button]:border-line-soft [&_button]:whitespace-nowrap [&_button]:select-none [&_button[aria-pressed=true]]:border-stroke"
+              active={filter}
+              onToggle={(k) => setFilter((f) => (f === k ? null : k))}
+              hide={pastYear ? ['future'] : []}
+            />
+            {filter !== null ? (
+              <p role="status" className="flex animate-fade items-center justify-between gap-2 text-label font-normal text-ink-soft">
+                {filterText}
+                <button type="button" onClick={() => setFilter(null)} className="link-underline min-h-11 cursor-pointer px-1 font-semibold text-ink">
+                  {t('pixels:filter.clear')}
+                </button>
+              </p>
+            ) : null}
+          </div>
+
+          <section
+            aria-label={t('pixels:grid.aria')}
+            className={cn(panel, 'flex animate-rise flex-col gap-[18px] rounded-[18px] p-3 shadow-sm md:rounded-lg md:p-6 md:shadow-md')}
+            style={delay(0.1)}
+          >
+            <YearGrid
+              grid={s.grid}
+              monthAverages={s.monthAverages}
+              today={today}
+              selected={selected}
+              onSelect={pick}
+              focus={byFlag ? null : (highlight ?? filter)}
+              colorBy={colorBy}
+              flags={data.flags}
+            />
+            {byFlag ? <FlagLegend flags={data.flags} written={s.recorded} className="border-t-[1.5px] border-dashed border-line-soft pt-3.5" /> : null}
+            <div className={cn('flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-dashed border-line-soft pt-3.5 max-md:hidden', byFlag && 'hidden')}>
+              <PixelLegend
+                active={filter}
+                onToggle={(k) => setFilter((f) => (f === k ? null : k))}
+                onHighlight={setHighlight}
+                hide={pastYear ? ['future'] : []}
+              />
+              {filter !== null ? (
+                <div className="inline-flex items-center gap-2.5 text-label font-normal text-ink-soft">
+                  <span aria-live="polite">{filterText}</span>
+                  <Button variant="outline" size="sm" onClick={() => setFilter(null)}>
+                    {t('pixels:filter.clear')}
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          </section>
+
+          <p className="-mt-2 text-label font-normal text-ink-soft md:hidden">
+            {t('pixels:phoneHint')}
+          </p>
+
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))] items-start gap-6 max-md:hidden">
+            <SelectedDay date={selected} iconSetId={iconSetId} today={today} morph={sheet !== selected} />
+            <section aria-labelledby="dist-h" className={cn(panel, 'flex animate-rise flex-col gap-4')} style={delay(0.26)}>
+              <h2 id="dist-h" className={panelHeading}>
+                {t('pixels:distribution', { year })}
+              </h2>
+              <ul className="flex flex-col gap-3">
+                {([5, 4, 3, 2, 1] as Score[]).map((k) => (
+                  <li key={k} className="grid grid-cols-[96px_minmax(0,1fr)_36px] items-center gap-3">
+                    <span className="text-label font-medium">
+                      {t('pixels:scoreRow', { score: k, label: scoreLabel(iconSetId, k) })}
+                    </span>
+                    <span aria-hidden="true" className="h-3.5 overflow-hidden rounded-full border-[1.5px] border-stroke bg-sunk">
+                      <span
+                        className={cn('block h-full origin-left animate-paint border-r-[1.5px] border-stroke', SCORE_BG[k])}
+                        style={{ width: `${Math.round((counts[k - 1] / maxCount) * 100)}%` }}
+                      />
+                    </span>
+                    <span className="nums text-right text-label">{counts[k - 1]}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </>
+      )}
       <DaySheet date={sheet} iconSetId={iconSetId} today={today} onClose={() => setSheet(null)} />
     </div>
   )

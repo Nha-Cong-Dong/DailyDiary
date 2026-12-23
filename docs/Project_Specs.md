@@ -76,7 +76,8 @@ Người dùng từ 16 tuổi.
 | `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua, ngày này năm trước, hướng dẫn cho người mới phóng vào từng chỗ (xem lại từ thẻ Hướng dẫn sử dụng đầu trang Hồ sơ) | Có        |
 | `/day/:date` · `/day/:date/edit` · `/day/:date/backfill` | Xem một ngày · Sửa trang cũ · Ghi bù                                                    | Có        |
 | `/timeline?m=YYYY-MM`                                    | Dòng thời gian + lịch + thống kê tháng                                                  | Có        |
-| `/pixels`                                                | Year in Pixels                                                                          | Có        |
+| `/timeline/:month` | Cuốn sổ của một tháng đã qua: bìa vẽ từ điểm từng ngày, chuỗi, ngày vui gần nhất, ảnh, từ khóa; tháng này thì về `/timeline` | Có |
+| `/pixels` · `/pixels?view=shelf&y=YYYY&m=M`              | Year in Pixels · Kệ sổ: mỗi tháng một gáy sổ, bấm để rút ra                             | Có        |
 | `/search`                                                | Tìm kiếm                                                                                | Có        |
 | `/profile` · `/profile/shares` · `/profile/letters` · `/profile/trash` | Hồ sơ & cài đặt · Trang đang chia sẻ · Thư gửi tương lai · Thùng rác | Có |
 | `/social` | Mã bạn, bạn bè, lời mời, sổ chung (mở một cuốn sổ ngay trong màn này) | Có |
@@ -118,6 +119,9 @@ Người dùng từ 16 tuổi.
 - 365/366 ô theo 12 tháng, tô theo điểm hoặc theo cờ (lựa chọn nhớ trên trình duyệt); ô trước ngày bắt đầu dùng là
   "trước khi dùng".
 - 1 request/năm, vài KB (điểm là chuỗi 365/366 ký tự, `"0"` = chưa ghi). Chỉ chọn năm có dữ liệu. Bấm ô để xem nhanh.
+- **Kệ sổ** (cách xem thứ hai): mỗi tháng một gáy sổ, càng nhiều trang càng dày; tháng này là "Đang viết", hết tháng mới đóng bìa.
+  Đầu tháng (7 ngày) màn Hôm nay báo cuốn tháng trước nếu có trang; đã mở hoặc "Để sau" chỉ nhớ trên trình duyệt.
+  Trang tổng kết không nhắc ngày điểm thấp. Lưu/chia sẻ ảnh bìa: chưa làm (đợt 2).
 
 ### F-04. Đăng nhập và hồ sơ
 

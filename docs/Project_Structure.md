@@ -153,6 +153,8 @@ dailydiary/
             │   │                     # GET /entries?month (danh sách), GET /calendar/{y}/{m} (lịch + chuỗi ngày)
             │   ├── calendar/         # dự phòng, chưa dùng: lịch tháng nằm trong timeline/ theo thiết kế B8
             │   ├── pixels/           # Year in Pixels cả năm; GET /pixels/{year} (dạng gọn), xem nhanh ngày qua GET /entries/{day}
+            │   ├── recap/            # cuốn sổ của tháng + kệ sổ cả năm: MonthBook.tsx (/timeline/:month), YearShelf.tsx (trong /pixels?view=shelf),
+            │   │                     # RecapCard.tsx (thẻ ở Hôm nay đầu tháng và Dòng thời gian), BookCover.tsx (bìa vẽ từ điểm), recap.ts; không có API riêng
             │   ├── search/           # tìm theo từ khóa + bộ lọc; GET /search (chờ ngừng gõ 300 ms, Xem thêm theo cursor), /keywords/top
             │   ├── share/            # Chia sẻ một trang (F-10, thiết kế B8): hộp thoại, trang người nhận, trang đang chia sẻ,
             │   │                     # link đã tắt; kiểu lấy từ schema.d.ts, dữ liệu mẫu demoShares.ts; components/
@@ -305,10 +307,10 @@ dailydiary/
 | `apps/api/app/db/migrations/` | 2 | 17 | m0002–m0016 (share_links, norm, avatar, feedback, deletion_log, sổ chung, thư, nhắc viết…) |
 | `apps/api/app/jobs/` | 1 | 6 | purge_accounts, backup_db, backup_photos, blobstore, run |
 | `apps/api/tests/` | 9 | 38 | test cho mọi router (gồm truy cập chéo), `jobs/`, `fakes.py` |
-| `apps/web/src/features/` | 11 | 127 | landing, share, legal, social, letters + nội dung thật cho các thư mục `.gitkeep` |
+| `apps/web/src/features/` | 11 | 134 | landing, share, legal, social, letters, recap + nội dung thật cho các thư mục `.gitkeep` |
 | `apps/web/src/components/` | 2 | 47 | `diary/` (icon, ô lịch, ô pixel, ảnh, BottomSheet…), `layout/`, thêm component shadcn |
 | `apps/web/src/lib/` | 4 | 32 | date, profile, session, autosave, storage, image, usage, theme… |
-| `apps/web/src/routes/` | 4 | 28 | một `<Tên>Page.tsx` cho mỗi màn, `prefetch.ts` |
+| `apps/web/src/routes/` | 4 | 29 | một `<Tên>Page.tsx` cho mỗi màn, `prefetch.ts` |
 | `apps/web/e2e/` | 1 | 14 | đăng nhập, nhật ký, tự lưu, ảnh, dòng thời gian, Year in Pixels, tìm kiếm, góp ý, xóa dữ liệu, sổ chung, thư, hướng dẫn |
 
 Thay đổi về **hình dạng** (không chỉ thêm file):
@@ -379,3 +381,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 53 | 22/12/2026 | Hướng dẫn từng bước cho người mới: `features/entry/components/GuideTour.tsx` + `features/entry/tour.ts` thay `FirstVisitGuide.tsx`, `e2e/tour.spec.ts`; biểu tượng app trong `public/` (`app-icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `manifest.webmanifest`); logo dẫn về trang giới thiệu |
 | 54 | 22/12/2026 | Đồng bộ tài liệu với code sau PR #21–#24 (logo mầm chữ J): cập nhật cây và bảng đếm; không đổi cấu trúc |
 | 55 | 22/12/2026 | Hướng dẫn cho người mới có phóng màn hình: thêm `features/entry/tour.test.ts`; không thêm thư mục |
+| 56 | 23/12/2026 | Tổng kết tháng/năm kiểu kệ sổ (đợt 1): `features/recap/`, `routes/MonthBookPage.tsx` (`/timeline/:month`), `locales/*/recap.ts`; dùng API sẵn có |

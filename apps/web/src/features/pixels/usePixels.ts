@@ -29,6 +29,12 @@ export function decodeYear(year: number, scores: string, flags: Record<string, s
   return { days, flags: flagByDate }
 }
 
+/** Năm trên URL (`?y=2026`); null khi thiếu hoặc sai. */
+export function yearParam(params: URLSearchParams): number | null {
+  const y = params.get('y')
+  return y && /^20\d\d$/.test(y) ? Number(y) : null
+}
+
 /** Cấu hình truy vấn (dữ liệu thô), dùng chung cho hook và tải trước theo route (routes/prefetch.ts). */
 export const pixelsQuery = (year: number) =>
   queryOptions({
