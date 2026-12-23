@@ -27,6 +27,7 @@ import { GuideTour } from './components/GuideTour'
 import { HeldDraftNotice } from './components/HeldDraftNotice'
 import { LetterNotice } from '@/features/letters/LetterNotice'
 import { RecapNotice } from '@/features/recap/RecapCard'
+import { InstallInvite } from '@/features/install/InstallInvite'
 import { LastYearCard } from '@/features/timeline/LastYearCard'
 import { WeekStrip } from './components/WeekStrip'
 import { toDayEntry, type DayEntry } from './entries'
@@ -360,6 +361,7 @@ function TodayForm({ today, now, initial }: { today: string; now: Date; initial:
       <ConflictDialog conflict={autosave.conflict} onKeepMine={autosave.keepMine} onTakeTheirs={autosave.takeTheirs} />
 
       <LastYearCard today={today} />
+      {tourOpen || !record || !recent ? null : <InstallInvite pages={Object.keys(recent.days).length + 1} />}
       {tourOpen ? (
         <GuideTour steps={tourStepsFor(replay, Boolean(score))} step={tourStep} waiting={tourStep === 'score' && !score && !replay} onStep={setTourStep} onClose={closeTour} />
       ) : null}

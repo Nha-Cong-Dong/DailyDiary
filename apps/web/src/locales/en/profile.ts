@@ -165,7 +165,6 @@ const en: Shape<typeof vi> = {
     deleteFailed: 'Couldn’t delete your account.',
     retryNote: 'Check your connection and try again; nothing has been deleted.',
     privacy: 'Privacy policy',
-    devBuild: 'Jotly · dev build',
     editSheet: 'Edit profile',
     cancel: 'Cancel',
     save: 'Save',

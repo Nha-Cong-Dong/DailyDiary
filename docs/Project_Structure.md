@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 58 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 59 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -149,6 +149,7 @@ dailydiary/
             │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (7 ngày qua, chuỗi, trang gần nhất), useFrequentSubIcons.ts
             │   │                     # (sub icon hay dùng); useAutosave.ts (tự lưu + nháp + xung đột, components/ConflictDialog.tsx);
             │   │                     # OfflineToday.tsx (trang hôm nay khi mất mạng), components/HeldDraftNotice.tsx (bài ngoại tuyến chưa gửi được), DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: phóng vào từng chỗ, làm xám phần còn lại); components/ vì ≥ 6 component
+            │   ├── install/          # cài lên màn hình chính (ADR 0009): thẻ mời ở Hôm nay, nút cài + bảng chỉ cách thêm bằng tay
             │   ├── timeline/         # dòng thời gian theo tháng: danh sách, nhịp điểm, lịch, thống kê tháng, hôm nay chưa viết +
             │   │                     # chấm điểm nhanh, bản điện thoại (thiết kế B8, B10);
             │   │                     # GET /entries?month (danh sách), GET /calendar/{y}/{m} (lịch + chuỗi ngày)
@@ -185,7 +186,7 @@ dailydiary/
             │                         # profile.ts (GET/PATCH /me), session.ts (đăng xuất, đăng nhập thử), text.ts (bỏ dấu, tô sáng),
             │                         # demo.ts (dữ liệu mẫu chỉ cho dev, bỏ khi có API; ?demo=empty xem màn trống; demoWrite lưu tạm trong tab),
             │                         # i18n.ts (i18next: ngôn ngữ vi/en lưu ở localStorage, t cho code ngoài component, useT/useLanguage cho component; tiếng Anh tải riêng), rich.tsx (chữ dịch có thẻ <b> giữa câu), image.ts (kiểm tra loại/kích thước, nén WebP + ảnh thu nhỏ: preparePhoto/prepareAvatar), online.ts (trạng thái mạng), serverWake.ts (nhận ra request chậm khi máy chủ ngủ dậy, chờ máy chủ thức trước khi sang Google);
-            │                         # autosave.ts (bộ máy tự lưu, F-06), storage.ts (nháp IndexedDB qua `idb`), pendingDrafts.ts (gửi nháp còn kẹt lúc mở app), offline.ts (hồ sơ rút gọn để mở khi mất mạng), appUpdate.ts (đăng ký service worker, báo bản mới);
+            │                         # autosave.ts (bộ máy tự lưu, F-06), storage.ts (nháp IndexedDB qua `idb`), pendingDrafts.ts (gửi nháp còn kẹt lúc mở app), offline.ts (hồ sơ rút gọn để mở khi mất mạng), appUpdate.ts (đăng ký service worker, báo bản mới), install.ts (cài lên màn hình chính);
             │                         # usage.ts (GET /me/data-summary: số trang/ảnh + dung lượng, dùng ở Hồ sơ và ô tải ảnh)
             ├── locales/              # bản dịch giao diện (ADR 0006): vi/ (nguồn chuẩn) và en/, mỗi tính năng một file <nhóm>.ts
             │                         # (common, catalog, errors, components, landing, auth, profile, entry, timeline, pixels, search,
@@ -385,3 +386,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 56 | 23/12/2026 | Tổng kết tháng/năm kiểu kệ sổ (đợt 1): `features/recap/`, `routes/MonthBookPage.tsx` (`/timeline/:month`), `locales/*/recap.ts`; dùng API sẵn có |
 | 57 | 23/12/2026 | Web cài được lên màn hình chính (ADR 0009): sửa `public/manifest.webmanifest`, `index.html`; không thêm thư mục |
 | 58 | 24/12/2026 | Mở app khi mất mạng + báo bản mới (ADR 0009): `src/sw.js`, `lib/{offline,pendingDrafts,appUpdate}.ts`, `features/entry/OfflineToday.tsx`, `components/HeldDraftNotice.tsx` (+ test), `features/auth/useNeedsNetwork.ts`, `components/layout/UpdatePrompt.tsx`; không thêm thư mục |
+| 59 | 24/12/2026 | Lời mời cài (ADR 0009): thêm thư mục `features/install/`, `lib/install.ts`, `locales/*/install.ts`; phiên bản app 0.2.0 lấy từ `package.json`, hiện ở Hồ sơ |

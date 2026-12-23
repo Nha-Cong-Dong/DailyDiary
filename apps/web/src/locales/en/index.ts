@@ -16,5 +16,6 @@ import lib from './lib'
 import social from './social'
 import letters from './letters'
 import recap from './recap'
+import install from './install'
 
-export const en = { common, catalog, errors, components, landing, auth, profile, entry, timeline, pixels, search, share, feedback, legal, lib, social, letters, recap }
+export const en = { common, catalog, errors, components, landing, auth, profile, entry, timeline, pixels, search, share, feedback, legal, lib, social, letters, recap, install }
