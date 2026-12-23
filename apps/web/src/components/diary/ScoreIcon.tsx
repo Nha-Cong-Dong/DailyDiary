@@ -9,11 +9,42 @@ const r = (n: Score) => `var(--score-${n})`
 
 const PETAL =
   'M20 20C15.2 17.4 13.6 12 16 8.2c1.1-1.7 2.6-1.6 4 .4c1.4-2 2.9-2.1 4-.4c2.4 3.8.8 9.2-4 11.8z'
-const CLOUD = 'M9 30h17a5 5 0 0 0 0-10A7 7 0 0 0 13 18.5A5.5 5.5 0 0 0 9 30z'
+const HALF_OPEN_PETAL = 'M20 28c-7-4-7.7-12.5 0-20.5c7.7 8 7 16.5 0 20.5z'
+const OUTER_PETAL =
+  'M20 20c-6.3-1.6-9.3-7.4-8-12.4c1.1-4.4 4.2-6.3 8-5.2c3.8-1.1 6.9.8 8 5.2c1.3 5-1.7 10.8-8 12.4z'
+const INNER_PETAL =
+  'M20 20c-4.5-.9-6.5-4.5-5.6-7.9c.9-3.2 3-4.2 5.6-3.4c2.6-.8 4.7.2 5.6 3.4c.9 3.4-1.1 7-5.6 7.9z'
+const CLOUD = 'M10.5 31h19a7 7 0 0 0 1.2-13.9A10.2 10.2 0 0 0 11.4 15.7A7.7 7.7 0 0 0 10.5 31z'
+const SMALL_CLOUD = 'M6 20h11.5a4.7 4.7 0 0 0 .4-9.4A6.6 6.6 0 0 0 5.7 9.7A5.2 5.2 0 0 0 6 20z'
 const BEAN =
-  'M21 6c6.5 0 10.5 5 10.5 12.5S27.5 34 20.5 34S9 29.5 9 23.5c0-3.5 2.6-4.5 2.6-7.5S11 12 12.5 9.5C14 7.3 17.5 6 21 6z'
-const SPARKLE = (x: number, y: number) =>
-  `M${x} ${y}l.6 2.2l2.2.6l-2.2.6l-.6 2.2l-.6-2.2l-2.2-.6l2.2-.6z`
+  'M20.5 5c5.6 0 9 4 9 10.2S26 28.5 20 28.5S10.2 24.7 10.2 19.7c0-3 2.2-3.8 2.2-6.4S11.9 9.7 13.3 7.7C14.6 5.9 17.4 5 20.5 5z'
+
+/** n cánh hoa giống nhau xoay quanh tâm khung. */
+function Ring({ n, d, fill, from = 0 }: { n: number; d: string; fill: string; from?: number }) {
+  return Array.from({ length: n }, (_, i) => (
+    <path key={i} d={d} fill={fill} transform={`rotate(${from + (360 / n) * i} 20 20)`} />
+  ))
+}
+
+function Dot({ x, y, r, fill = FACE }: { x: number; y: number; r: number; fill?: string }) {
+  return <circle cx={x} cy={y} r={r} fill={fill} stroke="none" />
+}
+
+/** Vết lõm trên mặt trăng: nét mảnh hơn viền. */
+function Crater({ x, y, r }: { x: number; y: number; r: number }) {
+  return <circle cx={x} cy={y} r={r} strokeWidth="1.3" />
+}
+
+function Star({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <path
+      d="M0-3.2l.9 2.3l2.3.9l-2.3.9l-.9 2.3l-.9-2.3l-2.3-.9l2.3-.9z"
+      transform={`translate(${x} ${y}) scale(${scale})`}
+      fill={INK}
+      stroke="none"
+    />
+  )
+}
 
 function Flower({ fill, rotate = 0 }: { fill: string; rotate?: number }) {
   return (
@@ -28,53 +59,47 @@ function Flower({ fill, rotate = 0 }: { fill: string; rotate?: number }) {
 const sprout: Record<Score, ReactNode> = {
   1: (
     <g stroke={INK}>
-      <path d="M10 33.5c2.5-5 17.5-5 20 0" fill="var(--icon-soil)" />
-      <path d="M7 33.5h26" />
-      <ellipse cx="20" cy="27" rx="4.5" ry="3.3" transform="rotate(-20 20 27)" fill={r(1)} />
+      <path d="M3.5 19.5c3-2 6-1 9-.5s5-1.3 8-.8s6 1.5 8.5.6s5-1 7.5.7V32a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 32z" fill="var(--icon-soil)" />
+      <path d="M20 23.5C20.8 18 19 14.5 20.5 10.5" />
+      <path d="M20.5 11C19.8 6 22.8 2.8 28 3C28.2 8 25 11.3 20.5 11z" fill="var(--icon-leaf)" />
+      <path d="M11.5 28.2c0-3.7 3.7-6 8.5-6s8.5 2.3 8.5 6s-3.7 5.6-8.5 5.6s-8.5-1.9-8.5-5.6z" fill={r(1)} />
+      <path d="M20 22.3l-1.7 2.7l2.5 1.5" />
     </g>
   ),
   2: (
     <g stroke={INK}>
-      <path d="M7 33.5h26" />
-      <path d="M20 33.5V22" />
-      <path d="M20 25c-1.5-4.5-5.5-6.5-9.5-6c.2 4.2 4 6.8 9.5 6z" fill={r(2)} />
-      <path d="M20 22.5c1.2-4.6 5-7 9.5-6.8c-.4 4.3-4.2 6.9-9.5 6.8z" fill={r(2)} />
+      <path d="M4 34.5c3.5-6 28.5-6 32 0z" fill="var(--icon-soil)" />
+      <path d="M20 30V16" />
+      <path d="M20 21C18.6 12.8 12 8.6 3.8 9.6C4.4 17.8 11 22.8 20 21z" fill="var(--icon-leaf)" />
+      <path d="M20 17.5C20 9.3 26 4.3 35.6 4.8C35.8 13.4 29.4 18.8 20 17.5z" fill="var(--icon-leaf)" />
+      <path d="M14.8 31c-.4-3.6 1.6-6.2 5.2-6.2s5.6 2.6 5.2 6.2z" fill={r(2)} />
     </g>
   ),
   3: (
     <g stroke={INK}>
-      <path d="M7 33.5h26" />
-      <path d="M20 33.5V17" />
-      <path d="M20 28c-1.4-4.2-5.2-6-9-5.6c.3 4 3.8 6.3 9 5.6z" fill={r(3)} />
-      <path d="M20 18c-3.6 0-5.5-2.7-5.5-5.8c0-3.2 2.4-5.6 5.5-7.7c3.1 2.1 5.5 4.5 5.5 7.7c0 3.1-1.9 5.8-5.5 5.8z" fill={r(3)} />
+      <path d="M20 37V25" />
+      <path d="M20 35c.6-4.6 4.6-7.2 10.2-6.8c.2 4.8-4.4 8-10.2 6.8z" fill="var(--icon-leaf)" />
+      <path d="M20 2.8c6 4.2 9 8.7 9 13.7c0 5.5-3.6 9.2-9 9.2s-9-3.7-9-9.2c0-5 3-9.5 9-13.7z" fill={r(3)} />
+      <path d="M20 2.8c-3.4 4.4-3.6 9.4-.6 13.4" />
+      <path d="M11 16.8c3 .4 4.9 2 5.7 4.5c.8-2 1.9-3.6 3.3-4.8c1.4 1.2 2.5 2.8 3.3 4.8c.8-2.5 2.7-4.1 5.7-4.5c.5 6-3.4 10-9 10s-9.5-4-9-10z" fill="var(--icon-leaf)" />
     </g>
   ),
   4: (
     <g stroke={INK}>
-      <path d="M7 33.5h26" />
-      <path d="M20 33.5V20" />
-      <path d="M20 28c1.4-4.2 5.2-6 9-5.6c-.3 4-3.8 6.3-9 5.6z" fill={r(4)} />
-      <path d="M12.5 8.5l3.8 4.2L20 7.5l3.7 5.2l3.8-4.2v6.3c0 4.3-3.3 6.7-7.5 6.7s-7.5-2.4-7.5-6.7z" fill={r(4)} />
+      <path d="M20 37.5V28" />
+      <path d="M20 35c.6-4.6 4.6-7.2 10.2-6.8c.2 4.8-4.4 8-10.2 6.8z" fill="var(--icon-leaf)" />
+      {[-52, 52, -27, 27].map((a) => (
+        <path key={a} d={HALF_OPEN_PETAL} fill={r(4)} transform={`rotate(${a} 20 28)`} />
+      ))}
+      <path d="M20 28c-7.5-4.5-8.5-14 0-23.5c8.5 9.5 7.5 19 0 23.5z" fill={r(4)} />
+      <path d="M13.2 25.6c1.8-1 4.2-1.2 6.8.4c2.6-1.6 5-1.4 6.8-.4c-.7 3.6-3.3 5.4-6.8 5.4s-6.1-1.8-6.8-5.4z" fill="var(--icon-leaf)" />
     </g>
   ),
   5: (
     <g stroke={INK}>
-      <path d="M7 33.5h26" />
-      <path d="M20 33.5V20" />
-      <path d="M20 29c-1.4-4.2-5.2-6-9-5.6c.3 4 3.8 6.3 9 5.6z" fill={r(5)} />
-      <path d="M20 27c1.4-4.2 5.2-6 9-5.6c-.3 4-3.8 6.3-9 5.6z" fill={r(5)} />
-      {[
-        [20, 7.9],
-        [25.33, 11.77],
-        [23.29, 18.03],
-        [16.71, 18.03],
-        [14.67, 11.77],
-      ].map(([cx, cy]) => (
-        <circle key={cx} cx={cx} cy={cy} r="4.6" fill={r(5)} />
-      ))}
-      <circle cx="20" cy="13.5" r="2.8" fill={INK} />
-      <path d="M5.5 3l.7 2.3l2.3.7l-2.3.7l-.7 2.3l-.7-2.3l-2.3-.7l2.3-.7z" fill={INK} stroke="none" />
-      <circle cx="34" cy="5.5" r="1.1" fill={INK} stroke="none" />
+      <Ring n={6} d={OUTER_PETAL} fill={r(5)} />
+      <Ring n={5} d={INNER_PETAL} fill="var(--icon-flower-inner)" from={36} />
+      <circle cx="20" cy="20" r="3.6" fill="var(--icon-flower-core)" />
     </g>
   ),
 }
@@ -82,44 +107,59 @@ const sprout: Record<Score, ReactNode> = {
 const face: Record<Score, ReactNode> = {
   1: (
     <>
-      <circle cx="20" cy="20" r="15" fill={r(1)} stroke={INK} />
-      <circle cx="14.5" cy="18.5" r="1.7" fill={FACE} />
-      <circle cx="25.5" cy="18.5" r="1.7" fill={FACE} />
-      <path d="M11.5 13.5l4.5 1.6 M28.5 13.5l-4.5 1.6" stroke={FACE} />
-      <path d="M14 28c2.2-4.4 9.8-4.4 12 0" stroke={FACE} />
+      <circle cx="20" cy="20" r="16.5" fill={r(1)} stroke={INK} />
+      <g stroke={FACE}>
+        <path d="M9.8 15.5l5.7-2.7 M30.2 15.5l-5.7-2.7" />
+        <Dot x={14} y={19} r={1.9} />
+        <Dot x={26} y={19} r={1.9} />
+        <path d="M13 29.5c1.4-2.6 3-2.6 4.3-1.2s2.7 1.4 4 0s3.9-1.4 5.7 1.2" />
+        <path d="M27.5 22.2c-1.5 2.3-2.2 3.5-2.2 4.6a2.2 2.2 0 0 0 4.4 0c0-1.1-.7-2.3-2.2-4.6z" fill="var(--icon-tear)" strokeWidth="1.3" />
+      </g>
     </>
   ),
   2: (
     <>
-      <circle cx="20" cy="20" r="15" fill={r(2)} stroke={INK} />
-      <circle cx="14.5" cy="18" r="1.7" fill={FACE} />
-      <circle cx="25.5" cy="18" r="1.7" fill={FACE} />
-      <path d="M15 27c2-2.6 8-2.6 10 0" stroke={FACE} />
+      <circle cx="20" cy="20" r="16.5" fill={r(2)} stroke={INK} />
+      <g stroke={FACE}>
+        <path d="M11 14.8l4-1 M29 14.8l-4-1" />
+        <path d="M11.2 18.8h5.4 M23.4 18.8h5.4" />
+        <path d="M12 19c.2 3 4 3 4 0z M24.2 19c.2 3 4 3 4 0z" fill={FACE} />
+        <path d="M15.5 28.2c2.3-2.5 6.7-2.5 9 0" />
+      </g>
     </>
   ),
   3: (
     <>
-      <circle cx="20" cy="20" r="15" fill={r(3)} stroke={INK} />
-      <circle cx="14.5" cy="18" r="1.7" fill={FACE} />
-      <circle cx="25.5" cy="18" r="1.7" fill={FACE} />
-      <path d="M15 26h10" stroke={FACE} />
+      <circle cx="20" cy="20" r="16.5" fill={r(3)} stroke={INK} />
+      <g stroke={FACE}>
+        <Dot x={14} y={18} r={1.9} />
+        <Dot x={26} y={18} r={1.9} />
+        <path d="M15 26.5h10" />
+      </g>
     </>
   ),
   4: (
     <>
-      <circle cx="20" cy="20" r="15" fill={r(4)} stroke={INK} />
-      <circle cx="14.5" cy="17.5" r="1.7" fill={FACE} />
-      <circle cx="25.5" cy="17.5" r="1.7" fill={FACE} />
-      <path d="M14.5 24.5c2.6 3.6 8.4 3.6 11 0" stroke={FACE} />
+      <circle cx="20" cy="20" r="16.5" fill={r(4)} stroke={INK} />
+      <Dot x={9.8} y={23.5} r={2.1} fill="var(--icon-blush)" />
+      <Dot x={30.2} y={23.5} r={2.1} fill="var(--icon-blush)" />
+      <g stroke={FACE}>
+        <Dot x={14} y={17.5} r={1.9} />
+        <Dot x={26} y={17.5} r={1.9} />
+        <path d="M13.500 24.500c2.900 4.600 10.100 4.600 13 0" />
+      </g>
     </>
   ),
   5: (
     <>
-      <circle cx="20" cy="20" r="15" fill={r(5)} stroke={INK} />
-      <path d="M12.5 18.5c1.2-2.4 4.3-2.4 5.5 0 M22 18.5c1.2-2.4 4.3-2.4 5.5 0" stroke={FACE} />
-      <path d="M13.5 23h13c-.6 4.6-3.2 7-6.5 7s-5.9-2.4-6.5-7z" fill={FACE} stroke={FACE} />
-      <path d={SPARKLE(35, 2.2)} fill={INK} />
-      <circle cx="4.5" cy="7" r="1" fill={INK} />
+      <circle cx="20" cy="20" r="16.5" fill={r(5)} stroke={INK} />
+      <Dot x={9.8} y={22} r={2.1} fill="var(--icon-blush)" />
+      <Dot x={30.2} y={22} r={2.1} fill="var(--icon-blush)" />
+      <g stroke={FACE}>
+        <path d="M10.8 17c1.3-3.4 5.1-3.4 6.4 0 M22.8 17c1.3-3.4 5.1-3.4 6.4 0" />
+        <path d="M12.2 21.8h15.6c-.5 6.4-3.7 9.7-7.8 9.7s-7.3-3.3-7.8-9.7z" fill={FACE} />
+        <path d="M15.7 29.3c1.9-2.7 6.7-2.7 8.6 0c-2.2 2.2-6.4 2.2-8.6 0z" fill="var(--icon-blush)" stroke="none" />
+      </g>
     </>
   ),
 }
@@ -127,39 +167,61 @@ const face: Record<Score, ReactNode> = {
 const moon: Record<Score, ReactNode> = {
   1: (
     <g stroke={INK}>
-      <circle cx="20" cy="20" r="15" fill="var(--icon-moon)" />
-      <circle cx="20" cy="20" r="15" strokeDasharray="2 4" stroke={r(1)} />
-      <path d={SPARKLE(34.5, 3.2)} fill={INK} stroke="none" />
-      <circle cx="5" cy="33" r="1" fill={INK} stroke="none" />
-      <circle cx="35.5" cy="31" r=".8" fill={INK} stroke="none" />
+      <g transform="rotate(-18 20 20)">
+        <circle cx="20" cy="20" r="15.5" fill={r(1)} />
+      </g>
+      <Crater x={15} y={15} r={2.6} />
+      <Crater x={24} y={25} r={3.4} />
+      <Crater x={26} y={14} r={1.5} />
     </g>
   ),
   2: (
     <g stroke={INK}>
-      <circle cx="20" cy="20" r="15" fill="var(--icon-moon)" stroke="none" />
-      <path d="M20 5A15 15 0 0 1 20 35A8 15 0 0 0 20 5z" fill={r(2)} />
-      <circle cx="20" cy="20" r="15" />
+      <g transform="rotate(-18 20 20)">
+        <circle cx="20" cy="20" r="15.5" fill={r(2)} />
+        <path d="M20 4.5A15.5 15.5 0 0 1 20 35.5A9 15.5 0 0 0 20 4.5z" fill={r(5)} />
+      </g>
+      <Crater x={13.5} y={17} r={2.2} />
+      <Star x={5} y={6} />
     </g>
   ),
   3: (
     <g stroke={INK}>
-      <circle cx="20" cy="20" r="15" fill="var(--icon-moon)" stroke="none" />
-      <path d="M20 5A15 15 0 0 1 20 35z" fill={r(3)} />
-      <circle cx="20" cy="20" r="15" />
+      <g transform="rotate(-18 20 20)">
+        <circle cx="20" cy="20" r="15.5" fill={r(3)} />
+        <path d="M20 4.5A15.5 15.5 0 0 1 20 35.5z" fill={r(5)} />
+      </g>
+      <Crater x={27} y={16} r={2.2} />
+      <Star x={4.5} y={6} />
+      <Star x={5.5} y={34.5} scale={0.7} />
     </g>
   ),
   4: (
     <g stroke={INK}>
-      <circle cx="20" cy="20" r="15" fill="var(--icon-moon)" stroke="none" />
-      <path d="M20 5A15 15 0 0 1 20 35A8 15 0 0 1 20 5z" fill={r(4)} />
-      <circle cx="20" cy="20" r="15" />
+      <g transform="rotate(-18 20 20)">
+        <circle cx="20" cy="20" r="15.5" fill={r(4)} />
+        <path d="M20 4.5A15.5 15.5 0 0 1 20 35.5A9.5 15.5 0 0 1 20 4.5z" fill={r(5)} />
+      </g>
+      <Crater x={27} y={14} r={2.4} />
+      <Crater x={22} y={26} r={3} />
+      <Crater x={19} y={14.5} r={1.4} />
+      <Star x={4.5} y={5.5} />
+      <Star x={5} y={35} scale={0.7} />
+      <Star x={36} y={35.5} scale={0.8} />
     </g>
   ),
   5: (
     <g stroke={INK}>
+      <circle cx="20" cy="20" r="19.5" fill="var(--icon-glow)" stroke="none" />
       <circle cx="20" cy="20" r="15" fill={r(5)} />
-      <path d={SPARKLE(5, 3.2)} fill={INK} stroke="none" />
-      <circle cx="35" cy="33.5" r="1" fill={INK} stroke="none" />
+      <Crater x={15} y={14.5} r={2.7} />
+      <Crater x={25} y={24} r={3.6} />
+      <Crater x={26} y={13.5} r={1.5} />
+      <Crater x={14} y={25.5} r={1.7} />
+      <Star x={4.2} y={5} />
+      <Star x={35.8} y={35.2} />
+      <Star x={35.5} y={5.5} scale={0.7} />
+      <Star x={5} y={35} scale={0.6} />
     </g>
   ),
 }
@@ -219,99 +281,118 @@ const sakura: Record<Score, ReactNode> = {
 const sun: Record<Score, ReactNode> = {
   1: (
     <g stroke={INK}>
-      <path d="M25 5V2 M32.1 7.9l2.1-2.1 M35 15h3 M17.9 7.9l-2.1-2.1" />
-      <circle cx="25" cy="15" r="7.5" fill="var(--icon-sun-1)" />
-      <path d="M21.4 11.3l2.4.9 M28.6 11.3l-2.4.9" stroke={FACE} />
-      <circle cx="22.7" cy="14.2" r="1.1" fill={FACE} stroke="none" />
-      <circle cx="27.3" cy="14.2" r="1.1" fill={FACE} stroke="none" />
-      <path d={CLOUD} transform="translate(1 2)" fill="var(--icon-cloud-dark)" />
-      <path d="M11 35.5l-1.5 2.8 M17 35.5l-1.5 2.8 M23 35.5l-1.5 2.8" stroke="var(--icon-rain)" />
+      <path d={CLOUD} fill="var(--icon-cloud-dark)" transform="translate(0 -5)" />
+      <path d="M9.5 30l-2 5 M30.5 30l-2 5" stroke="var(--icon-rain)" strokeWidth="2.6" />
+      <path d="M21.5 23.5l-6 7.2h4.3l-2 6.3l7-8.2h-4.5l3-5.3z" fill={r(5)} />
     </g>
   ),
   2: (
     <g stroke={INK}>
-      <path d="M25 5V2 M32.1 7.9l2.1-2.1 M35 15h3 M17.9 7.9l-2.1-2.1 M32.1 22.1l2.1 2.1" />
-      <circle cx="25" cy="15" r="7.5" fill="var(--icon-sun-2)" />
-      <path d="M21.7 14.3h2 M26.3 14.3h2" stroke={FACE} />
-      <path d={CLOUD} transform="translate(3 6)" fill="var(--icon-cloud)" />
+      <path d="M17.8 5L16.5 2.9 M25.5 3.7L25.9 1.2 M32.3 7.6L34.2 6 M35 15L37.5 15" />
+      <circle cx="23.5" cy="15" r="8.5" fill="var(--icon-sun-2)" />
+      <path d={CLOUD} fill="var(--icon-cloud)" transform="translate(-0.5 5)" />
     </g>
   ),
   3: (
     <g stroke={INK}>
-      <path d="M34 16h3 M30.8 23.8l2.1 2.1 M23 27v3 M12 16H9 M15.2 8.2l-2.1-2.1 M23 5V2 M30.8 8.2l2.1-2.1" />
-      <circle cx="23" cy="16" r="8.5" fill="var(--icon-sun-3)" />
-      <circle cx="20.2" cy="14.8" r="1.2" fill={FACE} stroke="none" />
-      <circle cx="25.8" cy="14.8" r="1.2" fill={FACE} stroke="none" />
-      <path d="M20.6 18.6c1.3 1.5 3.5 1.5 4.8 0" stroke={FACE} />
-      <path d={CLOUD} transform="translate(-1 13) scale(.7)" strokeWidth="2.5" fill="var(--icon-cloud)" />
+      <path d="M9.8 15.3L6.8 14.7 M14.2 7.6L12.3 5.3 M22.5 4.6L22.5 1.6 M30.8 7.6L32.7 5.3 M35.2 15.3L38.2 14.7 M33.7 23.9L36.3 25.4" />
+      <circle cx="22.5" cy="17.5" r="9.8" fill="var(--icon-sun-3)" />
+      <Dot x={20.5} y={15.5} r={1.5} />
+      <Dot x={27} y={15.5} r={1.5} />
+      <g stroke={FACE}>
+        <path d="M21 19.3c1.4 1.7 3.7 1.7 5.2 0" />
+      </g>
+      <path d={SMALL_CLOUD} fill="var(--icon-cloud)" transform="translate(1.5 15.5)" />
     </g>
   ),
   4: (
     <g stroke={INK}>
-      <path d="M32.5 20h4 M28.8 28.8l2.9 2.9 M20 32.5v4 M11.2 28.8l-2.9 2.9 M7.5 20h-4 M11.2 11.2l-2.9-2.9 M20 7.5v-4 M28.8 11.2l2.9-2.9" />
-      <circle cx="20" cy="20" r="9" fill="var(--icon-sun-4)" />
-      <circle cx="16.8" cy="18.5" r="1.3" fill={FACE} stroke="none" />
-      <circle cx="23.2" cy="18.5" r="1.3" fill={FACE} stroke="none" />
-      <path d="M16.5 22.3c1.8 2.3 5.2 2.3 7 0" stroke={FACE} />
+      <path d="M34.3 20L38 20 M30.1 30.1L32.7 32.7 M20 34.3L20 38 M9.9 30.1L7.3 32.7 M5.7 20L2 20 M9.9 9.9L7.3 7.3 M20 5.7L20 2 M30.1 9.9L32.7 7.3" />
+      <circle cx="20" cy="20" r="10.8" fill="var(--icon-sun-4)" />
+      <Dot x={16.3} y={18.3} r={1.6} />
+      <Dot x={23.7} y={18.3} r={1.6} />
+      <g stroke={FACE}>
+        <path d="M15.8 22.6c2 2.9 6.4 2.9 8.4 0" />
+      </g>
     </g>
   ),
   5: (
     <g stroke={INK}>
-      <path d="M32.5 20h5 M28.8 28.8l3.2 3.2 M20 32.5v5 M11.2 28.8l-3.2 3.2 M7.5 20h-5 M11.2 11.2l-3.2-3.2 M20 7.5v-5 M28.8 11.2l3.2-3.2" />
-      <circle cx="20" cy="20" r="9.5" fill="var(--icon-sun-5)" />
-      <path d="M15.4 18.8c.8-1.5 2.8-1.5 3.6 0 M21 18.8c.8-1.5 2.8-1.5 3.6 0" stroke={FACE} />
-      <path d="M15.8 21.6h8.4c-.5 3.1-2.2 4.6-4.2 4.6s-3.7-1.5-4.2-4.6z" fill={FACE} stroke={FACE} />
-      <circle cx="14.4" cy="22.8" r="1.5" fill="var(--icon-blush)" stroke="none" />
-      <circle cx="25.6" cy="22.8" r="1.5" fill="var(--icon-blush)" stroke="none" />
+      <path d="M20 1L23.5 7L29.5 3.5L29.5 10.5L36.5 10.5L33 16.5L39 20L33 23.5L36.5 29.5L29.5 29.5L29.5 36.5L23.5 33L20 39L16.5 33L10.5 36.5L10.5 29.5L3.5 29.5L7 23.5L1 20L7 16.5L3.5 10.5L10.5 10.5L10.5 3.5L16.5 7z" fill={r(5)} />
+      <circle cx="20" cy="20" r="11.2" fill="var(--icon-sun-5)" />
+      <Dot x={12.6} y={22} r={1.6} fill="var(--icon-blush)" />
+      <Dot x={27.4} y={22} r={1.6} fill="var(--icon-blush)" />
+      <g stroke={FACE}>
+        <path d="M13.8 18.6c.9-2.2 3.5-2.2 4.4 0 M21.8 18.6c.9-2.2 3.5-2.2 4.4 0" />
+        <path d="M15 21.5h10c-.4 4-2.5 6-5 6s-4.6-2-5-6z" fill={FACE} />
+      </g>
     </g>
   ),
 }
 
 const bean: Record<Score, ReactNode> = {
   1: (
-    <>
-      <path d={BEAN} fill={r(1)} stroke={INK} />
-      <path d="M15.8 19c.9 1 2.8 1 3.7 0 M22.7 19c.9 1 2.8 1 3.7 0" stroke={FACE} />
-      <path d="M17.6 21.4c-.9 1.6-1.4 2.6-1.4 3.4a1.4 1.4 0 0 0 2.8 0c0-.8-.5-1.8-1.4-3.4z" fill="var(--icon-tear)" stroke={FACE} strokeWidth="1.2" />
-      <path d="M18.3 28.2c1.4-1.8 4.6-1.8 6 0" stroke={FACE} />
-    </>
+    <g stroke={INK}>
+      <path d="M3 35.5h34" />
+      <path d="M5.5 28c-.2-8.5 6.5-15.5 15.7-15.5c8.3 0 14 5.5 13.8 13c-.1 6-3.6 9.8-9.5 9.8H13.5c-5 0-7.9-2.8-8-7.3z" fill={r(1)} />
+      <g stroke={FACE}>
+        <path d="M12 24.5c1 1.5 3.6 1.5 4.6 0 M21.5 24.5c1 1.5 3.6 1.5 4.6 0" />
+        <path d="M16.8 30.3c1.2-1.5 3.4-1.5 4.6 0" />
+        <path d="M28.5 26.5c-1.3 2-1.9 3-1.9 4a1.9 1.9 0 0 0 3.8 0c0-1-.6-2-1.9-4z" fill="var(--icon-tear)" strokeWidth="1.2" />
+      </g>
+    </g>
   ),
   2: (
-    <>
-      <path d={BEAN} fill={r(2)} stroke={INK} />
-      <circle cx="17.6" cy="19.5" r="1.3" fill={FACE} />
-      <circle cx="24.6" cy="19.5" r="1.3" fill={FACE} />
-      <path d="M15.4 15.9l3 1.1 M26.8 15.9l-3 1.1" stroke={FACE} />
-      <path d="M18.6 26.6c1.2-1.3 3.8-1.3 5 0" stroke={FACE} />
-    </>
+    <g stroke={INK}>
+      <path d="M9 36h22" />
+      <path d="M17 30v6 M23.5 30v6 M12.5 20c-3 2-4.5 5-4.5 9 M29 20c2.5 2.5 3.3 5.5 3 9" />
+      <path d={BEAN} fill={r(2)} transform="translate(0 3) rotate(7 20 17)" />
+      <g stroke={FACE}>
+        <Dot x={17} y={20.5} r={1.5} />
+        <Dot x={24.5} y={21} r={1.5} />
+        <path d="M14.5 17.8l3.6-1.3 M27 18.6l-3.2-2" />
+        <path d="M17.5 26.8c1.3-1.6 4-1.5 5.2.2" />
+      </g>
+    </g>
   ),
   3: (
-    <>
-      <path d={BEAN} fill={r(3)} stroke={INK} />
-      <circle cx="17.6" cy="19.5" r="1.3" fill={FACE} />
-      <circle cx="24.6" cy="19.5" r="1.3" fill={FACE} />
-      <path d="M18.9 25.6h4.6" stroke={FACE} />
-    </>
+    <g stroke={INK}>
+      <path d="M9 36h22" />
+      <path d="M16.5 28v8 M23.5 28v8 M11.5 20l-4.5 4.5 M29 19l4.5 5" />
+      <path d={BEAN} fill={r(3)} />
+      <g stroke={FACE}>
+        <Dot x={17.5} y={16} r={1.5} />
+        <Dot x={25} y={16} r={1.5} />
+        <path d="M18.6 21.8h5.3" />
+      </g>
+    </g>
   ),
   4: (
-    <>
-      <path d={BEAN} fill={r(4)} stroke={INK} />
-      <circle cx="17.6" cy="19.5" r="1.3" fill={FACE} />
-      <circle cx="24.6" cy="19.5" r="1.3" fill={FACE} />
-      <path d="M18.1 24.2c1.6 2.1 4.4 2.1 6 0" stroke={FACE} />
-      <circle cx="15.4" cy="23" r="1.4" fill="var(--icon-blush)" />
-      <circle cx="27.1" cy="23" r="1.4" fill="var(--icon-blush)" />
-    </>
+    <g stroke={INK}>
+      <path d="M9 36h22" />
+      <path d="M16.5 28v8 M23.5 28v8 M11.5 20l-4.5 4 M28.5 17c3.5-1 5.5-4 6-8" />
+      <path d={BEAN} fill={r(4)} />
+      <Dot x={14.6} y={19.6} r={1.6} fill="var(--icon-blush)" />
+      <Dot x={27.2} y={19.6} r={1.4} fill="var(--icon-blush)" />
+      <g stroke={FACE}>
+        <Dot x={17.5} y={15.5} r={1.5} />
+        <Dot x={25} y={15.5} r={1.5} />
+        <path d="M17.600 20c1.700 2.700 5.500 2.700 7.200 0" />
+      </g>
+    </g>
   ),
   5: (
-    <>
-      <path d={BEAN} fill={r(5)} stroke={INK} />
-      <path d="M15.7 19.8c.8-1.6 2.9-1.6 3.7 0 M22.7 19.8c.8-1.6 2.9-1.6 3.7 0" stroke={FACE} />
-      <path d="M17.5 23.2h7.6c-.4 2.9-1.9 4.4-3.8 4.4s-3.4-1.5-3.8-4.4z" fill={FACE} stroke={FACE} />
-      <circle cx="15.4" cy="23.6" r="1.4" fill="var(--icon-blush)" />
-      <circle cx="27.1" cy="23.6" r="1.4" fill="var(--icon-blush)" />
-      <path d="M34.5 5.5v5 M32 8h5" stroke={INK} />
-    </>
+    <g stroke={INK}>
+      <path d="M13 37.5h14" />
+      <path d="M16 27c-1 3.5-3 5-6 5 M24 27c1 3.5 3 5 6 5 M12 16C8 14.5 5.5 11 5 6 M28.5 15c4-1.5 6.2-4.5 6.5-9.5" />
+      <path d={BEAN} fill={r(5)} transform="translate(0 -2.5)" />
+      <Dot x={14.4} y={17.4} r={1.6} fill="var(--icon-blush)" />
+      <Dot x={27.4} y={17.4} r={1.4} fill="var(--icon-blush)" />
+      <g stroke={FACE}>
+        <path d="M15.6 13.5c.9-2.2 3.3-2.2 4.2 0 M22.6 13.5c.9-2.2 3.3-2.2 4.2 0" />
+        <path d="M16.7 16.8h9c-.4 3.7-2.2 5.5-4.5 5.5s-4.1-1.8-4.5-5.5z" fill={FACE} />
+      </g>
+    </g>
   ),
 }
 
