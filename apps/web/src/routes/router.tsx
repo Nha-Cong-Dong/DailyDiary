@@ -16,7 +16,7 @@ const devPublicRoutes: RouteObject[] = import.meta.env.DEV
  * Loader chỉ khởi động việc tải trước dữ liệu của màn (routes/prefetch.ts, nạp lười để không làm nặng gói đầu) rồi
  * trả ngay, không chặn việc vẽ; màn vẫn tự gọi query như cũ và nhận lại từ cache.
  */
-function warm(client: QueryClient, name: 'today' | 'day' | 'timeline' | 'pixels'): LoaderFunction {
+function warm(client: QueryClient, name: 'today' | 'day' | 'timeline' | 'pixels' | 'monthBook'): LoaderFunction {
   return ({ request, params }) => {
     const url = new URL(request.url)
     void import('./prefetch').then((m) => m.prefetchRoute(client, name, url, params))
@@ -59,6 +59,7 @@ export function createRouter(client: QueryClient) {
                 { path: 'search', lazy: async () => ({ Component: (await import('./SearchPage')).SearchPage }) },
                 { path: 'pixels', loader: warm(client, 'pixels'), lazy: async () => ({ Component: (await import('./PixelsPage')).PixelsPage }) },
                 { path: 'timeline', loader: warm(client, 'timeline'), lazy: async () => ({ Component: (await import('./TimelinePage')).TimelinePage }) },
+                { path: 'timeline/:month', handle: { phoneChrome: 'tabs' }, loader: warm(client, 'monthBook'), lazy: async () => ({ Component: (await import('./MonthBookPage')).MonthBookPage }) },
                 { path: 'social', lazy: async () => ({ Component: (await import('./SocialPage')).SocialPage }) },
                 { path: 'profile', lazy: async () => ({ Component: (await import('./ProfilePage')).ProfilePage }) },
                 { path: 'profile/shares', lazy: async () => ({ Component: (await import('./SharedListPage')).SharedListPage }) },

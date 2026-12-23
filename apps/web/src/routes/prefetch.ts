@@ -1,7 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { dayQuery } from '@/features/entry/useDay'
 import { recentDaysQuery } from '@/features/entry/useRecentDays'
-import { pixelsQuery } from '@/features/pixels/usePixels'
+import { pixelsQuery, yearParam } from '@/features/pixels/usePixels'
+import { recapDue } from '@/features/recap/recap'
 import { isMonth, monthOf } from '@/features/timeline/monthTimeline'
 import { calendarQuery } from '@/features/timeline/useCalendar'
 import { monthQuery } from '@/features/timeline/useMonth'
@@ -22,6 +23,8 @@ export const prefetchers = {
   today: (client, me) => {
     void client.prefetchQuery(dayQuery(today(me)))
     void client.prefetchQuery(recentDaysQuery(today(me)))
+    const recap = recapDue(today(me))
+    if (recap) void client.prefetchQuery(calendarQuery(recap))
   },
   day: (client, _me, _url, params) => {
     if (params.date) void client.prefetchQuery(dayQuery(params.date))
@@ -32,8 +35,13 @@ export const prefetchers = {
     void client.prefetchQuery(monthQuery(month, joined(me)))
     void client.prefetchQuery(calendarQuery(month))
   },
-  pixels: (client, me) => {
-    void client.prefetchQuery(pixelsQuery(Number(today(me).slice(0, 4))))
+  monthBook: (client, me, _url, { month = '' }) => {
+    if (!isMonth(month)) return
+    void client.prefetchQuery(monthQuery(month, joined(me)))
+    void client.prefetchQuery(calendarQuery(month))
+  },
+  pixels: (client, me, url) => {
+    void client.prefetchQuery(pixelsQuery(yearParam(url.searchParams) ?? Number(today(me).slice(0, 4))))
   },
 } satisfies Record<string, Prefetch>
 

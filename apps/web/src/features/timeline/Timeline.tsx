@@ -33,6 +33,7 @@ import { useMonth } from './useMonth'
 import { useQuickScore } from './useQuickScore'
 import { useT } from '@/lib/i18n'
 import { LastYearCard } from './LastYearCard'
+import { RecapCard } from '@/features/recap/RecapCard'
 
 /** Số trang hiện trước khi bấm "Xem thêm". */
 const LIMIT = 7
@@ -317,6 +318,7 @@ export function Timeline() {
         <MonthRhythmCompact key={`rc${month}`} data={t} />
       </div>
 
+      {current ? null : <RecapCard month={month} />}
       <LastYearCard today={today} />
 
       <Segmented
