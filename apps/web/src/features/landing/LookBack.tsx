@@ -155,7 +155,7 @@ export function LookBack() {
                   tabIndex={index === i ? 0 : -1}
                   onClick={() => go(i)}
                   className={cn(
-                    'h-10 cursor-pointer rounded-full border-2 px-[18px] text-body font-semibold transition-[background-color,border-color] duration-(--dur-fast) ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus',
+                    'h-10 cursor-pointer rounded-full border-2 px-3 text-body font-semibold sm:px-[18px] transition-[background-color,border-color] duration-(--dur-fast) ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus',
                     index === i ? 'border-stroke bg-lavender text-on-accent' : 'border-transparent text-ink pointer-fine:hover:bg-sunk',
                   )}
                 >
@@ -184,7 +184,7 @@ export function LookBack() {
             const n = Math.round(el.scrollLeft / Math.max(1, el.clientWidth))
             if (n !== index) setIndex(Math.max(0, Math.min(TABS.length - 1, n)))
           }}
-          className="reveal-on-scroll -m-3 flex snap-x snap-mandatory scroll-px-3 gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="reveal-on-scroll relative -m-3 flex snap-x snap-mandatory scroll-px-3 gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <Slide
             index={0}

@@ -25,3 +25,19 @@ for (const path of [...PUBLIC, ...APP]) {
     expect(overflow).toBe(false)
   })
 }
+
+test('landing không kéo ngang được khi bật giảm chuyển động', async ({ page }) => {
+  // Không còn animation (transform) che lỗi: phần tử absolute trong dải Ngày/Tháng/Năm có thể tràn ra trang.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('#nhin-lai')).toBeAttached()
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+  expect(overflow).toBe(false)
+})
+
+test('landing: nút "Phần sau" nằm trọn trong màn hình', async ({ page }) => {
+  await page.goto('/')
+  const next = page.locator('#nhin-lai').getByRole('button', { name: 'Phần sau' })
+  await next.scrollIntoViewIfNeeded()
+  await expect(next).toBeInViewport({ ratio: 1 })
+})
