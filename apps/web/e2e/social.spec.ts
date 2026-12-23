@@ -34,11 +34,14 @@ test('kết bạn bằng mã → mời mở sổ → mục của bạn hiện �
   // B chấp nhận kết bạn, rồi A mời mở sổ chung, B chấp nhận mở sổ.
   await b.goto('/social')
   await b.getByRole('button', { name: 'Chấp nhận', exact: true }).click()
+  await expect(b.getByRole('button', { name: 'Chấp nhận', exact: true })).toHaveCount(0)
   await a.reload()
   await a.getByRole('button', { name: 'Mở sổ chung' }).first().click()
   await expect(a.getByText('Đang chờ chấp nhận mở sổ').first()).toBeVisible()
   await b.reload()
   await b.getByRole('button', { name: 'Chấp nhận mở sổ' }).click()
+  // Chờ máy chủ tạo sổ xong rồi A mới đọc danh sách sổ.
+  await expect(b.getByRole('button', { name: /Sổ thứ 1/ })).toBeVisible()
 
   // A viết mục hôm nay trong sổ (qua API), B mở sổ và thấy mục đó ở cột của A.
   const journalId = (await (await a.request.get(`${API}/journals`)).json()).journals[0].id as string
