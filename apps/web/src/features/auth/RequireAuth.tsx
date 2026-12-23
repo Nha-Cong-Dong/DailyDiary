@@ -3,7 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router'
 import { ApiError } from '@/api/client'
 import { OfflineState, PageLoading, ServerErrorState } from '@/components/layout/PageStates'
 import { OfflineToday } from '@/features/entry/OfflineToday'
-import { forgetOfflineProfile, readOfflineProfile, rememberOfflineProfile, useUnreachable } from '@/lib/offline'
+import { readOfflineProfile, rememberOfflineProfile, useUnreachable } from '@/lib/offline'
 import { useOnline } from '@/lib/online'
 import { useMe } from '@/lib/profile'
 import { cn } from '@/lib/utils'
@@ -22,9 +22,9 @@ export function RequireAuth({ allowNotOnboarded = false }: { allowNotOnboarded?:
   const online = useOnline()
   const needsNetwork = useNeedsNetwork()
   const signedOut = error instanceof ApiError && error.status === 401
+  // Đổi múi giờ, bộ biểu tượng hay vừa xong lần đầu thì hồ sơ đổi mà không đọc lại /me.
   useEffect(() => {
-    if (signedOut) forgetOfflineProfile()
-    else if (data?.onboarded) void rememberOfflineProfile(data)
+    if (data?.onboarded && !signedOut) void rememberOfflineProfile(data)
   }, [data, signedOut])
   // /onboarding nằm ngoài khung app nên tự thêm lề.
   const bare = allowNotOnboarded && 'mx-auto max-w-[1120px] px-4 py-8 md:px-8 md:py-12'
