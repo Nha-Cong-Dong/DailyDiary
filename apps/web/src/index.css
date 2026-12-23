@@ -301,8 +301,11 @@
     /* Màu vẽ bên trong các bộ main icon */
     --icon-ink: #272218;
     --icon-face: #272218;
-    --icon-soil: #efe7d9;
-    --icon-moon: #ede7dd;
+    --icon-leaf: #a3c07f;
+    --icon-flower-inner: #ffe0ad;
+    --icon-flower-core: #e58f4d;
+    --icon-soil: #e3d2b6;
+    --icon-glow: #fdebcb;
     --icon-sakura-1: #bca59d;
     --icon-sakura-2: #e0bdc1;
     --icon-sakura-3: #faccdc;
@@ -310,7 +313,6 @@
     --icon-sakura-5: #f589b6;
     --icon-sakura-wilt: #856b5d;
     --icon-sakura-core: #f2cc7a;
-    --icon-sun-1: #c6bea1;
     --icon-sun-2: #e0cd91;
     --icon-sun-3: #f8d376;
     --icon-sun-4: #ffbe4d;
@@ -384,8 +386,10 @@
     --score-5: #fac787;
 
     --icon-ink: #ede5d8;
-    --icon-soil: #2c2822;
-    --icon-moon: #2b2823;
+    --icon-leaf: #86a663;
+    --icon-flower-inner: #f0b264;
+    --icon-soil: #4a4237;
+    --icon-glow: #4d3f26;
     --icon-cloud: #81878d;
     --icon-cloud-dark: #5d646c;
 }
