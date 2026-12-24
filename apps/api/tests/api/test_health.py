@@ -43,6 +43,7 @@ async def test_openapi_hidden_in_production_but_schema_still_exportable(monkeypa
 
     monkeypatch.setattr(settings, "env", "production")
     monkeypatch.setattr(settings, "dev_login", False)
+    monkeypatch.setattr(settings, "session_secret", "x" * 48)  # CI không có .env
     prod = create_app()
     async with AsyncClient(transport=ASGITransport(app=prod), base_url="http://test") as client:
         assert (await client.get("/openapi.json")).status_code == 404
