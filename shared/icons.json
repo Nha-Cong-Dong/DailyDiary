@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "_note": "6 bộ main icon theo thiết kế Jotly (Bước 2). Hình vẽ ở apps/web/src/components/diary/ScoreIcon.tsx. Sub icon: 47 emoji, chốt ngày 21/10/2026 (Q5); backend từ chối emoji ngoài danh sách.",
+  "_note": "12 bộ main icon: 6 bộ theo thiết kế Jotly (Bước 2), 6 bộ thêm ngày 24/12/2026. Hình vẽ ở apps/web/src/components/diary/ScoreIcon.tsx. Sub icon: 47 emoji, chốt ngày 21/10/2026 (Q5); backend từ chối emoji ngoài danh sách.",
   "default_icon_set": "sprout",
   "icon_sets": [
     {
@@ -156,6 +156,162 @@
         {
           "score": 5,
           "label": "Hớn hở"
+        }
+      ]
+    },
+    {
+      "id": "candle",
+      "name": "Ngọn nến",
+      "levels": [
+        {
+          "score": 1,
+          "label": "Khói tàn"
+        },
+        {
+          "score": 2,
+          "label": "Đốm lửa"
+        },
+        {
+          "score": 3,
+          "label": "Cháy nhỏ"
+        },
+        {
+          "score": 4,
+          "label": "Cháy đều"
+        },
+        {
+          "score": 5,
+          "label": "Sáng rực"
+        }
+      ]
+    },
+    {
+      "id": "cat",
+      "name": "Mèo con",
+      "levels": [
+        {
+          "score": 1,
+          "label": "Cuộn tròn"
+        },
+        {
+          "score": 2,
+          "label": "Nằm dài"
+        },
+        {
+          "score": 3,
+          "label": "Ngồi yên"
+        },
+        {
+          "score": 4,
+          "label": "Vui vẻ"
+        },
+        {
+          "score": 5,
+          "label": "Nhảy lên"
+        }
+      ]
+    },
+    {
+      "id": "kite",
+      "name": "Cánh diều",
+      "levels": [
+        {
+          "score": 1,
+          "label": "Nằm nghỉ"
+        },
+        {
+          "score": 2,
+          "label": "Chưa lên"
+        },
+        {
+          "score": 3,
+          "label": "Cất cánh"
+        },
+        {
+          "score": 4,
+          "label": "Đang bay"
+        },
+        {
+          "score": 5,
+          "label": "Bay cao"
+        }
+      ]
+    },
+    {
+      "id": "tea",
+      "name": "Tách trà",
+      "levels": [
+        {
+          "score": 1,
+          "label": "Tách úp"
+        },
+        {
+          "score": 2,
+          "label": "Một ít"
+        },
+        {
+          "score": 3,
+          "label": "Nửa tách"
+        },
+        {
+          "score": 4,
+          "label": "Ấm nóng"
+        },
+        {
+          "score": 5,
+          "label": "Đầy ắp"
+        }
+      ]
+    },
+    {
+      "id": "boat",
+      "name": "Con thuyền",
+      "levels": [
+        {
+          "score": 1,
+          "label": "Sóng lớn"
+        },
+        {
+          "score": 2,
+          "label": "Chòng chành"
+        },
+        {
+          "score": 3,
+          "label": "Neo lặng"
+        },
+        {
+          "score": 4,
+          "label": "Căng buồm"
+        },
+        {
+          "score": 5,
+          "label": "Lướt sóng"
+        }
+      ]
+    },
+    {
+      "id": "firefly",
+      "name": "Đom đóm",
+      "levels": [
+        {
+          "score": 1,
+          "label": "Tắt đèn"
+        },
+        {
+          "score": 2,
+          "label": "Le lói"
+        },
+        {
+          "score": 3,
+          "label": "Sáng lên"
+        },
+        {
+          "score": 4,
+          "label": "Sáng rõ"
+        },
+        {
+          "score": 5,
+          "label": "Cả đàn"
         }
       ]
     }

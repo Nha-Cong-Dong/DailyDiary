@@ -13,7 +13,7 @@ type IconSetPickerProps = {
 }
 
 /**
- * Lưới 6 bộ main icon (tên bộ lấy từ shared/icons.json); dùng ở bước 2 lần đầu và trong Hồ sơ (canvas .j-opt / .j-set).
+ * Lưới các bộ main icon (tên bộ lấy từ shared/icons.json); dùng ở bước 2 lần đầu và trong Hồ sơ (canvas .j-opt / .j-set).
  * Bộ đang chọn: nền sunk, viền mực, bóng 2 px và dấu ✓ đóng vào góc. Bộ khác: viền mảnh, di chuột (chỉ chuột) viền mực.
  * Ấn: dịch 2 px như ấn tờ giấy xuống trang.
  */

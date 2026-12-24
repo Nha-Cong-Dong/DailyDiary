@@ -7,7 +7,7 @@ const STEPS = ['name', 'icons', 'timeZone'] as const
 
 type OnboardingFrameProps = {
   step: 1 | 2 | 3
-  /** Bước 2 rộng hơn để đủ chỗ cho 6 bộ icon (640 px thay vì 560 px). */
+  /** Bước 2 rộng hơn để đủ chỗ cho lưới bộ icon (640 px thay vì 560 px). */
   wide?: boolean
   footer: ReactNode
   children: ReactNode

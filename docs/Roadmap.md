@@ -190,3 +190,4 @@ Hướng chọn: web + PWA ở giai đoạn 1–2 → mobile khi đã chứng mi
 | 22/12/2026 | Nhắc thưa dần rồi dừng khi lâu không mở; con dấu đóng tại chỗ; hướng dẫn từng bước cho người mới; bấm logo về trang giới thiệu | ADR 0008 (bổ sung), PR #21–#23 |
 | 22/12/2026 | Logo mới **Mầm chữ J** thay cuốn sổ, chọn từ năm mẫu | PR #24 |
 | 23/12/2026 | Vẽ lại 5 bộ main icon (`sprout`, `face`, `moon`, `sun`, `bean`), thay hẳn hình cũ, giữ mã bộ và nhãn; `sakura` giữ nguyên | Canvas "Bộ icon Jotly" |
+| 24/12/2026 | Thêm 6 bộ main icon (`candle`, `cat`, `kite`, `tea`, `boat`, `firefly`), tổng 12 bộ; 6 bộ cũ và mặc định `sprout` giữ nguyên | Canvas "Bộ icon mới cho Jotly" |
