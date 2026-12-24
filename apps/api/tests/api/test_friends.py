@@ -86,6 +86,10 @@ async def test_journal_invite_creates_journal_when_both_accept(alice, bob, db):
     # Bob (người được mời) thấy ở hướng "incoming".
     invites = (await bob.get("/journals/invites")).json()
     assert [i["id"] for i in invites["incoming"]] == [invite_id]
+    # Mỗi bên thấy tên người kia, không phải tên mình hay để trống.
+    assert invites["incoming"][0]["display_name"] == alice.user["display_name"]
+    sent = (await alice.get("/journals/invites")).json()["outgoing"]
+    assert [i["display_name"] for i in sent] == [bob.user["display_name"]]
 
     assert (await bob.post(f"/journals/invites/{invite_id}/accept")).status_code == 204
     journal = await db[c.SHARED_JOURNALS].find_one({"members.user_id": alice.user["_id"]})
