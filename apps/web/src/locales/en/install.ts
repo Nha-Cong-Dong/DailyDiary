@@ -35,11 +35,11 @@ const en: Shape<typeof vi> = {
   shareTitle: 'Tell a friend about Jotly',
   shareHint: 'Send the download link for phones and computers',
   shareButton: 'Send link',
+  get: { windows: 'Install for Windows', computer: 'Install on this computer' },
   page: {
     metaTitle: 'Get Jotly for your phone and computer',
     title: 'Get Jotly',
     lead: "A diary with one page a day. Open it in one tap, and write today's page even without a connection.",
-    installDesktop: 'Install on this computer',
     windows: 'On Windows, Jotly gets its own window and sits in the Start menu like any other app.',
     browser: 'Use it in the browser',
     here: 'You are using the installed Jotly app.',

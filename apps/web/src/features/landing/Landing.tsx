@@ -9,9 +9,11 @@ import { GoogleMark } from '@/components/layout/GoogleMark'
 import { LanguageSwitch } from '@/components/layout/LanguageSwitch'
 import { Logo } from '@/components/layout/Logo'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
+import { DesktopInstall, PhoneQr } from '@/features/install/DesktopInstall'
 import { flagColors, SCORES, scoreLabel, type Score } from '@/lib/catalog'
 import { browserTimeZone } from '@/lib/date'
 import { useT } from '@/lib/i18n'
+import { isDesktop, useStandalone } from '@/lib/install'
 import { tierLimits } from '@/lib/limits'
 import { cn } from '@/lib/utils'
 import { DEMO_ICON_SET } from './demoData'
@@ -51,12 +53,13 @@ function EnterButton({ inverted, signedIn }: { inverted?: boolean; signedIn: boo
   )
 }
 
-function SiteHeader({ signedIn }: { signedIn: boolean }) {
+function SiteHeader({ signedIn, showDownload }: { signedIn: boolean; showDownload: boolean }) {
   const t = useT()
   const links = [
     { href: '#mot-cham', label: t('landing:header.links.oneTap') },
     { href: '#nhin-lai', label: t('landing:header.links.lookBack') },
     { href: '#rieng-tu', label: t('landing:header.links.privacy') },
+    ...(showDownload ? [{ href: '#tai-ve', label: t('landing:header.links.download') }] : []),
   ]
   return (
     <header className={cn(wide, 'relative z-10 pt-5 pb-2')}>
@@ -69,11 +72,12 @@ function SiteHeader({ signedIn }: { signedIn: boolean }) {
         </a>
         <ul className="ml-2 hidden gap-0.5 md:flex">
           {links.map((l) => (
-            <li key={l.href}>
+            // Cửa sổ hẹp không đủ chỗ cho mục thứ tư.
+            <li key={l.href} className={cn(l.href === '#tai-ve' && 'max-lg:hidden')}>
               <a
                 href={l.href}
                 className={cn(
-                  'relative inline-flex h-10 items-center rounded-md px-3 text-body font-medium transition-[background-color] duration-(--dur-fast) ease-out after:absolute after:inset-x-3 after:bottom-[7px] after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-(--dur-base) after:ease-out pointer-fine:hover:bg-secondary pointer-fine:hover:after:scale-x-100',
+                  'relative inline-flex h-10 items-center rounded-md px-3 text-body font-medium whitespace-nowrap transition-[background-color] duration-(--dur-fast) ease-out after:absolute after:inset-x-3 after:bottom-[7px] after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-(--dur-base) after:ease-out pointer-fine:hover:bg-secondary pointer-fine:hover:after:scale-x-100',
                   focusRing,
                 )}
               >
@@ -281,6 +285,7 @@ function Hero({ signedIn }: { signedIn: boolean }) {
               {t('landing:hero.signInNote')}
             </p>
           )}
+          <DesktopInstall className="animate-rise [animation-delay:280ms]" />
         </div>
         <div className="flex min-w-0 justify-end md:col-start-2 md:row-start-1 md:self-end min-[1180px]:col-start-3">
           <HeroNotebook />
@@ -532,6 +537,25 @@ function Privacy() {
   )
 }
 
+/** Chỉ trên máy tính: nút cài, và mã QR kèm link /tai cho điện thoại. Điện thoại có link /tai ở chân trang. */
+function Download() {
+  const t = useT()
+  return (
+    <section id="tai-ve" aria-labelledby="tai-ve-title">
+      <div className={cn(wrap, sectionPad, 'grid items-center gap-x-16 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto]')}>
+        <div className="reveal-on-scroll flex flex-col items-start gap-3.5">
+          <h2 id="tai-ve-title" className="text-title">
+            {t('landing:download.title')}
+          </h2>
+          <p className="max-w-[46ch] text-reading text-ink-soft">{t('landing:download.text')}</p>
+          <DesktopInstall primary className="mt-4" />
+        </div>
+        <PhoneQr className="reveal-on-scroll" />
+      </div>
+    </section>
+  )
+}
+
 /** Khối kêu gọi cuối trang: tờ giấy mực có góc gấp, bóng đào (vùng peach duy nhất của trang). */
 function CallToAction({ signedIn }: { signedIn: boolean }) {
   const t = useT()
@@ -610,9 +634,11 @@ function SiteFooter() {
 
 /** Trang chủ cho khách (thiết kế B5): giới thiệu với dữ liệu mẫu. Người đã đăng nhập chỉ thấy khi bấm logo. */
 export function Landing({ signedIn = false }: { signedIn?: boolean }) {
+  // Đang ở trong app đã cài (bấm logo) thì không mời tải nữa.
+  const showDownload = !useStandalone() && isDesktop()
   return (
     <div className="min-h-dvh overflow-x-clip bg-paper text-ink">
-      <SiteHeader signedIn={signedIn} />
+      <SiteHeader signedIn={signedIn} showDownload={showDownload} />
       <main>
         <Hero signedIn={signedIn} />
         <Divider score={1} />
@@ -624,6 +650,7 @@ export function Landing({ signedIn = false }: { signedIn?: boolean }) {
         <Divider score={4} />
         <Privacy />
         <Divider score={5} />
+        {showDownload ? <Download /> : null}
         <CallToAction signedIn={signedIn} />
       </main>
       <SiteFooter />
