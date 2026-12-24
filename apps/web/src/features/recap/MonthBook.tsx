@@ -1,6 +1,6 @@
 import { useQueries } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router'
 import { ScoreIcon } from '@/components/diary/ScoreIcon'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -15,6 +15,7 @@ import { todayIn, useNow, type DateString } from '@/lib/date'
 import { useT } from '@/lib/i18n'
 import { useProfile } from '@/lib/profile'
 import { BookCover, CoverLegend } from './BookCover'
+import { CoverImageDialog } from './CoverImageDialog'
 import { hideRecapNotice, highlight, isFewPages, longestSpan, photoDays } from './recap'
 
 /** Tổng kết một tháng đã qua, trình bày như một cuốn sổ đã đóng bìa (canvas "Kệ sổ"). Tháng này chưa đóng bìa nên về Dòng thời gian. */
@@ -39,6 +40,7 @@ function Book({ month, today }: { month: MonthString; today: DateString }) {
   const { iconSetId } = useProfile()
   const entries = useMonth(month, today)
   const calendar = useCalendar(month)
+  const [saving, setSaving] = useState(false)
   // Chỉ cuốn vừa đóng bìa mới tắt thẻ ở Hôm nay; mở cuốn cũ hơn thì không đụng tới.
   const latest = month === addMonths(monthOf(today), -1)
   useEffect(() => {
@@ -74,6 +76,11 @@ function Book({ month, today }: { month: MonthString; today: DateString }) {
       <Link to={writePath(missing.date)}>{t('recap:backfill')}</Link>
     </Button>
   ) : null
+  const saveImage = data.recorded ? (
+    <Button variant="cta" onClick={() => setSaving(true)}>
+      {t('recap:image.title')}
+    </Button>
+  ) : null
   const span = longestSpan(calendar.data.days)
   const best = highlight(entries.data.entries)
   const dayLabel = (date: DateString) => t('recap:day', { ...vars, day: Number(date.slice(8)) })
@@ -95,6 +102,7 @@ function Book({ month, today }: { month: MonthString; today: DateString }) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-title">{data.recorded ? t('recap:bound', vars) : t('recap:emptyTitle', vars)}</h1>
           <div className="flex flex-wrap gap-3 max-md:hidden">
+            {saveImage}
             {data.recorded ? backfill : null}
             <ShelfLink month={month} />
           </div>
@@ -177,9 +185,11 @@ function Book({ month, today }: { month: MonthString; today: DateString }) {
         </div>
       )}
       <div className="flex flex-col gap-3 md:hidden">
+        {saveImage}
         {data.recorded ? backfill : null}
         <ShelfLink month={month} />
       </div>
+      <CoverImageDialog month={month} scores={scores} open={saving} onOpenChange={setSaving} />
     </div>
   )
 }

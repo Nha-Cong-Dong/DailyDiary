@@ -16,7 +16,7 @@
 | Thành phần        | Dịch vụ                                         | Địa chỉ                         | Chi phí |
 | ----------------- | ----------------------------------------------- | ------------------------------- | ------- |
 | Web               | Cloudflare Pages, dự án `jotly` (Direct Upload) | `https://jotly.io.vn`           | 0       |
-| API               | Docker trên máy cá nhân + Cloudflare Tunnel `jotly-app` | `https://api.jotly.io.vn` | 0 (máy phải luôn bật) |
+| API               | Render, service `jotly-api` (`render.yaml`)     | `https://api.jotly.io.vn`       | theo gói Render |
 | Cơ sở dữ liệu     | MongoDB Atlas M0                                | Singapore, DB `dailydiary`      | 0       |
 | Kho ảnh           | Cloudflare R2                                   | bucket `jotly-photos`           | 0 tới 10 GB (cần thẻ thanh toán) |
 | Kho sao lưu       | Backblaze B2                                    | bucket `Jotly-Bucket` (`ca-east-006`) | 0 tới 10 GB |
@@ -30,7 +30,7 @@ Web và API cùng tên miền gốc `jotly.io.vn` (`io.vn` nằm trong Public Su
 ## Thứ tự
 
 ```
-1 DNS → 2 Atlas → 3 R2 → 4 Google OAuth → 5 merge vào main → 6 API (máy cá nhân + tunnel) → 7 Cloudflare Pages
+1 DNS → 2 Atlas → 3 R2 → 4 Google OAuth → 5 merge vào main → 6 API (Render) → 7 Cloudflare Pages
       → 8 GitHub Secrets + chạy thử tác vụ → 9 kiểm tra production → 10 sao lưu chính thức + thử khôi phục
 ```
 
@@ -40,8 +40,8 @@ sao lưu hết ngày 02/11 sau khi nhập lại `BACKUP_S3_REGION`, `BACKUP_S3_S
 đăng nhập, onboarding, viết trang, tải ảnh, header bảo mật, CORS, chuyển hướng `www`; còn lại một số mục. Bước 10: bản
 sao lưu DB và ảnh đầu tiên đã có trên B2 (chạy tay 02/11/2026); còn thử khôi phục. Chi tiết: [`Backlog.md`](Backlog.md).
 
-API ban đầu chạy trên Render (`render.yaml`); từ 29/10/2026 chuyển sang máy cá nhân. `render.yaml` giữ lại làm phương án
-dự phòng (xem cuối mục 6).
+API chạy trên Render (`render.yaml`; kiểm tra 24/12/2026 qua DNS và header của `api.jotly.io.vn`). Từ 29/10/2026 API từng
+chạy trên máy cá nhân; cách đó giữ lại làm phương án dự phòng (cuối mục 6).
 
 ---
 
@@ -58,7 +58,7 @@ Bản ghi DNS không cần tạo tay: `api` do tunnel tạo (mục 6), `jotly.io
 ## 2. MongoDB Atlas
 
 Cluster **Atlas M0, Singapore, `cluster0.auszmkf`**, DB `dailydiary`, tạo ngày 21/10/2026; đã chạy migration
-0001–0009 (kiểm tra 22/12/2026); tiếp theo là 0010–0016. Hai user:
+0001–0016 (0010–0016 chạy ngày 24/12/2026). Hai user:
 
 | User | Dùng cho | Quyền cần có |
 | --- | --- | --- |
@@ -120,9 +120,16 @@ Project Google Cloud `jotly-512910`, OAuth client loại **Web application** tê
 làm vào `develop` trước; hết phiên mà ổn thì mở PR `develop` → `main`, rồi mới build lại API (mục 6) hoặc web (mục 7).
 Quy tắc các nhánh: `CLAUDE.md`, mục Version control.
 
-## 6. API: Docker trên máy cá nhân + Cloudflare Tunnel
+## 6. API
 
-API chạy bằng `docker-compose.prod.yml` (image từ `apps/api/Dockerfile`), chỉ mở cổng `127.0.0.1:8000`. Dịch vụ Windows
+**Render (đang dùng):** `render.yaml` dựng service `jotly-api` (Render → New → Blueprint). Nhập các biến `sync: false`
+(ý nghĩa ở bảng bên dưới). DNS: `CNAME api → jotly-api.onrender.com` (DNS only). Render chỉ deploy nhánh `main`
+(`autoDeployTrigger: checksPass`, lọc theo `buildFilter`), nên **migration mới phải chạy trước khi merge vào `main`**.
+Deploy tay: Deploys → Manual Deploy → Deploy latest commit. Kiểm tra: `https://api.jotly.io.vn/health`.
+
+### Dự phòng: Docker trên máy cá nhân + Cloudflare Tunnel
+
+Cách này chạy API bằng `docker-compose.prod.yml` (image từ `apps/api/Dockerfile`), chỉ mở cổng `127.0.0.1:8000`. Dịch vụ Windows
 `cloudflared` (connector của tunnel `jotly-app`) chuyển `api.jotly.io.vn` tới cổng đó; máy không cần mở cổng router hay
 có IP tĩnh.
 
@@ -164,11 +171,6 @@ có IP tĩnh.
 **Để máy luôn phục vụ:** Docker Desktop bật "Start Docker Desktop when you sign in"; tắt Sleep của Windows khi cắm điện;
 service `api` có `restart: unless-stopped`. Xem log: `docker compose -f docker-compose.prod.yml logs --since 30m api`
 (log không chứa nội dung nhật ký).
-
-**Phương án dự phòng (Render):** `render.yaml` vẫn dựng được service `jotly-api` (Render → New → Blueprint). Khi dùng lại
-nhập các biến `sync: false` (lấy từ `apps/api/.env.prod`; `COOKIE_DOMAIN=jotly.io.vn` đã có trong file từ 07/11/2026),
-đổi DNS `api` thành `CNAME → jotly-api.onrender.com` (DNS only) và tắt route tunnel. Render chỉ deploy nhánh `main`
-(Blueprint `autoDeployTrigger: checksPass`, lọc theo `buildFilter`); deploy tay: Deploys → Manual Deploy → Deploy latest commit.
 
 **Giữ API không ngủ (chỉ khi API chạy ở gói miễn phí, vd. Render free ngủ sau 15 phút).** Web hiện "Đang đánh thức
 máy chủ…" khi request chậm (`apps/web/src/lib/serverWake.ts`), nhưng cách tốt hơn là đừng để API ngủ. Dùng một
@@ -286,20 +288,20 @@ không có commit 60 ngày thì GitHub tắt lịch — bật lại ở tab Acti
 
 | Khi | Việc |
 | --- | --- |
-| Mỗi ngày | Máy chạy API còn bật, `docker compose -f docker-compose.prod.yml ps` báo `healthy` |
-| Mỗi tuần | Tab Actions (Jobs có đỏ không), dung lượng R2/B2, Atlas (giới hạn 512 MB của M0), tunnel `jotly-app` Healthy |
+| Mỗi ngày | `https://api.jotly.io.vn/health` trả `{"status":"ok","db":"ok"}` |
+| Mỗi tuần | Tab Actions (Jobs có đỏ không), dung lượng R2/B2, Atlas (giới hạn 512 MB của M0) |
 | Mỗi tháng | Thử khôi phục một bản sao lưu vào DB local |
 | Khi có migration mới | Chạy bước 2.3 trước khi merge vào `main` |
 | Khi đổi web | Build với `VITE_API_URL` và tải `dist` lên Pages (mục 7) |
-| Khi đổi API | Kéo `main`, `docker compose -f docker-compose.prod.yml up -d --build` |
-| Khi đổi khóa | Cập nhật đồng thời `apps/api/.env.prod` và GitHub Secrets |
+| Khi đổi API | Render tự deploy khi CI trên `main` qua; xem tab Deploys (mục 6) |
+| Khi đổi khóa | Cập nhật đồng thời Render → `jotly-api` → Environment và GitHub Secrets |
 
 ## Sự cố thường gặp
 
 | Triệu chứng | Nguyên nhân thường gặp |
 | --- | --- |
-| `https://api.jotly.io.vn` trả 502/530 | Container `api` không chạy, hoặc dịch vụ `cloudflared` trên máy dừng, hoặc máy đang tắt/ngủ |
-| `https://api.jotly.io.vn` trả trang "Service Suspended" | Bản ghi DNS `api` vẫn trỏ về Render |
+| `https://api.jotly.io.vn` trả 502/530 | Service `jotly-api` trên Render lỗi hoặc đang deploy: xem Logs, Deploys |
+| `https://api.jotly.io.vn` trả trang "Service Suspended" | Service `jotly-api` đang bị tạm dừng: Render → `jotly-api` → Resume |
 | `redirect_uri_mismatch` ở Google | `GOOGLE_CLIENT_ID` thuộc client khác "Jotly production", hoặc redirect URI khai ở Google lệch từng ký tự |
 | `invalid_client` ở Google | `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` không cùng một client |
 | Đăng nhập được nhưng lưu báo "Chưa lưu được", log có `403` ở request ghi | Thiếu `COOKIE_DOMAIN=jotly.io.vn` (lỗi `CSRF_FAILED`); sau khi sửa phải xóa cookie cũ của `api.jotly.io.vn` |
