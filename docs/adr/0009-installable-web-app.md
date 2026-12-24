@@ -20,8 +20,13 @@ Kotlin) nghĩa là hai giao diện phải giữ khớp nhau, trong khi web đã 
   tượng; xóa khi đăng xuất hoặc phiên hết hạn.
 - Có bản mới thì mời bấm "Tải lại", không tự tải lại vì người dùng có thể đang viết dở.
 - Lời mời cài hiện ở cuối màn Hôm nay khi đã có ít nhất 3 trang gần đây, tắt được; Hồ sơ luôn có lối cài trên điện thoại.
-  iPhone không cho web mở hộp cài nên chỉ từng bước bằng tay (chưa thử trên máy thật). Máy tính dùng nút cài sẵn có của
-  trình duyệt.
+  iPhone không cho web mở hộp cài nên chỉ từng bước bằng tay (chưa thử trên máy thật). Máy tính cài từ
+  Hồ sơ hoặc trang `/tai`, không có lời mời ở màn Hôm nay (đổi 25/12/2026).
+- **App Windows** (25/12/2026) cũng là web cài được qua Edge hoặc Chrome: cửa sổ riêng, có trong menu Start. Không làm
+  bản `.exe` riêng (Electron, Tauri): thêm một bộ code phải nuôi, và bộ cài không ký số bị Windows cảnh báo. Lên Microsoft
+  Store sau này vẫn dùng chính web này, cần tài khoản nhà phát triển của người dùng.
+- Trang công khai `/tai` để gửi link hoặc mã QR (`public/qr-tai.svg`). Trình duyệt bên trong Zalo, Facebook không cài được
+  nên trang chỉ cách mở bằng trình duyệt thật.
 - App cài từ Chrome dùng chung cookie với Chrome nên mở ra đã ở trong tài khoản sẵn có; web không tách riêng được. Lần mở
   đầu app hỏi "Tiếp tục với tài khoản này?" trước khi hiện nhật ký, cài lại thì hỏi lại (thêm 25/12/2026).
 - Chưa làm thông báo đẩy; nhắc viết vẫn qua email (ADR 0008).

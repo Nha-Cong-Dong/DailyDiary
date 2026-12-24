@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 64 (25/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 65 (25/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -115,7 +115,7 @@ dailydiary/
         ├── package.json  package-lock.json  .npmrc  .oxlintrc.json  components.json
         ├── vite.config.ts  playwright.config.ts  tsconfig.json  tsconfig.app.json  tsconfig.node.json
         ├── index.html  .env.example
-        ├── public/                   # file tĩnh phục vụ nguyên trạng: favicon, biểu tượng app (app-icon.svg gốc + PNG, manifest.webmanifest), _headers (header bảo mật, cache cho Cloudflare Pages), assets/404.html (file build thiếu thì trả 404)
+        ├── public/                   # file tĩnh phục vụ nguyên trạng: favicon, biểu tượng app (app-icon.svg gốc + PNG, manifest.webmanifest), qr-tai.svg (mã QR tới /tai), og.png (ảnh xem trước khi gửi link), _headers (header bảo mật, cache cho Cloudflare Pages), assets/404.html (file build thiếu thì trả 404)
         ├── scripts/                  # công cụ chạy tay, không vào bản build: subset_fonts.py (tạo font tự host trong src/assets/fonts/)
         ├── e2e/                      # smoke test Playwright: <luồng>.spec.ts; session.ts (đăng nhập thử)
         └── src/
@@ -152,7 +152,7 @@ dailydiary/
             │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (7 ngày qua, chuỗi, trang gần nhất), useFrequentSubIcons.ts
             │   │                     # (sub icon hay dùng); useAutosave.ts (tự lưu + nháp + xung đột, components/ConflictDialog.tsx);
             │   │                     # OfflineToday.tsx (trang hôm nay khi mất mạng), components/HeldDraftNotice.tsx (bài ngoại tuyến chưa gửi được), DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: máy tính phóng vào từng chỗ, điện thoại chỉ dời vùng sáng; làm xám phần còn lại); components/ vì ≥ 6 component
-            │   ├── install/          # cài lên màn hình chính (ADR 0009): thẻ mời ở Hôm nay, nút cài + bảng chỉ cách thêm bằng tay
+            │   ├── install/          # cài lên màn hình chính (ADR 0009): thẻ mời ở Hôm nay, nút cài + bảng chỉ cách thêm bằng tay, InstallSteps.tsx (các bước dùng chung), InstallPage.tsx (trang công khai /tai: điện thoại, Windows, mã QR)
             │   ├── timeline/         # dòng thời gian theo tháng: danh sách, nhịp điểm, lịch, thống kê tháng, hôm nay chưa viết +
             │   │                     # chấm điểm nhanh, bản điện thoại (thiết kế B8, B10);
             │   │                     # GET /entries?month (danh sách), GET /calendar/{y}/{m} (lịch + chuỗi ngày)
@@ -396,3 +396,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 62 | 24/12/2026 | Lưu và chia sẻ ảnh bìa tháng (kệ sổ, đợt 2): `features/recap/{CoverImageDialog.tsx,coverImage.ts,tiles.ts}`; không thêm thư mục |
 | 63 | 24/12/2026 | Sửa lỗi đổi bộ icon chậm và bị kẹt: `features/profile/useIconSetChoice.ts` (+ test), `components/SaveError.tsx`; không thêm thư mục |
 | 64 | 25/12/2026 | App đã cài hỏi lại tài khoản ở lần mở đầu: `features/auth/AccountGate.tsx` (+ test), `AccountRow.tsx` (tách từ `Login.tsx`); không thêm thư mục |
+| 65 | 25/12/2026 | Trang tải `/tai` và cài trên Windows (ADR 0009): `features/install/{InstallPage,InstallSteps}.tsx` (+ test), `public/{qr-tai.svg,og.png}`; không thêm thư mục |

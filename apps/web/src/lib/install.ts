@@ -1,10 +1,13 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * Cài Jotly lên điện thoại (ADR 0009). 'prompt': trình duyệt cho mở hộp cài. 'ios' / 'android': trình duyệt không cho,
- * phải chỉ cách thêm bằng tay. null: đang mở bằng app đã cài, vừa cài xong, hoặc là máy tính.
+ * Cài Jotly lên điện thoại và máy tính (ADR 0009). 'prompt': trình duyệt cho mở hộp cài. 'ios' / 'android' / 'desktop':
+ * trình duyệt không cho (hoặc chưa cho), phải chỉ cách làm bằng tay. null: đang mở bằng app đã cài, hoặc vừa cài xong.
  */
-export type InstallWay = 'prompt' | 'ios' | 'android' | null
+export type InstallWay = 'prompt' | 'ios' | 'android' | 'desktop' | null
+
+/** Trang tải để gửi cho người khác; mã QR `public/qr-tai.svg` cũng trỏ tới đây, đổi thì tạo lại mã. */
+export const INSTALL_URL = 'https://jotly.io.vn/tai'
 
 /** Chưa có trong lib.dom vì chỉ trình duyệt nhân Chromium hỗ trợ. */
 type InstallPromptEvent = Event & { prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }> }
@@ -16,27 +19,37 @@ let installed = false
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
-function platform(): 'ios' | 'android' | null {
+function platform(): 'ios' | 'android' | 'desktop' {
   const ua = navigator.userAgent
   if (/android/i.test(ua)) return 'android'
   // iPad mới tự nhận là máy Mac; chỉ khác ở màn cảm ứng.
   if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios'
-  return null
+  return 'desktop'
 }
 
 const standalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
 
+export const isDesktop = () => platform() === 'desktop'
+export const isWindows = () => /windows/i.test(navigator.userAgent)
+
+/** Mở link từ Zalo, Facebook…: trình duyệt nằm trong các app đó không cài được web app và hay bị Google chặn đăng nhập. */
+export function openedInApp(): boolean {
+  const ua = navigator.userAgent
+  if (/FBAN|FBAV|FB_IAB|Instagram|Zalo|TikTok|musical_ly|Line\//i.test(ua)) return true
+  // WebView của Android ghi "; wv"; WebView của iPhone thiếu "Safari/" mà mọi trình duyệt thật đều có.
+  return /; wv\)/.test(ua) || (/iphone|ipad|ipod/i.test(ua) && !/safari\//i.test(ua))
+}
+
 function installWay(): InstallWay {
   if (installed || standalone()) return null
   const p = platform()
-  return p === 'android' && promptEvent ? 'prompt' : p
+  return p !== 'ios' && promptEvent ? 'prompt' : p
 }
 
 /** Gọi trước khi dựng React: trình duyệt có thể báo rất sớm và chỉ báo một lần. */
 export function listenForInstall() {
   window.addEventListener('beforeinstallprompt', (event) => {
-    if (platform() !== 'android') return // máy tính: để nút cài sẵn có của trình duyệt
     event.preventDefault()
     promptEvent = event as InstallPromptEvent
     installed = false
@@ -53,6 +66,8 @@ export function listenForInstall() {
     }
     emit()
   })
+  // Máy tính: cài xong, trình duyệt có thể chuyển luôn tab này thành cửa sổ app mà không tải lại.
+  window.matchMedia?.('(display-mode: standalone)').addEventListener?.('change', emit)
 }
 
 /** Mở hộp cài của trình duyệt. Mỗi sự kiện chỉ dùng được một lần. */
@@ -112,5 +127,6 @@ function subscribe(onChange: () => void) {
 }
 
 export const useInstallWay = () => useSyncExternalStore<InstallWay>(subscribe, installWay, () => null)
+export const useStandalone = () => useSyncExternalStore(subscribe, standalone, () => false)
 export const useInviteDismissed = () => useSyncExternalStore(subscribe, inviteDismissed, () => true)
 export const useAppAccountUnconfirmed = () => useSyncExternalStore(subscribe, accountUnconfirmed, () => false)
