@@ -41,3 +41,12 @@ test('landing: nút "Phần sau" nằm trọn trong màn hình', async ({ page }
   await next.scrollIntoViewIfNeeded()
   await expect(next).toBeInViewport({ ratio: 1 })
 })
+
+test('trang tải /tai mở được khi chưa đăng nhập, mã QR hiện, không tràn ngang', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Tải Jotly' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Tải Jotly' })).toBeVisible()
+  const qr = page.getByRole('img', { name: 'Mã QR mở trang tải Jotly' })
+  await expect.poll(() => qr.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})

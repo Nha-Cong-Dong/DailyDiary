@@ -40,6 +40,8 @@ export function createRouter(client: QueryClient) {
         { path: 'login', lazy: async () => ({ Component: (await import('./LoginPage')).LoginPage }) },
         // Chính sách quyền riêng tư (đặc tả 4.1): công khai, ngoài khung app.
         { path: 'privacy', lazy: async () => ({ Component: (await import('./PrivacyPage')).PrivacyPage }) },
+        // Trang tải (ADR 0009): gửi link hoặc mã QR cho người chưa có tài khoản.
+        { path: 'tai', lazy: async () => ({ Component: (await import('@/features/install/InstallPage')).InstallPage }) },
         // Trang người nhận xem: ngoài khung app, không cần đăng nhập.
         { path: 's/:token', lazy: async () => ({ Component: (await import('./SharePage')).SharePage }) },
         { path: 'r/:token', lazy: async () => ({ Component: (await import('./ReminderOffPage')).ReminderOffPage }) },
