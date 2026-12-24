@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 63 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 64 (25/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -142,6 +142,7 @@ dailydiary/
             │   ├── health/           # kiểm tra kết nối API
             │   ├── landing/          # trang chủ /: bản giới thiệu cho khách; đã đăng nhập thì `/` mở /today, trừ khi bấm logo (/?landing).
             │   ├── auth/             # trang đăng nhập + trạng thái lỗi (loginState.ts), RequireAuth (bảo vệ route, mở khi mất mạng), useNeedsNetwork.ts
+            │   │                     # AccountGate.tsx (app đã cài: hỏi lại tài khoản lần mở đầu), AccountRow.tsx (ảnh + tên + email)
             │   ├── profile/          # 3 bước lần đầu, Hồ sơ & cài đặt (giao diện; components/ vì ≥ 6 component);
             │   │                     # PATCH /me; xóa toàn bộ dữ liệu, xóa tài khoản (confirm.ts, useJournalData.ts);
             │   │                     # dung lượng ảnh (components/StorageUsage.tsx); giờ nhắc viết (components/ReminderField.tsx), trang tắt nhắc từ email (ReminderOff.tsx);
@@ -150,7 +151,7 @@ dailydiary/
             │   │                     # entries.ts: GET/PUT/DELETE /entries + khôi phục; useDay.ts (dayQuery); uploadPhoto.ts
             │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (7 ngày qua, chuỗi, trang gần nhất), useFrequentSubIcons.ts
             │   │                     # (sub icon hay dùng); useAutosave.ts (tự lưu + nháp + xung đột, components/ConflictDialog.tsx);
-            │   │                     # OfflineToday.tsx (trang hôm nay khi mất mạng), components/HeldDraftNotice.tsx (bài ngoại tuyến chưa gửi được), DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: phóng vào từng chỗ, làm xám phần còn lại); components/ vì ≥ 6 component
+            │   │                     # OfflineToday.tsx (trang hôm nay khi mất mạng), components/HeldDraftNotice.tsx (bài ngoại tuyến chưa gửi được), DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: máy tính phóng vào từng chỗ, điện thoại chỉ dời vùng sáng; làm xám phần còn lại); components/ vì ≥ 6 component
             │   ├── install/          # cài lên màn hình chính (ADR 0009): thẻ mời ở Hôm nay, nút cài + bảng chỉ cách thêm bằng tay
             │   ├── timeline/         # dòng thời gian theo tháng: danh sách, nhịp điểm, lịch, thống kê tháng, hôm nay chưa viết +
             │   │                     # chấm điểm nhanh, bản điện thoại (thiết kế B8, B10);
@@ -394,3 +395,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 61 | 24/12/2026 | Thêm `docs/LAW.md`: yêu cầu của Google Play và luật dữ liệu, an ninh mạng, mạng xã hội Việt Nam |
 | 62 | 24/12/2026 | Lưu và chia sẻ ảnh bìa tháng (kệ sổ, đợt 2): `features/recap/{CoverImageDialog.tsx,coverImage.ts,tiles.ts}`; không thêm thư mục |
 | 63 | 24/12/2026 | Sửa lỗi đổi bộ icon chậm và bị kẹt: `features/profile/useIconSetChoice.ts` (+ test), `components/SaveError.tsx`; không thêm thư mục |
+| 64 | 25/12/2026 | App đã cài hỏi lại tài khoản ở lần mở đầu: `features/auth/AccountGate.tsx` (+ test), `AccountRow.tsx` (tách từ `Login.tsx`); không thêm thư mục |

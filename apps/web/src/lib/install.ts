@@ -10,6 +10,7 @@ export type InstallWay = 'prompt' | 'ios' | 'android' | null
 type InstallPromptEvent = Event & { prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }> }
 
 const DISMISSED_KEY = 'jotly:install-dismissed'
+const ACCOUNT_KEY = 'jotly:app-account-confirmed'
 let promptEvent: InstallPromptEvent | null = null
 let installed = false
 const listeners = new Set<() => void>()
@@ -44,6 +45,12 @@ export function listenForInstall() {
   window.addEventListener('appinstalled', () => {
     promptEvent = null
     installed = true
+    // Cài lại thì hỏi tài khoản lại từ đầu: trình duyệt và app dùng chung bộ nhớ này.
+    try {
+      localStorage.removeItem(ACCOUNT_KEY)
+    } catch {
+      // Trình duyệt chặn bộ nhớ: accountUnconfirmed cũng không hỏi.
+    }
     emit()
   })
 }
@@ -77,6 +84,26 @@ function inviteDismissed(): boolean {
   }
 }
 
+/** Người dùng đã chọn tài khoản trong app đã cài: bấm "Tiếp tục", hoặc tới trang đăng nhập. Mở bằng trình duyệt thì bỏ qua. */
+export function confirmAppAccount() {
+  if (!standalone()) return
+  try {
+    localStorage.setItem(ACCOUNT_KEY, '1')
+  } catch {
+    // Trình duyệt chặn bộ nhớ: accountUnconfirmed cũng không hỏi.
+  }
+  emit()
+}
+
+function accountUnconfirmed(): boolean {
+  if (!standalone()) return false
+  try {
+    return localStorage.getItem(ACCOUNT_KEY) !== '1'
+  } catch {
+    return false
+  }
+}
+
 function subscribe(onChange: () => void) {
   listeners.add(onChange)
   return () => {
@@ -86,3 +113,4 @@ function subscribe(onChange: () => void) {
 
 export const useInstallWay = () => useSyncExternalStore<InstallWay>(subscribe, installWay, () => null)
 export const useInviteDismissed = () => useSyncExternalStore(subscribe, inviteDismissed, () => true)
+export const useAppAccountUnconfirmed = () => useSyncExternalStore(subscribe, accountUnconfirmed, () => false)

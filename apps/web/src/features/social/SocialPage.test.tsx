@@ -55,6 +55,16 @@ describe('SocialPage', () => {
     expect(screen.getByRole('heading', { name: 'Bạn bè' })).toBeInTheDocument()
   })
 
+  it('mỗi phần nằm trong một khối riêng', async () => {
+    mockSocial(emptyFriends, { incoming: [], outgoing: [] })
+    renderWithMe([{ path: '/', Component: SocialPage }], '/')
+    await screen.findByText('Bắt đầu viết cùng nhau')
+    const names = ['Mã bạn của bạn', 'Thêm bạn', 'Lời mời kết bạn', 'Lời mời mở sổ chung', 'Bạn bè', 'Sổ chung']
+    const blocks = names.map((name) => screen.getByRole('heading', { name }).closest('[data-slot="card"]'))
+    expect(blocks).not.toContain(null)
+    expect(new Set(blocks).size).toBe(names.length)
+  })
+
   it('disables the invite button when the friend limit is reached', async () => {
     mockSocial({ ...emptyFriends, friends_count: 20, friends_max: 20 }, { incoming: [], outgoing: [] })
     renderWithMe([{ path: '/', Component: SocialPage }], '/')

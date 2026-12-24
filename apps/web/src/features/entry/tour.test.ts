@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aimCamera, GAP, tourStepsFor, type Anchor, type Box } from './tour'
+import { aimCamera, aimPhone, GAP, tourStepsFor, type Anchor, type Box } from './tour'
 
 const cardH = 190
 
@@ -15,7 +15,6 @@ function aim(view: { w: number; h: number }, surface: Box, target: Box, anchor: 
 
 describe('máy quay của hướng dẫn', () => {
   const desktop = { w: 1280, h: 720 }
-  const phone = { w: 360, h: 740 }
 
   it('máy tính: phóng to, chừa chỗ cho thẻ', () => {
     const cam = aim(desktop, { x: 80, y: 66, w: 1120, h: 1400 }, { x: 320, y: 300, w: 640, h: 110 })
@@ -23,21 +22,39 @@ describe('máy quay của hướng dẫn', () => {
     expect(cam.hole.y + cam.hole.h + GAP + cardH).toBeLessThanOrEqual(desktop.h)
   })
 
-  it('điện thoại: hàng rộng gần hết màn thì không phóng tràn, ô nhỏ thì phóng', () => {
-    const page = { x: 0, y: 60, w: 360, h: 1200 }
-    expect(aim(phone, page, { x: 16, y: 900, w: 328, h: 90 }).scale).toBeCloseTo(1.05, 1)
-    expect(aim(phone, page, { x: 300, y: 400, w: 42, h: 60 }).scale).toBe(1.7)
-  })
-
-  it('thanh trên giữ mép trên, thanh tab giữ mép dưới', () => {
+  it('thanh trên giữ mép trên', () => {
     expect(aim(desktop, { x: 0, y: 0, w: 1280, h: 65 }, { x: 1160, y: 12, w: 40, h: 40 }, 'top').ty).toBeCloseTo(0)
-    const tabs = { x: 0, y: 670, w: 360, h: 70 }
-    const cam = aim(phone, tabs, { x: 290, y: 677, w: 62, h: 50 }, 'bottom')
-    expect(tabs.y + cam.ty + tabs.h * cam.scale).toBeCloseTo(phone.h)
   })
 
   it('giảm chuyển động: không phóng', () => {
     expect(aim(desktop, { x: 80, y: 66, w: 1120, h: 1400 }, { x: 320, y: 300, w: 640, h: 110 }, 'page', false).scale).toBe(1)
+  })
+})
+
+describe('điện thoại: không phóng, trang chỉ trôi khi cần', () => {
+  const at = (y: number, h: number, viewH = 740) => aimPhone({ target: { x: 16, y, w: 328, h }, viewH, cardH, tabsH: 75 })
+  const cardBottom = (hole: Box) => hole.y + hole.h + GAP + cardH
+
+  it('chỗ đã nằm gọn thì trang đứng yên', () => {
+    const { ty, hole } = at(200, 90)
+    expect(ty).toBe(0)
+    expect(hole).toEqual({ x: 8, y: 192, w: 344, h: 106 })
+  })
+
+  it('chỗ ở ngoài màn: trôi lên vừa đủ, thẻ vẫn đứng trên thanh tab', () => {
+    const { ty, hole } = at(900, 90)
+    expect(ty).toBeLessThan(0)
+    expect(cardBottom(hole)).toBe(740 - 75 - 16)
+  })
+
+  it('chỗ bị thanh trên che: trôi xuống', () => {
+    expect(at(20, 60).hole.y).toBe(84)
+  })
+
+  it('chỗ cao hơn khoảng trống: chỉ sáng phần trên, thẻ không đè lên thanh tab', () => {
+    const { hole } = at(300, 600, 640)
+    expect(hole.y).toBe(84)
+    expect(cardBottom(hole)).toBe(640 - 75 - 16)
   })
 })
 

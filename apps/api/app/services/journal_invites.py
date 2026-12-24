@@ -136,7 +136,7 @@ async def list_journal_invites(
 
     incoming = [r for r in pending if r["addressee_id"] == user.id]
     outgoing = [r for r in pending if r["requester_id"] == user.id]
-    other_ids = {r["addressee_id"] for r in incoming} | {r["requester_id"] for r in outgoing}
+    other_ids = {r["requester_id"] for r in incoming} | {r["addressee_id"] for r in outgoing}
     profiles = await _profiles(db, other_ids)
 
     def to_out(doc: dict, direction: str) -> JournalInviteOut:

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ServerErrorState } from '@/components/layout/PageStates'
 import { Card } from '@/components/ui/card'
 import { useT } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 import { FriendCodeCard } from './components/FriendCodeCard'
 import { JournalDetail } from './components/JournalDetail'
 import { FriendsList, JournalInvitesPanel, JournalsList, RequestsPanel, SendRequestForm } from './components/SocialSections'
@@ -35,24 +36,27 @@ export function SocialPage() {
       {openJournal ? (
         <JournalDetail journal={journalData.journals.find((j) => j.id === openJournal.id) ?? openJournal} onBack={() => setOpenJournal(null)} />
       ) : (
-        <div className="flex flex-col gap-4">
-          {/* Một khối liền: hàng trên = kết nối (mã/thêm bạn | lời mời), hàng dưới = bạn bè | sổ chung. Chỉ có đường kẻ, không có khe giữa các ô. */}
-          <Card className="grid gap-0 overflow-hidden p-0 md:grid-cols-2 [&>div]:p-5 [&>div]:border-line-soft max-md:[&>div:not(:first-child)]:border-t md:[&>div:nth-child(n+3)]:border-t md:[&>div:nth-child(even)]:border-l">
-            <div className="flex flex-col gap-5">
-              <FriendCodeCard />
-              <div className="border-t border-line-soft pt-5"><SendRequestForm limits={friendData} /></div>
-            </div>
-            <div className="flex flex-col gap-5">
-              <RequestsPanel data={requestData} />
-              <div className="border-t border-line-soft pt-5"><JournalInvitesPanel data={journalInvites.data!} /></div>
-            </div>
-            <div><FriendsList data={friendData} onJournal={(id) => setOpenJournal(journalData.journals.find((j) => j.id === id) ?? null)} /></div>
-            <div><JournalsList data={journalData} onOpen={setOpenJournal} /></div>
-          </Card>
+        // Mỗi phần một khối riêng. Hàng trên = kết nối (mã, thêm bạn | lời mời), hàng dưới = bạn bè | sổ chung.
+        <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+          <div className="flex flex-col gap-4 md:gap-6">
+            <Block><FriendCodeCard /></Block>
+            <Block className="flex-1"><SendRequestForm limits={friendData} /></Block>
+          </div>
+          <div className="flex flex-col gap-4 md:gap-6">
+            <Block className="flex-1"><RequestsPanel data={requestData} /></Block>
+            <Block className="flex-1"><JournalInvitesPanel data={journalInvites.data!} /></Block>
+          </div>
+          <Block><FriendsList data={friendData} onJournal={(id) => setOpenJournal(journalData.journals.find((j) => j.id === id) ?? null)} /></Block>
+          <Block><JournalsList data={journalData} onOpen={setOpenJournal} /></Block>
         </div>
       )}
     </div>
   )
+}
+
+/** Thẻ của một phần; bóng như các mục trong Hồ sơ (điện thoại 2 px, máy tính 4 px). */
+function Block({ className, children }: { className?: string; children: ReactNode }) {
+  return <Card elevation="low" className={cn('p-5 sm:shadow-md', className)}>{children}</Card>
 }
 
 function PageLoadingFallback({ label }: { label: string }) {

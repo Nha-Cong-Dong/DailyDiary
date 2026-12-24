@@ -128,6 +128,8 @@ const en: Shape<typeof vi> = {
     pixels: { title: 'Year in Pixels: one coloured square per day', text: 'The more you write, the clearer your year becomes.' },
     social: { title: 'Friends: keep a journal together', text: 'Nobody sees your private pages.' },
     profile: { title: 'Forgot something? Open Profile', text: 'Choose “Show guide” there to start again. Your icon set and writing reminder live there too.' },
+    whereToday: 'On the Today page',
+    whereTab: 'Bottom bar, item {{n}}',
     waiting: 'Tap a rating to continue',
     next: 'Next',
     back: 'Back',

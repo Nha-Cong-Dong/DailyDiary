@@ -22,6 +22,8 @@ Kotlin) nghĩa là hai giao diện phải giữ khớp nhau, trong khi web đã 
 - Lời mời cài hiện ở cuối màn Hôm nay khi đã có ít nhất 3 trang gần đây, tắt được; Hồ sơ luôn có lối cài trên điện thoại.
   iPhone không cho web mở hộp cài nên chỉ từng bước bằng tay (chưa thử trên máy thật). Máy tính dùng nút cài sẵn có của
   trình duyệt.
+- App cài từ Chrome dùng chung cookie với Chrome nên mở ra đã ở trong tài khoản sẵn có; web không tách riêng được. Lần mở
+  đầu app hỏi "Tiếp tục với tài khoản này?" trước khi hiện nhật ký, cài lại thì hỏi lại (thêm 25/12/2026).
 - Chưa làm thông báo đẩy; nhắc viết vẫn qua email (ADR 0008).
 
 ## Hệ quả

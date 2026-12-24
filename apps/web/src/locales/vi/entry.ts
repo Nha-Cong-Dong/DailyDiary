@@ -120,6 +120,8 @@ export default {
     pixels: { title: 'Cả năm: mỗi ngày một ô màu', text: 'Ghi càng nhiều, bức tranh cả năm càng rõ.' },
     social: { title: 'Bạn bè: viết chung một cuốn sổ', text: 'Trang riêng của bạn thì không ai thấy.' },
     profile: { title: 'Quên gì thì mở Hồ sơ', text: 'Bấm “Xem hướng dẫn” ở đó để đi lại từ đầu. Đổi bộ biểu tượng và giờ nhắc viết cũng ở đây.' },
+    whereToday: 'Trên trang Hôm nay',
+    whereTab: 'Thanh dưới cùng, mục thứ {{n}}',
     waiting: 'Chạm một mức để đi tiếp',
     next: 'Tiếp',
     back: 'Quay lại',

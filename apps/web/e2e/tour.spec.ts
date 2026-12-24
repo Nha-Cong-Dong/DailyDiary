@@ -16,10 +16,25 @@ async function expectFocused(page: Page, step: string) {
         const apart = a.bottom <= b.top || b.bottom <= a.top
         const bar = document.querySelector('header')!
         const clear = bar.contains(target) || a.top >= bar.getBoundingClientRect().bottom
-        return moving ? 'đang chạy' : { inside: inside(a), card: inside(b), apart, clear }
+        // Điện thoại: không phóng, thanh tab luôn thấy đủ năm mục; đang chỉ trong trang thì thẻ không che thanh tab.
+        const tabs = Array.from(document.querySelectorAll('nav')).find((el) => getComputedStyle(el).position === 'fixed' && el.offsetWidth > 0)
+        let whole = true
+        if (tabs) {
+          const bar = tabs.getBoundingClientRect()
+          const items = Array.from(tabs.querySelectorAll('li'))
+          const n = items.findIndex((li) => li.contains(target)) + 1
+          whole =
+            Math.round(bar.width) === innerWidth &&
+            Math.round(a.width) === (target as HTMLElement).offsetWidth &&
+            items.length === 5 &&
+            items.every((li) => inside(li.getBoundingClientRect())) &&
+            b.bottom <= bar.top &&
+            card.textContent!.includes(n ? `Thanh dưới cùng, mục thứ ${n}` : 'Trên trang Hôm nay')
+        }
+        return moving ? 'đang chạy' : { inside: inside(a), card: inside(b), apart, clear, whole }
       }, step),
     )
-    .toEqual({ inside: true, card: true, apart: true, clear: true })
+    .toEqual({ inside: true, card: true, apart: true, clear: true, whole: true })
 }
 
 test('người mới: phóng vào từng chỗ, chấm điểm thật trong lúc xem, xem lại được từ Hồ sơ', async ({ page }, info) => {
