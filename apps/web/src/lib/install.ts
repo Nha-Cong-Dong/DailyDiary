@@ -9,9 +9,6 @@ export type InstallWay = 'prompt' | 'ios' | 'android' | 'desktop' | null
 /** Trang tải để gửi cho người khác; mã QR `public/qr-tai.svg` cũng trỏ tới đây, đổi thì tạo lại mã. */
 export const INSTALL_URL = 'https://jotly.io.vn/tai'
 
-/** Link Jotly trên Microsoft Store. Chưa lên Store thì để null: nút ghi "Sắp có" và không bấm được. */
-export const MICROSOFT_STORE_URL: string | null = null
-
 /** Chưa có trong lib.dom vì chỉ trình duyệt nhân Chromium hỗ trợ. */
 type InstallPromptEvent = Event & { prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }> }
 

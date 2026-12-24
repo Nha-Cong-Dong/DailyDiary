@@ -27,9 +27,6 @@ describe('Trang tải Jotly', () => {
   it('Windows: có mã QR; chưa được mở hộp cài thì chỉ cách, được rồi thì mở hộp cài, xong thì chỉ chỗ tìm', async () => {
     await open(WINDOWS)
     expect(screen.getByRole('img', qr)).toBeInTheDocument()
-    // Chưa có trên Store: chỉ báo trước, không phải link.
-    expect(screen.getByText('Microsoft Store')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Microsoft Store/ })).toBeNull()
     const install = screen.getByRole('button', { name: 'Cài cho Windows' })
     fireEvent.click(install)
     expect(await screen.findByRole('dialog', { name: 'Cài Jotly lên máy tính' })).toHaveTextContent('cuối thanh địa chỉ')

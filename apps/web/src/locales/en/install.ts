@@ -35,7 +35,7 @@ const en: Shape<typeof vi> = {
   shareTitle: 'Tell a friend about Jotly',
   shareHint: 'Send the download link for phones and computers',
   shareButton: 'Send link',
-  get: { over: 'Install for', computer: 'your computer', storeOver: 'Get it from', storeSoon: 'Coming soon to' },
+  get: { windows: 'Install for Windows', computer: 'Install on this computer' },
   page: {
     metaTitle: 'Get Jotly for your phone and computer',
     title: 'Get Jotly',

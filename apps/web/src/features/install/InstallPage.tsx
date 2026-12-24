@@ -9,7 +9,7 @@ import { useCopyLink } from '@/features/share/useCopyLink'
 import { useT } from '@/lib/i18n'
 import { INSTALL_URL, isDesktop, isWindows, openedInApp, useInstallWay, useStandalone } from '@/lib/install'
 import { cn } from '@/lib/utils'
-import { DesktopDownloads, PhoneQr } from './DesktopDownloads'
+import { DesktopInstall, PhoneQr } from './DesktopInstall'
 import { AppIcon, InstallButton } from './InstallButton'
 import { InstallSteps } from './InstallSteps'
 
@@ -88,7 +88,7 @@ function InstallHere({ desktop }: { desktop: boolean }) {
       {way === 'ios' ? (
         <InstallSteps way="ios" />
       ) : desktop ? (
-        <DesktopDownloads primary />
+        <DesktopInstall primary />
       ) : (
         <InstallButton way={way} label={t('install:install')} className="h-[52px] px-7" />
       )}

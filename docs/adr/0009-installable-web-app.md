@@ -24,8 +24,8 @@ Kotlin) nghĩa là hai giao diện phải giữ khớp nhau, trong khi web đã 
   Hồ sơ hoặc trang `/tai`, không có lời mời ở màn Hôm nay (đổi 25/12/2026).
 - **App Windows** (25/12/2026) cũng là web cài được qua Edge hoặc Chrome: cửa sổ riêng, có trong menu Start. Không làm
   bản `.exe` riêng (Electron, Tauri): thêm một bộ code phải nuôi, và bộ cài không ký số bị Windows cảnh báo. Lên Microsoft
-  Store sau này vẫn dùng chính web này, cần tài khoản nhà phát triển của người dùng. Nút Microsoft Store trên trang chủ và `/tai`
-  ghi "Sắp có" tới khi điền `MICROSOFT_STORE_URL` (`lib/install.ts`).
+  Store sau này vẫn dùng chính web này, cần tài khoản nhà phát triển của người dùng. Hiện chưa lên Store:
+  người dùng cài từ trang chủ hoặc link `/tai`.
 - Trang công khai `/tai` để gửi link hoặc mã QR (`public/qr-tai.svg`). Trình duyệt bên trong Zalo, Facebook không cài được
   nên trang chỉ cách mở bằng trình duyệt thật.
 - App cài từ Chrome dùng chung cookie với Chrome nên mở ra đã ở trong tài khoản sẵn có; web không tách riêng được. Lần mở

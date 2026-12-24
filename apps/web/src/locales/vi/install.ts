@@ -32,7 +32,7 @@ export default {
   shareTitle: 'Giới thiệu Jotly cho bạn bè',
   shareHint: 'Gửi link tải cho điện thoại và máy tính',
   shareButton: 'Gửi link',
-  get: { over: 'Cài cho', computer: 'máy tính', storeOver: 'Tải từ', storeSoon: 'Sắp có trên' },
+  get: { windows: 'Cài cho Windows', computer: 'Cài lên máy tính' },
   page: {
     metaTitle: 'Tải Jotly cho điện thoại và máy tính',
     title: 'Tải Jotly',

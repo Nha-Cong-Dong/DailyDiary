@@ -123,7 +123,7 @@ const en: Shape<typeof vi> = {
   },
   download: {
     title: 'Open Jotly like any other app',
-    text: 'On Windows, Jotly gets its own window and sits in the Start menu. On your phone, scan this code to put Jotly on your home screen. Both are free.',
+    text: 'On Windows, Jotly gets its own window and sits in the Start menu. On your phone, scan the code or open this link to put Jotly on your home screen. Both are free.',
   },
   cta: {
     title: "How's today going?",

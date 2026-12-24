@@ -117,7 +117,7 @@ export default {
   },
   download: {
     title: 'Mở Jotly như một ứng dụng',
-    text: 'Trên Windows, Jotly có cửa sổ riêng và nằm trong menu Start. Trên điện thoại, quét mã này để đặt Jotly lên màn hình chính. Cả hai đều miễn phí.',
+    text: 'Trên Windows, Jotly có cửa sổ riêng và nằm trong menu Start. Trên điện thoại, quét mã hoặc mở link này để đặt Jotly lên màn hình chính. Cả hai đều miễn phí.',
   },
   cta: {
     title: 'Hôm nay của bạn thế nào?',

@@ -9,7 +9,7 @@ import { GoogleMark } from '@/components/layout/GoogleMark'
 import { LanguageSwitch } from '@/components/layout/LanguageSwitch'
 import { Logo } from '@/components/layout/Logo'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
-import { DesktopDownloads, PhoneQr } from '@/features/install/DesktopDownloads'
+import { DesktopInstall, PhoneQr } from '@/features/install/DesktopInstall'
 import { flagColors, SCORES, scoreLabel, type Score } from '@/lib/catalog'
 import { browserTimeZone } from '@/lib/date'
 import { useT } from '@/lib/i18n'
@@ -285,7 +285,7 @@ function Hero({ signedIn }: { signedIn: boolean }) {
               {t('landing:hero.signInNote')}
             </p>
           )}
-          <DesktopDownloads className="animate-rise [animation-delay:280ms]" />
+          <DesktopInstall className="animate-rise [animation-delay:280ms]" />
         </div>
         <div className="flex min-w-0 justify-end md:col-start-2 md:row-start-1 md:self-end min-[1180px]:col-start-3">
           <HeroNotebook />
@@ -537,7 +537,7 @@ function Privacy() {
   )
 }
 
-/** Chỉ trên máy tính: cài cho Windows, Microsoft Store, và mã QR cho điện thoại. Điện thoại có link /tai ở chân trang. */
+/** Chỉ trên máy tính: nút cài, và mã QR kèm link /tai cho điện thoại. Điện thoại có link /tai ở chân trang. */
 function Download() {
   const t = useT()
   return (
@@ -548,7 +548,7 @@ function Download() {
             {t('landing:download.title')}
           </h2>
           <p className="max-w-[46ch] text-reading text-ink-soft">{t('landing:download.text')}</p>
-          <DesktopDownloads primary className="mt-4" />
+          <DesktopInstall primary className="mt-4" />
         </div>
         <PhoneQr className="reveal-on-scroll" />
       </div>

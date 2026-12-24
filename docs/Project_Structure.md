@@ -152,7 +152,7 @@ dailydiary/
             │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (7 ngày qua, chuỗi, trang gần nhất), useFrequentSubIcons.ts
             │   │                     # (sub icon hay dùng); useAutosave.ts (tự lưu + nháp + xung đột, components/ConflictDialog.tsx);
             │   │                     # OfflineToday.tsx (trang hôm nay khi mất mạng), components/HeldDraftNotice.tsx (bài ngoại tuyến chưa gửi được), DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: máy tính phóng vào từng chỗ, điện thoại chỉ dời vùng sáng; làm xám phần còn lại); components/ vì ≥ 6 component
-            │   ├── install/          # cài lên màn hình chính (ADR 0009): thẻ mời ở Hôm nay, nút cài + bảng chỉ cách thêm bằng tay, InstallSteps.tsx (các bước dùng chung), InstallPage.tsx (trang công khai /tai: điện thoại, Windows, mã QR), DesktopDownloads.tsx (nút cài Windows + Microsoft Store + mã QR, dùng chung với trang chủ)
+            │   ├── install/          # cài lên màn hình chính (ADR 0009): thẻ mời ở Hôm nay, nút cài + bảng chỉ cách thêm bằng tay, InstallSteps.tsx (các bước dùng chung), InstallPage.tsx (trang công khai /tai: điện thoại, Windows, mã QR), DesktopInstall.tsx (nút cài trên máy tính + mã QR và link /tai, dùng chung với trang chủ)
             │   ├── timeline/         # dòng thời gian theo tháng: danh sách, nhịp điểm, lịch, thống kê tháng, hôm nay chưa viết +
             │   │                     # chấm điểm nhanh, bản điện thoại (thiết kế B8, B10);
             │   │                     # GET /entries?month (danh sách), GET /calendar/{y}/{m} (lịch + chuỗi ngày)
@@ -397,4 +397,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 63 | 24/12/2026 | Sửa lỗi đổi bộ icon chậm và bị kẹt: `features/profile/useIconSetChoice.ts` (+ test), `components/SaveError.tsx`; không thêm thư mục |
 | 64 | 25/12/2026 | App đã cài hỏi lại tài khoản ở lần mở đầu: `features/auth/AccountGate.tsx` (+ test), `AccountRow.tsx` (tách từ `Login.tsx`); không thêm thư mục |
 | 65 | 25/12/2026 | Trang tải `/tai` và cài trên Windows (ADR 0009): `features/install/{InstallPage,InstallSteps}.tsx` (+ test), `public/{qr-tai.svg,og.png}`; không thêm thư mục |
-| 66 | 25/12/2026 | Phần tải trên trang chủ bản máy tính: `features/install/DesktopDownloads.tsx`; không thêm thư mục |
+| 66 | 25/12/2026 | Phần tải trên trang chủ bản máy tính: `features/install/DesktopInstall.tsx`; không thêm thư mục |

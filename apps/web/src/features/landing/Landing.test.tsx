@@ -17,17 +17,17 @@ describe('Trang chủ', () => {
     for (const button of screen.getAllByRole('button', { name: 'English' })) expect(button).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('máy tính có lối cài, Microsoft Store và mã QR; điện thoại thì không', async () => {
+  it('máy tính có nút cài, mã QR và link tải; điện thoại chỉ có link ở chân trang', async () => {
     const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0 Safari/537.36')
     const { unmount } = renderWithMe([{ path: '/', Component: HomePage }], '/', null)
     expect(await screen.findAllByRole('button', { name: 'Cài cho Windows' })).toHaveLength(2)
-    expect(screen.getAllByText('Microsoft Store')).toHaveLength(2)
+    expect(screen.getByRole('link', { name: 'jotly.io.vn/tai' })).toHaveAttribute('href', '/tai')
     expect(screen.getByRole('img', { name: 'Mã QR mở trang tải Jotly' })).toBeInTheDocument()
     unmount()
     ua.mockReturnValue('Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/143.0 Mobile Safari/537.36')
     renderWithMe([{ path: '/', Component: HomePage }], '/', null)
     expect(await screen.findByRole('link', { name: 'Tải Jotly' })).toHaveAttribute('href', '/tai')
-    expect(screen.queryByText('Microsoft Store')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Cài cho Windows' })).toBeNull()
     ua.mockRestore()
   })
 
@@ -37,7 +37,7 @@ describe('Trang chủ', () => {
     renderWithMe([{ path: '/', Component: HomePage }], '/', null)
     expect(await screen.findByRole('link', { name: 'Bắt đầu viết' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Tải về' })).toBeNull()
-    expect(screen.queryByText('Microsoft Store')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Cài cho Windows' })).toBeNull()
     Reflect.deleteProperty(navigator, 'standalone')
     ua.mockRestore()
   })
