@@ -149,7 +149,7 @@ Hướng chọn: web + PWA ở giai đoạn 1–2 → mobile khi đã chứng mi
 | Lộ dữ liệu nhật ký                                      | Lọc `user_id` mọi truy vấn, kho ảnh riêng tư, không log nội dung, test truy cập chéo          |
 | Mất dữ liệu do sự cố nhà cung cấp                       | Sao lưu 3 lần/ngày sang nhà cung cấp khác; thử khôi phục định kỳ                             |
 | Chi phí lưu ảnh vượt dự kiến                            | Nén ảnh, không lưu ảnh gốc, hạn mức theo người, theo dõi hằng tuần                           |
-| API chạy trên máy cá nhân: máy tắt hoặc mất mạng là ngừng | Chấp nhận ở giai đoạn tự dùng; chuyển lên VPS hoặc nền tảng trả phí trước khi mời người dùng thật |
+| API chạy trên Render: gói miễn phí ngủ khi vắng người | Chấp nhận ở giai đoạn tự dùng; lên gói trả phí trước khi mời người dùng thật |
 | Quy định bảo vệ dữ liệu cá nhân (chuyển dữ liệu ra nước ngoài) | Rà soát pháp lý trước khi ra mắt công khai                                            |
 | Phản ứng tiêu cực khi bắt đầu thu phí                   | Nguyên tắc mục 3                                                                             |
 | Tiền ảo phức tạp về kỹ thuật và pháp lý                 | Sổ cái riêng; tìm hiểu quy định trước giai đoạn 3                                            |

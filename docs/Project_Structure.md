@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 60 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 62 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -31,8 +31,8 @@ dailydiary/
 ├── .mcp.json                         # MCP server cho Claude Code (Context7)
 ├── .gitignore  .gitattributes  .editorconfig
 ├── docker-compose.yml                # local: MongoDB, MinIO + minio-init (bucket ảnh và sao lưu), Mailpit (bắt email)
-├── render.yaml                       # Render Blueprint: không dùng từ 30/10/2026, giữ làm phương án dự phòng cho API
-├── docker-compose.prod.yml           # backend production chạy trên máy cá nhân (cổng 127.0.0.1:8000), ra Internet qua dịch vụ Windows cloudflared (api.jotly.io.vn)
+├── render.yaml                       # Render Blueprint: API production (api.jotly.io.vn)
+├── docker-compose.prod.yml           # phương án dự phòng: chạy API production trên máy cá nhân (cổng 127.0.0.1:8000) qua Cloudflare Tunnel
 ├── .dockerignore                     # ngữ cảnh build của apps/api/Dockerfile (gốc repo): chỉ apps/api + shared/
 │
 ├── .claude/                          # cấu hình Claude Code dùng chung cả repo
@@ -51,6 +51,7 @@ dailydiary/
 │   ├── Project_Structure.md          # FILE NÀY
 │   ├── MVP_Plan.md                   # kế hoạch theo bước, các quyết định Q1..Qn
 │   ├── Deploy.md                     # hướng dẫn triển khai production từng bước, việc định kỳ, sự cố thường gặp
+│   ├── LAW.md                        # yêu cầu Google Play và luật dữ liệu Việt Nam: việc cần làm, nguồn, điểm chưa kiểm chứng
 │   ├── Roadmap.md                    # định hướng: bối cảnh, lộ trình, kiếm tiền, rủi ro, ý tưởng, nhật ký quyết định
 │   ├── Backlog.md                    # việc tồn đọng sau bản 1.0 (danh sách duy nhất)
 │   ├── Social_Plan.md                # kế hoạch tính năng xã hội: bạn bè, sổ chung, chuỗi (ADR 0007)
@@ -156,7 +157,8 @@ dailydiary/
             │   ├── calendar/         # dự phòng, chưa dùng: lịch tháng nằm trong timeline/ theo thiết kế B8
             │   ├── pixels/           # Year in Pixels cả năm; GET /pixels/{year} (dạng gọn), xem nhanh ngày qua GET /entries/{day}
             │   ├── recap/            # cuốn sổ của tháng + kệ sổ cả năm: MonthBook.tsx (/timeline/:month), YearShelf.tsx (trong /pixels?view=shelf),
-            │   │                     # RecapCard.tsx (thẻ ở Hôm nay đầu tháng và Dòng thời gian), BookCover.tsx (bìa vẽ từ điểm), recap.ts; không có API riêng
+            │   │                     # RecapCard.tsx (thẻ ở Hôm nay đầu tháng và Dòng thời gian), BookCover.tsx (bìa vẽ từ điểm), CoverImageDialog.tsx + coverImage.ts
+            │   │                     # (lưu/chia sẻ ảnh bìa, vẽ bằng canvas), tiles.ts (hình ô dùng chung), recap.ts; không có API riêng
             │   ├── search/           # tìm theo từ khóa + bộ lọc; GET /search (chờ ngừng gõ 300 ms, Xem thêm theo cursor), /keywords/top
             │   ├── share/            # Chia sẻ một trang (F-10, thiết kế B8): hộp thoại, trang người nhận, trang đang chia sẻ,
             │   │                     # link đã tắt; kiểu lấy từ schema.d.ts, dữ liệu mẫu demoShares.ts; components/
@@ -388,3 +390,5 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 58 | 24/12/2026 | Mở app khi mất mạng + báo bản mới (ADR 0009): `src/sw.js`, `lib/{offline,pendingDrafts,appUpdate}.ts`, `features/entry/OfflineToday.tsx`, `components/HeldDraftNotice.tsx` (+ test), `features/auth/useNeedsNetwork.ts`, `components/layout/UpdatePrompt.tsx`; không thêm thư mục |
 | 59 | 24/12/2026 | Lời mời cài (ADR 0009): thêm thư mục `features/install/`, `lib/install.ts`, `locales/*/install.ts`; phiên bản app 0.2.0 lấy từ `package.json`, hiện ở Hồ sơ |
 | 60 | 24/12/2026 | Sửa trang trắng sau khi đăng bản mới: thêm `apps/web/public/assets/404.html`, file build chuyển sang `dist/assets/v2/` |
+| 61 | 24/12/2026 | Thêm `docs/LAW.md`: yêu cầu của Google Play và luật dữ liệu, an ninh mạng, mạng xã hội Việt Nam |
+| 62 | 24/12/2026 | Lưu và chia sẻ ảnh bìa tháng (kệ sổ, đợt 2): `features/recap/{CoverImageDialog.tsx,coverImage.ts,tiles.ts}`; không thêm thư mục |

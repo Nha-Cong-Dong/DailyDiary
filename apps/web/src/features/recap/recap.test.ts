@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { yearStats } from '@/features/pixels/yearStats'
 import type { Score } from '@/lib/catalog'
+import { coverLayout, FORMATS, type CoverFormat } from './coverImage'
 import { coverTiles, hideRecapNotice, highlight, longestSpan, photoDays, recapDue, shelfBooks, type MonthScores } from './recap'
 
 const month = (written: number): MonthScores => Array.from({ length: 31 }, (_, i) => (i < written ? 3 : null))
@@ -11,6 +12,22 @@ describe('bìa sổ', () => {
       [0, 1], [1, 1], [4, 2], [5, 3], [8, 3],
     ])
     expect([9, 31].map((n) => coverTiles(month(n), 5)).map((c) => [c.tiles.length, c.columns])).toEqual([[31, 5], [31, 5]])
+  })
+})
+
+describe('ảnh bìa', () => {
+  it('cuốn sổ không tràn khổ ảnh và không đè lên logo, tháng nào cũng vậy', () => {
+    const months = [1, 2, 3, 5, 8, 9, 31].map(month).concat([28, 29, 30].map((n) => month(20).slice(0, n)))
+    for (const format of Object.keys(FORMATS) as CoverFormat[])
+      for (const scores of months)
+        for (const withText of [true, false]) {
+          const { tiles, columns } = coverTiles(scores, FORMATS[format].columns)
+          const { book, head, rows, tile, footerY, width } = coverLayout(format, tiles.length, columns, withText)
+          expect(head + rows * tile).toBeCloseTo(book.h)
+          expect(Math.min(book.x, book.y)).toBeGreaterThanOrEqual(72)
+          expect(book.x + book.w).toBeLessThanOrEqual(width - 72)
+          expect(book.y + book.h).toBeLessThanOrEqual(footerY - 56 + 0.01)
+        }
   })
 })
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TodayEntry } from '@/features/entry/TodayEntry'
 import { YearPixels } from '@/features/pixels/YearPixels'
 import { MonthBookPage } from '@/routes/MonthBookPage'
+import * as coverImage from './coverImage'
 import { recapDue } from './recap'
 import { makeEntry, makeMe, mockApi, renderWithMe } from '@/test/withMe'
 
@@ -37,6 +38,29 @@ describe('cuốn sổ của một tháng', () => {
     for (const link of screen.getAllByRole('link', { name: 'Ghi bù một ngày' })) expect(link).toHaveAttribute('href', '/day/2026-11-30/backfill')
   })
 
+  it('lưu ảnh bìa: vẽ lại khi đổi khổ, chỉ mời chia sẻ khi máy làm được', async () => {
+    const render = vi.spyOn(coverImage, 'renderCover').mockResolvedValue(new Blob(['x'], { type: 'image/png' }))
+    URL.createObjectURL = vi.fn(() => 'blob:bia')
+    URL.revokeObjectURL = vi.fn()
+    const share = vi.fn().mockRejectedValue(new DOMException('', 'AbortError'))
+    mockApi(makeMe(), pages())
+    renderWithMe([book], '/timeline/2026-11')
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Lưu ảnh bìa' }))[0])
+    const dialog = within(await screen.findByRole('dialog', { name: 'Lưu ảnh bìa' }))
+    expect(await dialog.findByRole('link', { name: 'Tải ảnh' })).toHaveAttribute('download', 'jotly-2026-11-portrait.png')
+    expect(render.mock.lastCall![0].text).toEqual({ title: 'Tháng 11', sub: '3 trang' })
+    expect(dialog.queryByRole('button', { name: 'Chia sẻ' })).toBeNull()
+
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { canShare: () => true, share }))
+    fireEvent.click(dialog.getByRole('radio', { name: 'Story 9:16' }))
+    fireEvent.click(dialog.getByRole('radio', { name: /Chỉ hoa văn/ }))
+    fireEvent.click(await dialog.findByRole('button', { name: 'Chia sẻ' }))
+    expect(render.mock.lastCall![0]).toMatchObject({ format: 'story', text: null })
+    expect(share.mock.lastCall![0].files[0].name).toBe('jotly-2026-11-story.png')
+    expect(dialog.queryByRole('alert')).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
   it('mở cuốn cũ hơn không làm thẻ của tháng trước hiện lại', async () => {
     mockApi(makeMe(), pages())
     for (const n of [11, 10]) {
@@ -51,6 +75,7 @@ describe('cuốn sổ của một tháng', () => {
     mockApi(makeMe(), pages())
     renderWithMe([book], '/timeline/2026-09')
     expect(await screen.findByRole('heading', { name: 'Tháng 9 chưa có trang nào' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Lưu ảnh bìa' })).toBeNull()
     for (const path of ['/timeline/2026-12', '/timeline/xyz']) {
       const { router } = renderWithMe([book, { path: '/timeline', element: null }], path)
       await waitFor(() => expect(router.state.location.pathname).toBe('/timeline'))
