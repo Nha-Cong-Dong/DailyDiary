@@ -41,6 +41,7 @@ const en: Shape<typeof vi> = {
     tooBig: 'Photo is larger than {{max}}. Choose a smaller one.',
     hint: '{{formats}}, up to {{max}}. Jotly crops it to a {{edge}}×{{edge}} px square.',
     uploadError: 'Couldn’t change the photo. Check your connection and try again.',
+    removeError: 'Couldn’t remove the photo. Wait a moment, then try again.',
   },
   flags: {
     title: 'Custom flag colors · {{used}}/{{max}}',
@@ -48,7 +49,11 @@ const en: Shape<typeof vi> = {
     removeLabel: 'Remove color {{hex}}',
     none: 'No custom colors yet.',
   },
-  iconSet: { groupLabel: 'Icon set' },
+  iconSet: { groupLabel: 'Icon set', saveError: 'Couldn’t save the icon set. Please try again.' },
+  saveFailed: {
+    tooFast: 'That was quick! Jotly mistook you for a robot. Take a short break, then try again.',
+    retry: 'Try again',
+  },
   storage: {
     title: 'Photo storage',
     titleWith: 'Photo storage: {{label}}',

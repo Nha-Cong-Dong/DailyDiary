@@ -4,6 +4,7 @@ import { flagHex } from '@/lib/catalog'
 import { useCustomFlagColors } from '@/lib/profile'
 import { useDarkMode } from '@/lib/theme'
 import { useT } from '@/lib/i18n'
+import { SaveError } from './SaveError'
 
 /**
  * Hồ sơ › Nhật ký: màu cờ riêng đã thêm (chốt Q6). Thêm màu ở ô "+" khi chọn cờ; ở đây chỉ xem và gỡ.
@@ -47,6 +48,7 @@ export function CustomFlagColors() {
       ) : (
         <p className="m-0 text-label leading-5 font-normal text-ink-soft">{t('profile:flags.none')}</p>
       )}
+      <SaveError error={custom.error} onRetry={custom.retry} />
     </div>
   )
 }
