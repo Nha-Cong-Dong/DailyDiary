@@ -26,7 +26,6 @@ rộng rãi hoặc nộp hồ sơ, cần luật sư đọc lại phần B và da
 | Việc | Hiện trạng trong app | Cần cho |
 | --- | --- | --- |
 | Hỏi luật sư các câu ở mục 3 | Chưa | B.1, B.2, B.3 |
-| Sửa chính sách quyền riêng tư cho khớp nơi chạy API | Trang ghi API do Jotly tự vận hành; API hiện chạy trên Render | A.2, B.1 |
 | Điều khoản sử dụng, người dùng chấp nhận trước khi đăng nội dung chung | Chưa có trang điều khoản | A.3 |
 | Báo cáo nội dung, báo cáo người dùng, chặn người dùng | Mới có hủy kết bạn; kết bạn chỉ qua mã | A.3, B.3 |
 | Trang công khai hướng dẫn và yêu cầu xóa tài khoản (vd. `/xoa-tai-khoan`) | Xóa được trong Hồ sơ sau khi đăng nhập; chưa có trang công khai | A.2 |
