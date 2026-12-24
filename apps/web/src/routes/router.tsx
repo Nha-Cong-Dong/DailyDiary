@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createBrowserRouter, type LoaderFunction, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
+import { AccountGate } from '@/features/auth/AccountGate'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { NotFoundPage } from './NotFoundPage'
 import { ErrorPage } from './ErrorPage'
@@ -44,27 +45,33 @@ export function createRouter(client: QueryClient) {
         { path: 'r/:token', lazy: async () => ({ Component: (await import('./ReminderOffPage')).ReminderOffPage }) },
         // Lần đầu: cần đăng nhập nhưng chưa xong onboarding vẫn vào được.
         { element: <RequireAuth allowNotOnboarded />, children: [{ path: 'onboarding', lazy: async () => ({ Component: (await import('./OnboardingPage')).OnboardingPage }) }] },
+        // App đã cài, mở lần đầu: hỏi lại tài khoản trước khi vẽ khung app.
         {
-          Component: AppShell,
+          Component: AccountGate,
           children: [
-            ...devPublicRoutes,
             {
-              Component: RequireAuth,
+              Component: AppShell,
               children: [
-                // Màn trong app tải lười: mỗi màn chỉ tải phần của nó.
-                { path: 'today', loader: warm(client, 'today'), lazy: async () => ({ Component: (await import('./TodayPage')).TodayPage }) },
-                { path: 'day/:date/edit', handle: { phoneChrome: 'none' }, loader: warm(client, 'day'), lazy: async () => ({ Component: (await import('./DayEditPage')).DayEditPage }) },
-                { path: 'day/:date/backfill', handle: { phoneChrome: 'tabs' }, loader: warm(client, 'day'), lazy: async () => ({ Component: (await import('./BackfillPage')).BackfillPage }) },
-                { path: 'day/:date', handle: { phoneChrome: 'tabs' }, loader: warm(client, 'day'), lazy: async () => ({ Component: (await import('./DayPage')).DayPage }) },
-                { path: 'search', lazy: async () => ({ Component: (await import('./SearchPage')).SearchPage }) },
-                { path: 'pixels', loader: warm(client, 'pixels'), lazy: async () => ({ Component: (await import('./PixelsPage')).PixelsPage }) },
-                { path: 'timeline', loader: warm(client, 'timeline'), lazy: async () => ({ Component: (await import('./TimelinePage')).TimelinePage }) },
-                { path: 'timeline/:month', handle: { phoneChrome: 'tabs' }, loader: warm(client, 'monthBook'), lazy: async () => ({ Component: (await import('./MonthBookPage')).MonthBookPage }) },
-                { path: 'social', lazy: async () => ({ Component: (await import('./SocialPage')).SocialPage }) },
-                { path: 'profile', lazy: async () => ({ Component: (await import('./ProfilePage')).ProfilePage }) },
-                { path: 'profile/shares', lazy: async () => ({ Component: (await import('./SharedListPage')).SharedListPage }) },
-                { path: 'profile/letters', lazy: async () => ({ Component: (await import('./LettersPage')).LettersPage }) },
-                { path: 'profile/trash', lazy: async () => ({ Component: (await import('./TrashPage')).TrashPage }) },
+                ...devPublicRoutes,
+                {
+                  Component: RequireAuth,
+                  children: [
+                    // Màn trong app tải lười: mỗi màn chỉ tải phần của nó.
+                    { path: 'today', loader: warm(client, 'today'), lazy: async () => ({ Component: (await import('./TodayPage')).TodayPage }) },
+                    { path: 'day/:date/edit', handle: { phoneChrome: 'none' }, loader: warm(client, 'day'), lazy: async () => ({ Component: (await import('./DayEditPage')).DayEditPage }) },
+                    { path: 'day/:date/backfill', handle: { phoneChrome: 'tabs' }, loader: warm(client, 'day'), lazy: async () => ({ Component: (await import('./BackfillPage')).BackfillPage }) },
+                    { path: 'day/:date', handle: { phoneChrome: 'tabs' }, loader: warm(client, 'day'), lazy: async () => ({ Component: (await import('./DayPage')).DayPage }) },
+                    { path: 'search', lazy: async () => ({ Component: (await import('./SearchPage')).SearchPage }) },
+                    { path: 'pixels', loader: warm(client, 'pixels'), lazy: async () => ({ Component: (await import('./PixelsPage')).PixelsPage }) },
+                    { path: 'timeline', loader: warm(client, 'timeline'), lazy: async () => ({ Component: (await import('./TimelinePage')).TimelinePage }) },
+                    { path: 'timeline/:month', handle: { phoneChrome: 'tabs' }, loader: warm(client, 'monthBook'), lazy: async () => ({ Component: (await import('./MonthBookPage')).MonthBookPage }) },
+                    { path: 'social', lazy: async () => ({ Component: (await import('./SocialPage')).SocialPage }) },
+                    { path: 'profile', lazy: async () => ({ Component: (await import('./ProfilePage')).ProfilePage }) },
+                    { path: 'profile/shares', lazy: async () => ({ Component: (await import('./SharedListPage')).SharedListPage }) },
+                    { path: 'profile/letters', lazy: async () => ({ Component: (await import('./LettersPage')).LettersPage }) },
+                    { path: 'profile/trash', lazy: async () => ({ Component: (await import('./TrashPage')).TrashPage }) },
+                  ],
+                },
               ],
             },
           ],

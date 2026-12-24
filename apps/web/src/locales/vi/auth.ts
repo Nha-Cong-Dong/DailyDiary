@@ -26,6 +26,14 @@ export default {
     devLogin: 'Đăng nhập thử (chỉ khi chạy dev)',
     devLoginFailed: 'Chưa đăng nhập thử được. Bật DEV_LOGIN=true trong apps/api/.env rồi chạy lại API.',
   },
+  appAccount: {
+    title: 'Tiếp tục với tài khoản này?',
+    text: 'App dùng chung phiên đăng nhập với trình duyệt trên máy, nên tài khoản này đã có sẵn.',
+    continue: 'Tiếp tục',
+    other: 'Dùng tài khoản khác',
+    note: 'Đổi tài khoản sẽ đăng xuất Jotly trên cả trình duyệt của máy này.',
+    failed: 'Chưa đăng xuất được. Kiểm tra kết nối rồi thử lại nhé.',
+  },
   loginErrors: {
     oauth: 'Google chưa hoàn tất đăng nhập: có thể bạn đã bấm Hủy ở trang Google, hoặc trang bị đóng giữa chừng.',
     email_unverified:

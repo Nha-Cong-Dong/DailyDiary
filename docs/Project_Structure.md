@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 63 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 64 (25/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -142,6 +142,7 @@ dailydiary/
             │   ├── health/           # kiểm tra kết nối API
             │   ├── landing/          # trang chủ /: bản giới thiệu cho khách; đã đăng nhập thì `/` mở /today, trừ khi bấm logo (/?landing).
             │   ├── auth/             # trang đăng nhập + trạng thái lỗi (loginState.ts), RequireAuth (bảo vệ route, mở khi mất mạng), useNeedsNetwork.ts
+            │   │                     # AccountGate.tsx (app đã cài: hỏi lại tài khoản lần mở đầu), AccountRow.tsx (ảnh + tên + email)
             │   ├── profile/          # 3 bước lần đầu, Hồ sơ & cài đặt (giao diện; components/ vì ≥ 6 component);
             │   │                     # PATCH /me; xóa toàn bộ dữ liệu, xóa tài khoản (confirm.ts, useJournalData.ts);
             │   │                     # dung lượng ảnh (components/StorageUsage.tsx); giờ nhắc viết (components/ReminderField.tsx), trang tắt nhắc từ email (ReminderOff.tsx);
@@ -394,3 +395,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 61 | 24/12/2026 | Thêm `docs/LAW.md`: yêu cầu của Google Play và luật dữ liệu, an ninh mạng, mạng xã hội Việt Nam |
 | 62 | 24/12/2026 | Lưu và chia sẻ ảnh bìa tháng (kệ sổ, đợt 2): `features/recap/{CoverImageDialog.tsx,coverImage.ts,tiles.ts}`; không thêm thư mục |
 | 63 | 24/12/2026 | Sửa lỗi đổi bộ icon chậm và bị kẹt: `features/profile/useIconSetChoice.ts` (+ test), `components/SaveError.tsx`; không thêm thư mục |
+| 64 | 25/12/2026 | App đã cài hỏi lại tài khoản ở lần mở đầu: `features/auth/AccountGate.tsx` (+ test), `AccountRow.tsx` (tách từ `Login.tsx`); không thêm thư mục |
