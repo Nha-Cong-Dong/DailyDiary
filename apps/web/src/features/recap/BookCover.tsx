@@ -4,33 +4,18 @@ import { useT } from '@/lib/i18n'
 import { useProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
 import { coverTiles, pageCount, type MonthScores } from './recap'
+import { TILE_SHAPES, tileTurn } from './tiles'
 
 /** Một ô 40×40 của bìa: hình đầy dần theo điểm, nên không chỉ dựa vào màu. */
 function Tile({ score, turn = 0 }: { score: Score | null; turn?: number }) {
-  const rotate = `rotate(${turn * 90} 20 20)`
-  switch (score) {
-    case null:
-      return <path d="M16 20h8" className="stroke-ink-faint" />
-    case 1:
-      return <path d="M0 40V24a16 16 0 0 1 16 16z" transform={rotate} className="fill-score-1" />
-    case 2:
-      return <path d="M4 40a16 16 0 0 1 32 0z" transform={rotate} className="fill-score-2" />
-    case 3:
-      return <path d="M0 40V0a40 40 0 0 1 40 40z" transform={rotate} className="fill-score-3" />
-    case 4:
-      return <path d="M0 0h20a20 20 0 0 1 20 20v20H20A20 20 0 0 1 0 20z" transform={rotate} className="fill-score-4" />
-    case 5:
-      return (
-        <>
-          <rect width="40" height="40" className="fill-score-5" />
-          <path
-            d="M20 20C8 16 8 4 20 3C32 4 32 16 20 20zM20 20C24 8 36 8 37 20C36 32 24 32 20 20zM20 20C32 24 32 36 20 37C8 36 8 24 20 20zM20 20C16 32 4 32 3 20C4 8 16 8 20 20z"
-            className="fill-paper"
-          />
-          <circle cx="20" cy="20" r="3" className="fill-ink" />
-        </>
-      )
-  }
+  if (score === null) return <path d="M16 20h8" className="stroke-ink-faint" />
+  return (
+    <g transform={`rotate(${turn * 90} 20 20)`}>
+      {TILE_SHAPES[score].map(({ d, fill }) => (
+        <path key={fill} d={d} style={{ fill: `var(--${fill})` }} />
+      ))}
+    </g>
+  )
 }
 
 const drawing = 'block fill-none stroke-stroke stroke-[1.25] [&_*]:[vector-effect:non-scaling-stroke]'
@@ -60,7 +45,7 @@ export function BookCover({ month, scores, size, sub, className }: { month: Mont
         <svg role="img" aria-label={t('recap:cover', { count: pageCount(scores) })} viewBox={`0 0 ${columns * 40} ${rows * 40}`} className={cn('w-full', drawing)}>
           {tiles.map((score, i) => (
             <g key={i} transform={`translate(${(i % columns) * 40} ${Math.floor(i / columns) * 40})`}>
-              <Tile score={score} turn={(i * 7) % 4} />
+              <Tile score={score} turn={score ? tileTurn(score, i) : 0} />
             </g>
           ))}
         </svg>
