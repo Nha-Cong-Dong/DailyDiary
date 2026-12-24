@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 61 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 62 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -157,7 +157,8 @@ dailydiary/
             │   ├── calendar/         # dự phòng, chưa dùng: lịch tháng nằm trong timeline/ theo thiết kế B8
             │   ├── pixels/           # Year in Pixels cả năm; GET /pixels/{year} (dạng gọn), xem nhanh ngày qua GET /entries/{day}
             │   ├── recap/            # cuốn sổ của tháng + kệ sổ cả năm: MonthBook.tsx (/timeline/:month), YearShelf.tsx (trong /pixels?view=shelf),
-            │   │                     # RecapCard.tsx (thẻ ở Hôm nay đầu tháng và Dòng thời gian), BookCover.tsx (bìa vẽ từ điểm), recap.ts; không có API riêng
+            │   │                     # RecapCard.tsx (thẻ ở Hôm nay đầu tháng và Dòng thời gian), BookCover.tsx (bìa vẽ từ điểm), CoverImageDialog.tsx + coverImage.ts
+            │   │                     # (lưu/chia sẻ ảnh bìa, vẽ bằng canvas), tiles.ts (hình ô dùng chung), recap.ts; không có API riêng
             │   ├── search/           # tìm theo từ khóa + bộ lọc; GET /search (chờ ngừng gõ 300 ms, Xem thêm theo cursor), /keywords/top
             │   ├── share/            # Chia sẻ một trang (F-10, thiết kế B8): hộp thoại, trang người nhận, trang đang chia sẻ,
             │   │                     # link đã tắt; kiểu lấy từ schema.d.ts, dữ liệu mẫu demoShares.ts; components/
@@ -390,3 +391,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 59 | 24/12/2026 | Lời mời cài (ADR 0009): thêm thư mục `features/install/`, `lib/install.ts`, `locales/*/install.ts`; phiên bản app 0.2.0 lấy từ `package.json`, hiện ở Hồ sơ |
 | 60 | 24/12/2026 | Sửa trang trắng sau khi đăng bản mới: thêm `apps/web/public/assets/404.html`, file build chuyển sang `dist/assets/v2/` |
 | 61 | 24/12/2026 | Thêm `docs/LAW.md`: yêu cầu của Google Play và luật dữ liệu, an ninh mạng, mạng xã hội Việt Nam |
+| 62 | 24/12/2026 | Lưu và chia sẻ ảnh bìa tháng (kệ sổ, đợt 2): `features/recap/{CoverImageDialog.tsx,coverImage.ts,tiles.ts}`; không thêm thư mục |
