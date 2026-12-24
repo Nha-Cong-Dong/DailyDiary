@@ -29,6 +29,14 @@ const en: Shape<typeof vi> = {
     devLogin: 'Test sign-in (dev only)',
     devLoginFailed: "Couldn't do the test sign-in. Set DEV_LOGIN=true in apps/api/.env and restart the API.",
   },
+  appAccount: {
+    title: 'Continue with this account?',
+    text: 'The app shares its sign-in with the browser on this device, so this account is already here.',
+    continue: 'Continue',
+    other: 'Use another account',
+    note: 'Switching accounts also signs you out of Jotly in this device’s browser.',
+    failed: 'Couldn’t sign out. Check your connection and try again.',
+  },
   loginErrors: {
     oauth: 'Google did not finish signing you in. You may have clicked Cancel on the Google page, or the page was closed midway.',
     email_unverified: "This Google email isn't verified yet, so we can't sign you in. Verify it with Google and try again.",

@@ -4,7 +4,6 @@ import type { TFunction } from 'i18next'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { API_URL, googleLoginUrl } from '@/api/client'
 import { ScoreIcon } from '@/components/diary/ScoreIcon'
-import { Avatar } from '@/components/layout/Avatar'
 import { GoogleMark } from '@/components/layout/GoogleMark'
 import { Logo, LogoMark } from '@/components/layout/Logo'
 import { LanguageSwitch } from '@/components/layout/LanguageSwitch'
@@ -12,10 +11,12 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import type { Score } from '@/lib/catalog'
 import { browserTimeZone } from '@/lib/date'
+import { confirmAppAccount } from '@/lib/install'
 import { useMe } from '@/lib/profile'
 import { isServerAwake, wakeServer } from '@/lib/serverWake'
 import { useDevLogin } from '@/lib/session'
 import { cn } from '@/lib/utils'
+import { AccountRow } from './AccountRow'
 import { loginErrorMessage, type LoginState } from './loginState'
 import { useT } from '@/lib/i18n'
 
@@ -65,6 +66,9 @@ export function Login() {
   const [redirecting, setRedirecting] = useState(false)
   const [waking, setWaking] = useState(false)
   const wakeAbort = useRef<AbortController | null>(null)
+
+  // Đăng nhập ngay trong app đã cài thì tài khoản là do họ chọn, vào app không hỏi lại (AccountGate).
+  useEffect(confirmAppAccount, [])
 
   // Rời trang thì thôi chờ máy chủ.
   useEffect(() => () => wakeAbort.current?.abort(), [])
@@ -139,17 +143,7 @@ export function Login() {
           ) : null}
 
           {mode === 'expired' && expired ? (
-            <div className="flex w-full items-center gap-3 rounded-md border-[1.5px] border-dashed border-line-soft bg-sunk px-3.5 py-2.5 text-left">
-              <Avatar name={expired.name} src={expired.avatarUrl} size={36} className="text-[13px]" />
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate text-body font-semibold" title={expired.name}>
-                  {expired.name}
-                </span>
-                <span className="truncate text-label font-normal text-ink-soft" title={expired.email}>
-                  {expired.email}
-                </span>
-              </span>
-            </div>
+            <AccountRow {...expired} />
           ) : null}
 
           <div className="mt-1 flex w-full flex-col items-stretch gap-3">
