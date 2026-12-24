@@ -283,7 +283,8 @@ Trần chống lạm dụng (`shared/limits.json`). Vượt → 429 + `Retry-Aft
 | `autosave`      | `PUT /entries/{date}`                                            | 20/phút          | người |
 | `read`          | Đọc dữ liệu                                                      | 30/phút          | người |
 | `me`            | `GET /me`                                                        | 120/phút         | người |
-| `write`         | Sửa hồ sơ, xóa/khôi phục trang, xóa/sắp xếp ảnh, bật/tắt chia sẻ | 10/phút          | người |
+| `profile`       | Sửa hồ sơ (`PATCH /me`)                                          | 10/10 giây, 40/phút | người |
+| `write`         | Xóa/khôi phục trang, xóa/sắp xếp ảnh, bật/tắt chia sẻ            | 10/phút          | người |
 | `photo_upload`  | Xin URL + xác nhận ảnh nhật ký                                   | 10/phút, 50/ngày | người |
 | `avatar_upload` | Xin URL ảnh đại diện                                             | 5/phút, 20/ngày  | người |
 | `search`        | Tìm kiếm                                                         | 60/phút          | người |

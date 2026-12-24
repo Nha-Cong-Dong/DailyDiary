@@ -113,10 +113,14 @@ export function useProfile(): Profile {
   return data ? toProfile(data) : FALLBACK
 }
 
-/** PATCH /me; thành công thì ghi thẳng kết quả vào cache ['me'] (không tải lại). */
+/**
+ * PATCH /me; thành công thì ghi thẳng kết quả vào cache ['me'] (không tải lại). Các lần lưu chạy nối tiếp (`scope`)
+ * để câu trả lời cũ về muộn không ghi đè lựa chọn mới.
+ */
 export function useUpdateProfile() {
   const client = useQueryClient()
   return useMutation({
+    scope: { id: 'me' },
     mutationFn: async (body: MeUpdate) => {
       // openapi-fetch coi trường chỉ nhận null (avatar_url: gỡ ảnh) là never; kiểu MeUpdate sinh từ OpenAPI đã đúng.
       const { data, error, response } = await api.PATCH('/me', { body: body as never })
@@ -165,6 +169,8 @@ export function useCustomFlagColors() {
     max,
     canAdd: Boolean(data) && colors.length < max,
     pending: save.isPending,
+    error: save.error,
+    retry: () => save.variables && save.mutate(save.variables),
     add(hex: string) {
       if (!data || presetFlag(hex) || has(hex) || colors.length >= max) return
       save.mutate({ custom_flag_colors: [...colors, hex.toUpperCase()] })

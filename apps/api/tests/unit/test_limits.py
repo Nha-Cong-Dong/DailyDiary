@@ -10,6 +10,7 @@ USER_RATE_NAMES = {
     "read",
     "me",
     "autosave",
+    "profile",
     "write",
     "destructive",
     "photo_upload",

@@ -38,6 +38,7 @@ export default {
     tooBig: 'Ảnh lớn hơn {{max}}. Chọn ảnh nhỏ hơn.',
     hint: '{{formats}}, tối đa {{max}}. Jotly cắt vuông {{edge}}×{{edge}} px.',
     uploadError: 'Chưa đổi được ảnh. Kiểm tra kết nối rồi thử lại.',
+    removeError: 'Chưa gỡ được ảnh. Chờ một chút rồi thử lại nhé.',
   },
   flags: {
     title: 'Màu cờ riêng · {{used}}/{{max}}',
@@ -45,7 +46,11 @@ export default {
     removeLabel: 'Gỡ màu {{hex}}',
     none: 'Chưa có màu riêng nào.',
   },
-  iconSet: { groupLabel: 'Bộ icon' },
+  iconSet: { groupLabel: 'Bộ icon', saveError: 'Chưa lưu được bộ icon. Thử lại nhé.' },
+  saveFailed: {
+    tooFast: 'Bạn đổi nhanh quá, Jotly tưởng là robot mất rồi! Nghỉ tay một chút rồi thử lại nhé.',
+    retry: 'Thử lại',
+  },
   storage: {
     title: 'Dung lượng ảnh',
     titleWith: 'Dung lượng ảnh: {{label}}',
