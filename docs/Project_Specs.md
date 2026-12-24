@@ -70,6 +70,7 @@ Người dùng từ 16 tuổi.
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------- |
 | `/`                                                      | Trang chủ: giới thiệu (khách) · đã đăng nhập thì chuyển tới `/today`, trừ khi bấm logo (`/?landing`) | Không     |
 | `/login`                                                 | Đăng nhập Google (+ "Đăng nhập thử" khi chạy dev)                                       | Không     |
+| `/tai`                                                  | Trang tải: cài lên điện thoại, cài trên Windows, mã QR; mở từ Zalo, Facebook thì chỉ cách mở bằng trình duyệt | Không     |
 | `/privacy`                                               | Chính sách quyền riêng tư                                                               | Không     |
 | `/s/:token`                                              | Trang chia sẻ công khai                                                                 | Không     |
 | `/r/:token` | Tắt nhắc viết từ link trong email (ADR 0008) | Không |

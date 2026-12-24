@@ -594,6 +594,9 @@ function SiteFooter() {
           <LanguageSwitch className="sm:hidden" />
           <div className="flex flex-wrap gap-5 text-label font-normal">
             {/* Link Điều khoản sử dụng thêm lại khi có nội dung thật (MVP Bước 14). */}
+            <Link to="/tai" className="link-underline">
+              {t('install:page.title')}
+            </Link>
             <Link to="/privacy" className="link-underline">
               {t('landing:footer.privacy')}
             </Link>

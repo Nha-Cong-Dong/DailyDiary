@@ -1,16 +1,18 @@
 import { ApiError, googleLoginUrl } from '@/api/client'
-import { ArchiveRestore, ChevronRight, Compass, CircleCheck, Eraser, Link2, Lock, LogOut, Mail, MessageSquare, Trash2 } from 'lucide-react'
+import { ArchiveRestore, ChevronRight, Compass, CircleCheck, Eraser, Link2, Lock, LogOut, Mail, MessageSquare, Share2, Trash2 } from 'lucide-react'
 import { REPLAY_TOUR } from '@/features/entry/tour'
 import { AppIcon, InstallButton } from '@/features/install/InstallButton'
+import { useCopyLink } from '@/features/share/useCopyLink'
 import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BottomSheet } from '@/components/diary/BottomSheet'
+import { Toast } from '@/components/diary/Toast'
 import { Avatar } from '@/components/layout/Avatar'
 import { ThemePicker } from '@/components/layout/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { LANGS, type Lang, useLanguage, useT } from '@/lib/i18n'
-import { useInstallWay } from '@/lib/install'
+import { INSTALL_URL, isDesktop, useInstallWay } from '@/lib/install'
 import { tierLimits } from '@/lib/limits'
 import { type MeUpdate, useProfile, useUpdateProfile, useUploadAvatar } from '@/lib/profile'
 import { SIGNED_OUT, useLogout } from '@/lib/session'
@@ -125,6 +127,7 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
   const t = useT()
   const [lang, setLang] = useLanguage()
   const installWay = useInstallWay()
+  const { copied: installCopied, toast: installToast, copy: copyInstall } = useCopyLink()
   const [name, setName] = useState(profile.displayName)
   const [saved, setSaved] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
@@ -251,11 +254,25 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
         {installWay ? (
           <AppRow
             icon={<AppIcon className="size-11" />}
-            title={t('install:rowTitle')}
-            hint={t('install:rowHint')}
+            title={t(isDesktop() ? 'install:desktop.title' : 'install:rowTitle')}
+            hint={t(isDesktop() ? 'install:desktop.hint' : 'install:rowHint')}
             action={<InstallButton way={installWay} label={t('install:rowButton')} className="h-11" />}
           />
         ) : null}
+        <AppRow
+          icon={<Share2 className="size-6 shrink-0" aria-hidden="true" />}
+          title={t('install:shareTitle')}
+          hint={t('install:shareHint')}
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => void (navigator.share ? navigator.share({ title: 'Jotly', url: INSTALL_URL }).catch(() => undefined) : copyInstall(INSTALL_URL, 'install'))}
+            >
+              {t(installCopied ? 'install:page.copied' : 'install:shareButton')}
+            </Button>
+          }
+        />
+        <Toast open={!!installToast}>{installToast}</Toast>
         <AppRow
           icon={<Compass className="size-6 shrink-0" aria-hidden="true" />}
           title={t('profile:settings.guide')}

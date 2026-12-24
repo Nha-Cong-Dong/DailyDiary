@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import type { RouteObject } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setLanguage } from '@/lib/i18n'
+import { InstallPage } from '@/features/install/InstallPage'
 import { DayEditPage } from '@/routes/DayEditPage'
 import { DayPage } from '@/routes/DayPage'
 import { HomePage } from '@/routes/HomePage'
@@ -58,6 +59,7 @@ const SCREENS: { name: string; route: RouteObject; path: string; guest?: boolean
   { name: 'Thùng rác', route: { path: '/profile/trash', Component: TrashPage }, path: '/profile/trash', ready: /Trash/ },
   { name: 'Thư tương lai', route: { path: '/profile/letters', Component: LettersPage }, path: '/profile/letters', ready: /letter/i },
   { name: 'Onboarding', route: { path: '/onboarding', Component: OnboardingPage }, path: '/onboarding', ready: /Name|photo/i },
+  { name: 'Tải Jotly', route: { path: '/tai', Component: InstallPage }, path: '/tai', guest: true, ready: 'Get Jotly' },
   { name: '404', route: { path: '*', Component: NotFoundPage }, path: '/khong-co', ready: /page|Page/ },
 ]
 

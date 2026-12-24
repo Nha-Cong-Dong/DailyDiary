@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { useT } from '@/lib/i18n'
-import { dismissInvite, useInstallWay, useInviteDismissed } from '@/lib/install'
+import { dismissInvite, isDesktop, useInstallWay, useInviteDismissed } from '@/lib/install'
 import { AppIcon, InstallButton } from './InstallButton'
 
 /** Số trang gần đây (gồm hôm nay) trước khi mời: đủ để thấy họ viết đều. */
@@ -13,7 +13,8 @@ export function InstallInvite({ pages }: { pages: number }) {
   const way = useInstallWay()
   const dismissed = useInviteDismissed()
   // 'android' (trình duyệt không cho mở hộp cài): có thể đã cài rồi nên không mời, chỉ để ở Hồ sơ.
-  if (dismissed || pages < MIN_PAGES || (way !== 'prompt' && way !== 'ios')) return null
+  // Máy tính cũng không mời: lối cài nằm ở Hồ sơ và trang /tai.
+  if (isDesktop() || dismissed || pages < MIN_PAGES || (way !== 'prompt' && way !== 'ios')) return null
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3.5 rounded-[18px] edge bg-sage-soft p-4 shadow-sm">
       <div className="flex items-center gap-3.5">
