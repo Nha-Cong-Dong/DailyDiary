@@ -34,8 +34,8 @@ export function markTourSeen() {
 }
 
 export type Box = { x: number; y: number; w: number; h: number }
-/** Vùng được phóng: nội dung trang, thanh trên (neo mép trên) hoặc thanh tab dưới (neo mép dưới). */
-export type Anchor = 'page' | 'top' | 'bottom'
+/** Vùng được phóng: nội dung trang hoặc thanh trên (neo mép trên). */
+export type Anchor = 'page' | 'top'
 
 export const PAD = 8
 export const GAP = 14
@@ -45,11 +45,13 @@ const MAX_WIDTH = 800
 /** Dưới thanh trên. */
 const SAFE_TOP = 84
 const EDGE = 16
+/** Màn quá thấp vẫn sáng ít nhất chừng này (một hàng nút). */
+const MIN_LIT = 48
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, Math.max(min, max)))
 
 /**
- * Máy quay: phóng và dời `surface` (transform-origin 0 0) để `target` nằm trọn trên màn và còn chỗ cho thẻ hướng dẫn.
+ * Máy quay trên máy tính: phóng và dời `surface` (transform-origin 0 0) để `target` nằm trọn trên màn và còn chỗ cho thẻ hướng dẫn.
  * Nhận khung lúc chưa phóng; `hole` là khung của target sau khi phóng, đã cộng lề.
  */
 export function aimCamera(input: {
@@ -72,13 +74,27 @@ export function aimCamera(input: {
   const y =
     anchor === 'top'
       ? surface.y + (target.y - surface.y) * scale
-      : anchor === 'bottom'
-        ? surface.y + surface.h - (surface.y + surface.h - target.y) * scale
-        : SAFE_TOP + PAD + Math.max(0, (room - 2 * PAD - h) / 2)
+      : SAFE_TOP + PAD + Math.max(0, (room - 2 * PAD - h) / 2)
   return {
     scale,
     tx: x - surface.x - (target.x - surface.x) * scale,
     ty: y - surface.y - (target.y - surface.y) * scale,
     hole: { x: x - PAD, y: y - PAD, w: w + 2 * PAD, h: h + 2 * PAD },
   }
+}
+
+/** Khung cộng lề: lỗ sáng quanh một chỗ. */
+export const around = ({ x, y, w, h }: Box): Box => ({ x: x - PAD, y: y - PAD, w: w + 2 * PAD, h: h + 2 * PAD })
+
+/**
+ * Điện thoại: không phóng, để người dùng nhận ra chỗ đang chỉ nằm đâu trên màn. Trang chỉ trôi khi chỗ đó chưa nằm gọn
+ * giữa thanh trên và thẻ hướng dẫn (thẻ đứng trên thanh tab). Chỗ cao quá thì chỉ sáng phần trên.
+ */
+export function aimPhone(input: { target: Box; viewH: number; cardH: number; tabsH: number }): { ty: number; hole: Box } {
+  const { target, viewH, cardH, tabsH } = input
+  const top = SAFE_TOP + PAD
+  const bottom = viewH - tabsH - EDGE - cardH - GAP - PAD
+  const h = Math.min(target.h, Math.max(bottom - top, MIN_LIT))
+  const y = clamp(target.y, top, bottom - h)
+  return { ty: y - target.y, hole: around({ ...target, y, h }) }
 }

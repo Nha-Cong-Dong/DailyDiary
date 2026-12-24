@@ -74,7 +74,7 @@ Người dùng từ 16 tuổi.
 | `/s/:token`                                              | Trang chia sẻ công khai                                                                 | Không     |
 | `/r/:token` | Tắt nhắc viết từ link trong email (ADR 0008) | Không |
 | `/onboarding`                                            | 3 bước lần đầu: tên → bộ biểu tượng → múi giờ + nhắc viết                               | Có        |
-| `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua, ngày này năm trước, hướng dẫn cho người mới phóng vào từng chỗ (xem lại từ mục Ứng dụng ở Hồ sơ), lời mời cài lên màn hình chính trên điện thoại | Có        |
+| `/today`                                                 | Viết trang hôm nay (tự lưu), 7 ngày qua, ngày này năm trước, hướng dẫn cho người mới: máy tính phóng vào từng chỗ, điện thoại giữ đúng cỡ màn và dời vùng sáng, ghi rõ vị trí (xem lại từ mục Ứng dụng ở Hồ sơ), lời mời cài lên màn hình chính trên điện thoại | Có        |
 | `/day/:date` · `/day/:date/edit` · `/day/:date/backfill` | Xem một ngày · Sửa trang cũ · Ghi bù                                                    | Có        |
 | `/timeline?m=YYYY-MM`                                    | Dòng thời gian + lịch + thống kê tháng                                                  | Có        |
 | `/timeline/:month` | Cuốn sổ của một tháng đã qua: bìa vẽ từ điểm từng ngày, chuỗi, ngày vui gần nhất, ảnh, từ khóa; tháng này thì về `/timeline` | Có |
