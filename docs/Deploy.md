@@ -58,7 +58,7 @@ Bản ghi DNS không cần tạo tay: `api` do tunnel tạo (mục 6), `jotly.io
 ## 2. MongoDB Atlas
 
 Cluster **Atlas M0, Singapore, `cluster0.auszmkf`**, DB `dailydiary`, tạo ngày 21/10/2026; đã chạy migration
-0001–0009 (kiểm tra 22/12/2026); tiếp theo là 0010–0016. Hai user:
+0001–0016 (0010–0016 chạy ngày 24/12/2026). Hai user:
 
 | User | Dùng cho | Quyền cần có |
 | --- | --- | --- |
