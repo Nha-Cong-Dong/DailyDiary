@@ -1,19 +1,14 @@
 ---
 name: social-journal-phase1-status
-description: Trạng thái feat/social-journal — lỗi riêng tư đã sửa 30/11/2026 (chưa commit), Vitest chưa xác nhận
+description: Trạng thái feat/social-journal — 10/12/2026 mọi kiểm tra local đạt, còn migration production + PR
 metadata:
   type: project
 ---
 
-Nhánh `feat/social-journal` (F-11, ADR-0007) — trạng thái 2026-11-30:
+Nhánh `feat/social-journal` (F-11, ADR-0007) — trạng thái 2026-12-10:
 
-- Giai đoạn 1–2, "Ngày này năm trước", thư gửi tương lai **xong code**. Giai đoạn 3 (nhóm, ADR 0008) chưa bắt đầu.
-- Lỗi riêng tư (`docs/Backlog.md` mục 6, 8 dòng đầu; file bị `.gitignore`) **đã sửa 2026-11-30, chưa commit**. Người
-  dùng chốt: xóa tài khoản thì giữ sổ chung ở trạng thái đã kết thúc cho người kia.
-- Kiểm tra 2026-11-30: backend pytest đạt (lượt đầy đủ 402/403, ca lỗi sửa rồi chạy lại đạt); ruff, oxlint, tsc, build,
-  gen:api đạt. **Vitest chưa có lượt sạch** (236/239, rồi 11 lỗi khi máy tải nặng, lượt ba bị dừng vì thiếu RAM).
-- Còn trước khi merge: chạy lại Vitest, migration production 0010–0013, e2e cho social và thư. Chưa có PR.
+- Giai đoạn 1–2, "Ngày này năm trước", thư gửi tương lai xong và đã commit (lỗi riêng tư vá ở `079b16a`). Giai đoạn 3 (nhóm, ADR 0008) chưa bắt đầu.
+- 2026-12-10: pytest 403/403, ruff, oxlint, tsc, build, Vitest 240/240 đạt; e2e đầy đủ đạt (4 ca lần đầu lỗi do máy tải nặng, chạy lại đạt); thêm `e2e/social.spec.ts` + `e2e/letters.spec.ts`.
+- Còn: migration production 0010–0013 (cần người dùng cấp quyền/thông tin prod), push + mở PR.
 
-**How to apply:** e2e local phải ép SMTP về Mailpit (`SMTP_HOST=127.0.0.1 SMTP_PORT=1025 SMTP_STARTTLS=false`, user và
-mật khẩu rỗng) vì `apps/api/.env` dùng Gmail thật; đặt `VITE_API_URL=http://localhost:8000` vì `.env` /
-`.env.development.local` trỏ nơi khác.
+**How to apply:** test/e2e local: đặt `VITE_API_URL=http://localhost:8000` (`.env` trỏ prod nên RequireAuth.test lỗi nếu không đặt), ép SMTP về Mailpit (`SMTP_HOST=127.0.0.1 SMTP_PORT=1025 SMTP_STARTTLS=false`, user/mật khẩu rỗng). Playwright tự chạy API ở :8000 — chỉ an toàn khi container `jotly-prod-api-1` đang tắt.
