@@ -122,7 +122,9 @@ Người dùng từ 16 tuổi.
 - 1 request/năm, vài KB (điểm là chuỗi 365/366 ký tự, `"0"` = chưa ghi). Chỉ chọn năm có dữ liệu. Bấm ô để xem nhanh.
 - **Kệ sổ** (cách xem thứ hai): mỗi tháng một gáy sổ, càng nhiều trang càng dày; tháng này là "Đang viết", hết tháng mới đóng bìa.
   Đầu tháng (7 ngày) màn Hôm nay báo cuốn tháng trước nếu có trang; đã mở hoặc "Để sau" chỉ nhớ trên trình duyệt.
-  Trang tổng kết không nhắc ngày điểm thấp. Lưu/chia sẻ ảnh bìa: chưa làm (đợt 2).
+  Trang tổng kết không nhắc ngày điểm thấp. **Lưu ảnh bìa** (tháng có ít nhất một trang): ba khổ 4:5, 9:16, vuông; có tên tháng và số trang hoặc chỉ hoa văn.
+  Ảnh vẽ bằng canvas ngay trên máy, luôn theo màu sáng, không chứa chữ từ nhật ký và không gửi lên máy chủ; nút Chia sẻ chỉ hiện khi
+  trình duyệt chia sẻ được file. Ảnh kệ cả năm: chưa làm.
 
 ### F-04. Đăng nhập và hồ sơ
 
