@@ -10,10 +10,13 @@ import { useNow } from '@/lib/date'
 import { ApiError } from '@/api/client'
 import { useProfile } from '@/lib/profile'
 import { useT } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 import { useAcceptFriendRequest, useAcceptJournalInvite, useDeclineFriendRequest, useDeclineJournalInvite, useInviteJournal, useSendFriendRequest, useUnfriend } from '../useSocial'
 import { lastActiveLabel } from '../lastActive'
 import type { Friend, FriendList, FriendRequest, FriendRequestList, Journal, JournalInvite, JournalInviteList, JournalList } from '../social'
 
+/** Một người trong danh sách. Điện thoại: nút xuống hàng riêng để tên và trạng thái không bị ép hẹp. */
+const personRow = 'flex items-center gap-3 border-b border-line-soft py-3 last:border-0 max-sm:flex-wrap'
 const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus'
 
 export function SendRequestForm({ limits }: { limits: FriendList }) {
@@ -24,7 +27,7 @@ export function SendRequestForm({ limits }: { limits: FriendList }) {
 
 export function RequestsPanel({ data }: { data: FriendRequestList }) {
   const t = useT(); const accept = useAcceptFriendRequest(); const decline = useDeclineFriendRequest()
-  function row(item: FriendRequest, incoming: boolean) { return <div key={item.id} className="flex items-center gap-3 border-b border-line-soft py-3 last:border-0"><Avatar name={item.display_name} src={item.avatar_url} size={42} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{item.display_name}</p><p className="text-label text-ink-soft">{incoming ? t('social:requests.incoming') : t('social:requests.pending')}</p></div>{incoming ? <div className="flex gap-2"><Button size="sm" disabled={accept.isPending} onClick={() => accept.mutate(item.id)}>{t('social:requests.accept')}</Button><Button size="sm" variant="outline" disabled={decline.isPending} onClick={() => decline.mutate(item.id)}>{t('social:requests.decline')}</Button></div> : null}</div> }
+  function row(item: FriendRequest, incoming: boolean) { return <div key={item.id} className={personRow}><Avatar name={item.display_name} src={item.avatar_url} size={42} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{item.display_name}</p><p className="text-label text-ink-soft">{incoming ? t('social:requests.incoming') : t('social:requests.pending')}</p></div>{incoming ? <div className="flex gap-2 max-sm:w-full max-sm:[&>button]:flex-1"><Button size="sm" disabled={accept.isPending} onClick={() => accept.mutate(item.id)}>{t('social:requests.accept')}</Button><Button size="sm" variant="outline" disabled={decline.isPending} onClick={() => decline.mutate(item.id)}>{t('social:requests.decline')}</Button></div> : null}</div> }
   return <section><div className="flex items-baseline justify-between"><h2 className="font-semibold">{t('social:requests.title')}</h2><span className="text-label text-ink-soft">{data.incoming.length + data.outgoing.length}</span></div><div className="mt-3">{data.incoming.map((item) => row(item, true))}{data.outgoing.map((item) => row(item, false))}{!data.incoming.length && !data.outgoing.length ? <p className="py-6 text-center text-body text-ink-soft">{t('social:requests.empty')}</p> : null}</div></section>
 }
 
@@ -51,7 +54,7 @@ function FriendRow({ friend, onJournal }: { friend: Friend; onJournal: (id: stri
         ? t('social:friends.journalEnded')
         : t('social:friends.noJournal')
   return (
-    <div className="flex items-center gap-3 border-b border-line-soft py-3 last:border-0">
+    <div className={personRow}>
       <Avatar name={friend.display_name} src={friend.avatar_url} size={44} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{friend.display_name}</p>
@@ -60,9 +63,9 @@ function FriendRow({ friend, onJournal }: { friend: Friend; onJournal: (id: stri
         {unfriend.isError ? <p role="alert" className="text-label text-destructive">{unfriend.error instanceof ApiError ? unfriend.error.message : t('social:send.invalid')}</p> : null}
       </div>
       {hasJournal ? (
-        <Button size="sm" variant="outline" className={focus} onClick={() => onJournal(friend.journal_id!)}>{t('social:friends.openJournal')}</Button>
+        <Button size="sm" variant="outline" className={cn(focus, 'max-sm:order-1 max-sm:w-full')} onClick={() => onJournal(friend.journal_id!)}>{t('social:friends.openJournal')}</Button>
       ) : !friend.journal_invite_pending ? (
-        <Button size="sm" variant="outline" className={focus} disabled={invite.isPending} onClick={() => invite.mutate(friend.id)}>{ended ? t('social:friends.journalNew') : t('social:friends.journal')}</Button>
+        <Button size="sm" variant="outline" className={cn(focus, 'max-sm:order-1 max-sm:w-full')} disabled={invite.isPending} onClick={() => invite.mutate(friend.id)}>{ended ? t('social:friends.journalNew') : t('social:friends.journal')}</Button>
       ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -97,7 +100,7 @@ export function JournalsList({ data, onOpen }: { data: JournalList; onOpen: (jou
 
 export function JournalInvitesPanel({ data }: { data: JournalInviteList }) {
   const t = useT(); const accept = useAcceptJournalInvite(); const decline = useDeclineJournalInvite()
-  function row(item: JournalInvite, incoming: boolean) { const pending = accept.isPending || decline.isPending; return <div key={item.id} className="flex items-center gap-3 border-b border-line-soft py-3 last:border-0"><Avatar name={item.display_name} src={item.avatar_url} size={42} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{item.display_name}</p><p className="text-label text-ink-soft">{incoming ? t('social:journalInvites.incoming') : t('social:journalInvites.pending')}</p></div>{incoming ? <div className="flex gap-2"><Button size="sm" disabled={pending} onClick={() => accept.mutate(item.id)}>{t('social:journalInvites.accept')}</Button><Button size="sm" variant="outline" disabled={pending} onClick={() => decline.mutate(item.id)}>{t('social:journalInvites.decline')}</Button></div> : null}</div> }
+  function row(item: JournalInvite, incoming: boolean) { const pending = accept.isPending || decline.isPending; return <div key={item.id} className={personRow}><Avatar name={item.display_name} src={item.avatar_url} size={42} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{item.display_name}</p><p className="text-label text-ink-soft">{incoming ? t('social:journalInvites.incoming') : t('social:journalInvites.pending')}</p></div>{incoming ? <div className="flex gap-2 max-sm:w-full max-sm:[&>button]:flex-1"><Button size="sm" disabled={pending} onClick={() => accept.mutate(item.id)}>{t('social:journalInvites.accept')}</Button><Button size="sm" variant="outline" disabled={pending} onClick={() => decline.mutate(item.id)}>{t('social:journalInvites.decline')}</Button></div> : null}</div> }
   const count = data.incoming.length + data.outgoing.length
   return <section><div className="flex items-baseline justify-between"><h2 className="font-semibold">{t('social:journalInvites.title')}</h2><span className="text-label text-ink-soft">{count}</span></div><div className="mt-3">{data.incoming.map((item) => row(item, true))}{data.outgoing.map((item) => row(item, false))}{!count ? <p className="py-6 text-center text-body text-ink-soft">{t('social:journalInvites.empty')}</p> : null}<p className="mt-3 text-label text-ink-soft">{t('social:journalInvites.note')}</p></div></section>
 }
