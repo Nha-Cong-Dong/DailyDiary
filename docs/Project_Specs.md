@@ -88,7 +88,7 @@ Người dùng từ 16 tuổi.
 
 | Trường           | Bắt buộc | Thông số                                                                            |
 | ---------------- | -------- | ----------------------------------------------------------------------------------- |
-| Điểm (main icon) | **Có**   | 1–5; hình theo bộ biểu tượng trong hồ sơ (6 bộ, mặc định `sprout`)                  |
+| Điểm (main icon) | **Có**   | 1–5; hình theo bộ biểu tượng trong hồ sơ (12 bộ, mặc định `sprout`)                  |
 | Sub icon         | Không    | 0–1 emoji trong 47 gợi ý (`shared/icons.json`)                                      |
 | Cờ hiệu          | Không    | 8 màu có sẵn (`shared/flag_colors.json`) hoặc màu tự thêm (tối đa 8); lưu `#RRGGBB` |
 | Tiêu đề          | Không    | ≤ 100 ký tự                                                                         |

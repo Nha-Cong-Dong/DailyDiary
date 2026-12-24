@@ -88,7 +88,7 @@ export default {
   anatomy: {
     title: 'Một trang ngày có gì',
     scoreTerm: 'Điểm và biểu tượng',
-    scoreText: 'Chấm 1 đến 5 bằng một trong sáu bộ icon vẽ tay, thêm một sub icon cho chuyện chính của ngày.',
+    scoreText: 'Chấm 1 đến 5 bằng một trong mười hai bộ icon vẽ tay, thêm một sub icon cho chuyện chính của ngày.',
     flagTerm: 'Cờ hiệu',
     flagText: 'Gắn một màu cho ngày đáng nhớ. Trang Cả năm tô được theo màu cờ.',
     wordsTerm: 'Chữ và ảnh',

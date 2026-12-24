@@ -92,7 +92,7 @@ const en: Shape<typeof vi> = {
   anatomy: {
     title: "What's on a day page",
     scoreTerm: 'Score and icon',
-    scoreText: 'Rate from 1 to 5 with one of six hand-drawn icon sets, then add a small icon for the main thing about the day.',
+    scoreText: 'Rate from 1 to 5 with one of twelve hand-drawn icon sets, then add a small icon for the main thing about the day.',
     flagTerm: 'Color flag',
     flagText: 'Give a day worth remembering a color. Year in Pixels can paint the whole year by flag color.',
     wordsTerm: 'Words and photos',

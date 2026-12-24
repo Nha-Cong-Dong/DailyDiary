@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { findIconSet, type Score } from '@/lib/catalog'
 
-// Hình vẽ 6 bộ main icon (id theo shared/icons.json). Màu lấy từ biến CSS --score-*, --icon-* trong index.css
+// Hình vẽ các bộ main icon (id theo shared/icons.json). Màu lấy từ biến CSS --score-*, --icon-* trong index.css
 // nên tự đổi theo chế độ sáng/tối.
 const INK = 'var(--icon-ink)'
 const FACE = 'var(--icon-face)'
@@ -396,7 +396,384 @@ const bean: Record<Score, ReactNode> = {
   ),
 }
 
-const DRAWINGS: Record<string, Record<Score, ReactNode>> = { sprout, face, moon, sakura, sun, bean }
+const CANDLE_DISH = 'M6 34.5h28c0 2.6-2 3.7-4.5 3.7h-19C8 38.2 6 37.1 6 34.5z'
+const FLAME = 'M0-15c4 4.2 5.8 6.6 5.8 9.5a5.8 5.8 0 0 1-11.6 0C-5.8-8.4-4-10.8 0-15z'
+const FLAME_CORE = 'M0-7.5c1.8 2 2.6 3 2.6 4.3a2.6 2.6 0 0 1-5.2 0c0-1.3.8-2.3 2.6-4.3z'
+
+/** Thân nến trên đĩa; `top` là mép trên của nến. */
+function Candle({ top, fill }: { top: number; fill: string }) {
+  return (
+    <>
+      <path d={CANDLE_DISH} fill="var(--icon-soil)" />
+      <path d={`M13 34.5V${top + 2}c0-1.3.7-2 2-2h10c1.3 0 2 .7 2 2V34.5z`} fill={fill} />
+      <path d={`M13 ${top + 3.5}c0 3.6 3.6 3.6 3.6.3c0-1.5 2.4-1.5 2.4 0`} />
+      <path d={`M20 ${top}v-3.5`} />
+    </>
+  )
+}
+
+function Flame({ y, scale, fill, core = true }: { y: number; scale: number; fill: string; core?: boolean }) {
+  return (
+    <g transform={`translate(20 ${y}) scale(${scale})`}>
+      <path d={FLAME} fill={fill} />
+      {core ? <path d={FLAME_CORE} fill="var(--icon-flower-inner)" stroke="none" /> : null}
+    </g>
+  )
+}
+
+const candle: Record<Score, ReactNode> = {
+  1: (
+    <g stroke={INK}>
+      <Candle top={24} fill={r(1)} />
+      <path d="M20 17.5c-3.4-2.6 3.2-4.8.2-8c-2-2.2.6-3.9.2-6.2" />
+    </g>
+  ),
+  2: (
+    <g stroke={INK}>
+      <Candle top={23} fill={r(2)} />
+      <circle cx="20" cy="17.2" r="2.6" fill="var(--icon-sun-5)" />
+      <path d="M20 11.5c-2-1.8 1.9-3.3.1-5.5" />
+    </g>
+  ),
+  3: (
+    <g stroke={INK}>
+      <Candle top={22} fill={r(3)} />
+      <Flame y={20.5} scale={0.72} fill="var(--icon-sun-4)" core={false} />
+    </g>
+  ),
+  4: (
+    <g stroke={INK}>
+      <Candle top={21} fill={r(4)} />
+      <Flame y={19.5} scale={1} fill="var(--icon-sun-4)" />
+    </g>
+  ),
+  5: (
+    <g stroke={INK}>
+      <circle cx="20" cy="13" r="12.5" fill="var(--icon-glow)" stroke="none" />
+      <Candle top={21.5} fill={r(5)} />
+      <Flame y={20.3} scale={1.18} fill="var(--icon-sun-5)" />
+      <path d="M9 13H5.5 M34.5 13H31 M11.5 5.5L9 3.3 M28.5 5.5L31 3.3 M11 20l-2.8 1.8 M29 20l2.8 1.8" />
+    </g>
+  ),
+}
+
+const CAT_HEAD =
+  'M-9.5 0L-8.6-10.2L-3-7C-1-7.5 1-7.5 3-7L8.6-10.2L9.5 0C9.5 5.3 5.5 8 0 8S-9.5 5.3-9.5 0z'
+const CAT_SITTING = 'M11.5 36.5C10 27.5 13.5 21 20 21s10 6.5 8.5 15.5z'
+
+/** Đầu mèo; `children` là nét mặt, vẽ quanh gốc tọa độ. */
+function CatHead({ x, y, scale = 1, fill, children }: { x: number; y: number; scale?: number; fill: string; children: ReactNode }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d={CAT_HEAD} fill={fill} />
+      <g stroke={FACE}>{children}</g>
+    </g>
+  )
+}
+
+const cat: Record<Score, ReactNode> = {
+  1: (
+    <g stroke={INK}>
+      <path d="M8 35C3.5 32 4 21 13 17s21 1 23 9.5S33 36 27 36H13c-2 0-3.7-.2-5-1z" fill={r(1)} />
+      <CatHead x={14} y={24.5} fill={r(1)}>
+        <path d="M-6 .3c.9 1.4 2.7 1.4 3.6 0 M2.4 .3c.9 1.4 2.7 1.4 3.6 0" />
+      </CatHead>
+      <path d="M35.5 27.5c.8 6.5-4.7 8.5-11 8.5H12.5c-3.6 0-3.6-4.3 0-4.3h11" fill={r(1)} />
+    </g>
+  ),
+  2: (
+    <g stroke={INK}>
+      <path d="M14 36V27c2.5-5.5 7.5-7.5 12.5-7.5c6.5 0 10 4.5 10 10.5c0 4-1.5 6-4.5 6z" fill={r(2)} />
+      <path d="M30 36c2.5 0 2.5-3.8 0-3.8h-5" />
+      <CatHead x={13.5} y={24.5} fill={r(2)}>
+        <path d="M-6.3 .2l3.2-1.5 M6.3 .2l-3.2-1.5" />
+        <Dot x={-4} y={1.3} r={1.3} />
+        <Dot x={4} y={1.3} r={1.3} />
+        <path d="M-1.3 4.7c.8-.8 1.8-.8 2.6 0" />
+      </CatHead>
+      <path d="M7 36c-2.5 0-2.5-3.5 0-3.5h5.5c2.5 0 2.5 3.5 0 3.5z" fill={r(2)} />
+    </g>
+  ),
+  3: (
+    <g stroke={INK}>
+      <path d="M27 35.5c6 1 8.5-2.5 6.5-6" />
+      <path d={CAT_SITTING} fill={r(3)} />
+      <path d="M17 36.5v-5 M23 36.5v-5" />
+      <CatHead x={20} y={14.5} scale={1.1} fill={r(3)}>
+        <Dot x={-4.2} y={-0.2} r={1.4} />
+        <Dot x={4.2} y={-0.2} r={1.4} />
+        <path d="M-1.7 3.8h3.4" />
+      </CatHead>
+    </g>
+  ),
+  4: (
+    <g stroke={INK}>
+      <path d="M27 34.5c7 .5 9.5-4 8-8.5c-1.2-3.5-.5-5.5 1.5-6.5" />
+      <path d={CAT_SITTING} fill={r(4)} />
+      <path d="M20 36.5v-5" />
+      <CatHead x={20} y={14.5} scale={1.1} fill={r(4)}>
+        <Dot x={-6.6} y={2.8} r={1.4} fill="var(--icon-blush)" />
+        <Dot x={6.6} y={2.8} r={1.4} fill="var(--icon-blush)" />
+        <Dot x={-4.2} y={-0.6} r={1.4} />
+        <Dot x={4.2} y={-0.6} r={1.4} />
+        <path d="M-3 2.6c.6 1.9 2.5 1.9 3 0c.5 1.9 2.4 1.9 3 0" />
+      </CatHead>
+      <path d="M13.5 30.5C8.5 30 4.5 26.5 3.8 21.5c-.4-2.7 3.5-3.2 4-.6c.6 2.9 3 4.6 6.5 5z" fill={r(4)} />
+    </g>
+  ),
+  5: (
+    <g stroke={INK}>
+      <path d="M27 28c6 .5 9-2 9-7.5" />
+      <path d="M12 23C8 22 5.5 18.5 4.5 13.5c-.5-2.6 3-3.3 3.8-.9C9.3 15.5 11 17.5 14 18.5z M28 23c4-1 6.5-4.5 7.5-9.5c.5-2.6-3-3.3-3.8-.9C30.7 15.5 29 17.5 26 18.5z" fill={r(5)} />
+      <path d="M13 31.5l-2.6 3.3c-1.4 2 1.3 4 2.9 2.2l4-4z M27 31.5l2.6 3.3c1.4 2-1.3 4-2.9 2.2l-4-4z" fill={r(5)} />
+      <path d="M12.5 27C12.5 21.5 15 18 20 18s7.5 3.5 7.5 9s-2.5 7.5-7.5 7.5s-7.5-2-7.5-7.5z" fill={r(5)} />
+      <CatHead x={20} y={12.5} scale={1.1} fill={r(5)}>
+        <Dot x={-6.7} y={2.6} r={1.4} fill="var(--icon-blush)" />
+        <Dot x={6.7} y={2.6} r={1.4} fill="var(--icon-blush)" />
+        <path d="M-6 .2c.9-1.9 2.7-1.9 3.6 0 M2.4 .2c.9-1.9 2.7-1.9 3.6 0" />
+        <path d="M-2.6 2.3h5.2c-.2 2.3-1.2 3.3-2.6 3.3s-2.4-1-2.6-3.3z" fill={FACE} />
+      </CatHead>
+    </g>
+  ),
+}
+
+function Kite({ x, y, rotate = 0, scale = 1, fill }: { x: number; y: number; rotate?: number; scale?: number; fill: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`}>
+      <path d="M0-12L9.5-2.5L0 13L-9.5-2.5z" fill={fill} />
+      <path d="M0-12V13 M-9.5-2.5H9.5" strokeWidth="1.3" />
+    </g>
+  )
+}
+
+/** Nơ buộc trên đuôi diều. */
+function Bow({ x, y, rotate = 0, fill }: { x: number; y: number; rotate?: number; fill: string }) {
+  return <path d="M0 0L-3.2-2v4z M0 0L3.2-2v4z" fill={fill} transform={`translate(${x} ${y}) rotate(${rotate})`} />
+}
+
+const kite: Record<Score, ReactNode> = {
+  1: (
+    <g stroke={INK}>
+      <path d="M3 36.5h34" />
+      <path d="M8 28.5c-4 1-5 4-2 5.5s6 .5 5-1.5" />
+      <Kite x={21} y={27.5} rotate={97} fill={r(1)} />
+    </g>
+  ),
+  2: (
+    <g stroke={INK}>
+      <path d="M3 36.5h34" />
+      <Kite x={24.5} y={24} rotate={72} scale={0.95} fill={r(2)} />
+      <path d="M12.7 28c-2.5 0-2.5 3.5-5 3.5c-2 0-2.5-1.5-4-1" />
+      <Bow x={8.5} y={31.3} rotate={-15} fill={r(2)} />
+    </g>
+  ),
+  3: (
+    <g stroke={INK}>
+      <path d="M9 37h22" />
+      <Kite x={20} y={14} scale={0.95} fill={r(3)} />
+      <path d="M20 26.5c-1.8 1.6 1.8 3 0 5.5" />
+      <Bow x={20} y={29.5} fill={r(3)} />
+      <path d="M6.5 22v-5 M33.5 22v-5" />
+    </g>
+  ),
+  4: (
+    <g stroke={INK}>
+      <Kite x={24} y={14.5} rotate={28} scale={1.05} fill={r(4)} />
+      <path d="M17.6 26.6c-4 1.5-.5 4.5-4.5 6c-3 1-4 1.2-5.6 3.6" />
+      <Bow x={15.6} y={29.5} rotate={30} fill={r(4)} />
+      <Bow x={11} y={33.7} rotate={-20} fill={r(4)} />
+      <path d="M3.5 12.5h6 M5.5 17h5" />
+    </g>
+  ),
+  5: (
+    <g stroke={INK}>
+      <path d="M8 2.5v5 M5.5 5h5 M33.5 17v4 M31.5 19h4" />
+      <Kite x={21} y={13} rotate={20} scale={0.92} fill={r(5)} />
+      <path d="M17 24.2c-1.6 1.5-1 3.5-2.7 5" />
+      <path d="M7.5 37.5h25.5a5 5 0 0 0 .7-9.9A7.3 7.3 0 0 0 20.5 26a5.6 5.6 0 0 0-8.3 1.6A5 5 0 0 0 7.5 37.5z" fill="var(--icon-cloud)" />
+    </g>
+  ),
+}
+
+const CUP = 'M5.5 14h23.5v8c0 7-4.3 11-11.75 11S5.5 29 5.5 22z'
+const CUP_HANDLE = 'M29 17c5-1.2 7 1.3 7 4.2s-2.7 5.3-7.8 5'
+
+/** Tách trà; `tea` là hình phần nước, `fill` là màu nước. */
+function Cup({ tea, fill }: { tea: string; fill: string }) {
+  return (
+    <>
+      <path d={CUP_HANDLE} />
+      <path d={CUP} fill="var(--icon-cloud)" />
+      <path d={tea} fill={fill} />
+      <path d="M8 37h18.5" />
+    </>
+  )
+}
+
+const tea: Record<Score, ReactNode> = {
+  1: (
+    <g stroke={INK}>
+      <g transform="matrix(1 0 0 -1 0 48)">
+        <path d={CUP_HANDLE} />
+        <path d={CUP} fill={r(1)} />
+      </g>
+      <path d="M3 37h33 M12.5 12h9.5" />
+    </g>
+  ),
+  2: (
+    <g stroke={INK}>
+      <Cup tea="M7 27h20.5c-1.6 4-5 6-10.25 6S8.6 31 7 27z" fill={r(2)} />
+    </g>
+  ),
+  3: (
+    <g stroke={INK}>
+      <Cup tea="M5.5 21h23.5v1c0 7-4.3 11-11.75 11S5.5 29 5.5 22z" fill={r(3)} />
+    </g>
+  ),
+  4: (
+    <g stroke={INK}>
+      <Cup tea={CUP} fill={r(4)} />
+      <path d="M17.2 10.5c-2.3-2.1 2.2-3.6 0-6.5" />
+    </g>
+  ),
+  5: (
+    <g stroke={INK}>
+      <Cup tea={CUP} fill={r(5)} />
+      <path d="M10.5 10.5c-2.3-2.1 2.2-3.6 0-6.5 M17.2 9.5c-2.3-2.1 2.2-3.6 0-6.5 M24 10.5c-2.3-2.1 2.2-3.6 0-6.5" />
+      <path d="M17.25 29c-3.7-2.6-5.3-4.4-5.3-6.4a2.7 2.7 0 0 1 5.3-.8a2.7 2.7 0 0 1 5.3.8c0 2-1.6 3.8-5.3 6.4z" fill="var(--icon-blush)" />
+    </g>
+  ),
+}
+
+const HULL = 'M-14 0H14C12.5 5.5 9.5 8 5.5 8H-5.5C-9.5 8-12.5 5.5-14 0z'
+const CALM_SEA =
+  'M1.5 31.5c3-2.5 6-2.5 9.25 0s6.25 2.5 9.25 0s6.25-2.5 9.25 0s6.25 2.5 9.25 0V38.5h-37z'
+
+const boat: Record<Score, ReactNode> = {
+  1: (
+    <g stroke={INK}>
+      <g transform="translate(20 21) rotate(-24)">
+        <path d="M0 0V-15" />
+        <path d={HULL} fill={r(1)} />
+      </g>
+      <path d="M1.5 26C5 16.5 12 17 13.5 22c1 3.5-2 4.5-3 3c2 5 9.5 4 12-1c3-6 11-6.5 13 0c.8 3-1.5 4-3 3c1 2.5 4 3 6 1.5V38.5h-37z" fill="var(--icon-rain)" />
+    </g>
+  ),
+  2: (
+    <g stroke={INK}>
+      <g transform="translate(20 23) rotate(-11)">
+        <path d="M0 0V-18" />
+        <path d="M0-16c2.3 3.5 2.3 10 0 14" fill={r(2)} />
+        <path d={HULL} fill={r(2)} />
+      </g>
+      <path d="M1.5 30.5c3-5 6-5 9.25 0s6.25 5 9.25 0s6.25-5 9.25 0s6.25 5 9.25 0V38.5h-37z" fill="var(--icon-rain)" />
+    </g>
+  ),
+  3: (
+    <g stroke={INK}>
+      <g transform="translate(20 24)">
+        <path d="M0 0V-20" />
+        <path d="M0-18c2.5 4 2.5 11 0 15" fill={r(3)} />
+        <path d={HULL} fill={r(3)} />
+      </g>
+      <path d={CALM_SEA} fill="var(--icon-rain)" />
+    </g>
+  ),
+  4: (
+    <g stroke={INK}>
+      <g transform="translate(20 24)">
+        <path d="M0 0V-21" />
+        <path d="M0-20C7-15.5 10.5-10 11-3.5H0z M0-15C-4.5-12-7-8-7.5-3.5H0z" fill={r(4)} />
+        <path d={HULL} fill="var(--icon-soil)" />
+      </g>
+      <path d={CALM_SEA} fill="var(--icon-rain)" />
+    </g>
+  ),
+  5: (
+    <g stroke={INK}>
+      <circle cx="7" cy="8" r="4.5" fill="var(--icon-sun-4)" />
+      <g transform="translate(21 23.5) rotate(5)">
+        <path d="M0 0V-21" />
+        <path d="M0-20.5C9.5-18.5 14.5-10.5 11-3.5H0C3-9 3-14.5 0-20.5z M0-15C-6-12.5-9-8-9-3.5H0z" fill={r(5)} />
+        <path d={HULL} fill="var(--icon-soil)" />
+      </g>
+      <path d={CALM_SEA} fill="var(--icon-rain)" />
+    </g>
+  ),
+}
+
+/** Đom đóm nhìn từ trên: cánh khép (`open` = false) hoặc xòe hai bên, đèn ở cuối thân. */
+function Firefly({ lamp, open = true }: { lamp: string; open?: boolean }) {
+  return (
+    <>
+      <path d="M17.5 7.5C16.8 4.8 15 3 12.5 2.5 M22.5 7.5C23.2 4.8 25 3 27.5 2.5" />
+      <path d="M14.5 17h11c1.8 7.5.5 16-5.5 16s-7.3-8.5-5.5-16z" fill={lamp} />
+      {open ? (
+        <path d="M18.5 14.5C11 13.5 5 18 4 27.5c7-.5 13-5 14.5-13z M21.5 14.5C29 13.5 35 18 36 27.5c-7-.5-13-5-14.5-13z" fill="var(--icon-cloud-dark)" />
+      ) : (
+        <path d="M20 14c-6.5 0-8.5 5-8 14.5c5-1 7.5-4.5 8-10.5c.5 6 3 9.5 8 10.5c.5-9.5-1.5-14.5-8-14.5z" fill="var(--icon-cloud-dark)" />
+      )}
+      <path d="M13.5 15c0-4.7 2.5-7.5 6.5-7.5s6.5 2.8 6.5 7.5z" fill="var(--icon-soil)" />
+    </>
+  )
+}
+
+/** Đốm sáng của những con đom đóm ở xa. */
+function Spark({ x, y, r = 2.2 }: { x: number; y: number; r?: number }) {
+  return <circle cx={x} cy={y} r={r} fill="var(--icon-sun-4)" />
+}
+
+const firefly: Record<Score, ReactNode> = {
+  1: (
+    <g stroke={INK}>
+      <Firefly lamp={r(1)} open={false} />
+    </g>
+  ),
+  2: (
+    <g stroke={INK}>
+      <Firefly lamp={r(2)} />
+    </g>
+  ),
+  3: (
+    <g stroke={INK}>
+      <circle cx="20" cy="27.5" r="11" fill="var(--icon-glow)" stroke="none" />
+      <Firefly lamp="var(--icon-sun-3)" />
+    </g>
+  ),
+  4: (
+    <g stroke={INK}>
+      <circle cx="20" cy="27" r="12.5" fill="var(--icon-glow)" stroke="none" />
+      <Firefly lamp="var(--icon-sun-4)" />
+      <path d="M20 36v2.5 M13 34.5l-1.5 2 M27 34.5l1.5 2" />
+    </g>
+  ),
+  5: (
+    <g stroke={INK}>
+      <circle cx="20" cy="26" r="13.5" fill="var(--icon-glow)" stroke="none" />
+      <Firefly lamp="var(--icon-sun-5)" />
+      <path d="M20 36v2.5 M13 34.5l-1.5 2 M27 34.5l1.5 2" />
+      <Spark x={5} y={9} />
+      <Spark x={35} y={9} />
+      <Spark x={5} y={34.5} />
+      <Spark x={35} y={34.5} />
+    </g>
+  ),
+}
+
+const DRAWINGS: Record<string, Record<Score, ReactNode>> = {
+  sprout,
+  face,
+  moon,
+  sakura,
+  sun,
+  bean,
+  candle,
+  cat,
+  kite,
+  tea,
+  boat,
+  firefly,
+}
 
 type ScoreIconProps = {
   iconSetId: string
