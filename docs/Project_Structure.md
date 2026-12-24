@@ -31,8 +31,8 @@ dailydiary/
 ├── .mcp.json                         # MCP server cho Claude Code (Context7)
 ├── .gitignore  .gitattributes  .editorconfig
 ├── docker-compose.yml                # local: MongoDB, MinIO + minio-init (bucket ảnh và sao lưu), Mailpit (bắt email)
-├── render.yaml                       # Render Blueprint: không dùng từ 30/10/2026, giữ làm phương án dự phòng cho API
-├── docker-compose.prod.yml           # backend production chạy trên máy cá nhân (cổng 127.0.0.1:8000), ra Internet qua dịch vụ Windows cloudflared (api.jotly.io.vn)
+├── render.yaml                       # Render Blueprint: API production (api.jotly.io.vn)
+├── docker-compose.prod.yml           # phương án dự phòng: chạy API production trên máy cá nhân (cổng 127.0.0.1:8000) qua Cloudflare Tunnel
 ├── .dockerignore                     # ngữ cảnh build của apps/api/Dockerfile (gốc repo): chỉ apps/api + shared/
 │
 ├── .claude/                          # cấu hình Claude Code dùng chung cả repo

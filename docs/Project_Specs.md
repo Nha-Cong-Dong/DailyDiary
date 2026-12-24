@@ -28,7 +28,7 @@ Người dùng từ 16 tuổi.
 |         |                                                                        |
 | ------- | ---------------------------------------------------------------------- |
 | Web     | `https://jotly.io.vn` — React SPA trên Cloudflare Pages                |
-| API     | `https://api.jotly.io.vn` — FastAPI (Docker) trên máy cá nhân, ra Internet qua Cloudflare Tunnel |
+| API     | `https://api.jotly.io.vn` — FastAPI (Docker) trên Render (`render.yaml`) |
 | Dữ liệu | MongoDB Atlas (Singapore) · ảnh: Cloudflare R2 · sao lưu: Backblaze B2 |
 
 ---
@@ -266,7 +266,7 @@ Giai đoạn 1 và 2 của ADR 0007. Kế hoạch: [`Social_Plan.md`](Social_Pla
 | CLS                 | < 0,1                   | ≤ 0,02                                                       |
 | API đọc/ghi nhật ký | p95 < 500 ms            | Chưa đo trên production                                      |
 | Tải 1 ảnh đã nén    | < 5 s, mạng bình thường | –                                                            |
-| Thời gian hoạt động | ~99%                    | Phụ thuộc máy cá nhân chạy API (tắt, ngủ, mất mạng là ngừng) |
+| Thời gian hoạt động | ~99%                    | Phụ thuộc Render; gói miễn phí ngủ sau 15 phút vắng người |
 
 Đã áp dụng: tải lười mọi màn; gọi `/me` ngay khi mở app; loader tải trước dữ liệu của màn song song với chunk; font tự
 host đã cắt (tiếng Việt + Latin), preload font tiêu đề và chữ thường; cache `/assets/*` 1 năm.
@@ -331,7 +331,7 @@ Sentry (bắt lỗi) và Umami (phân tích, không cookie) đã làm ở Bướ
 ```mermaid
 flowchart LR
     U[Trình duyệt] -->|HTTPS| FE["Web — Cloudflare Pages<br/>jotly.io.vn"]
-    U -->|"cookie phiên + CSRF"| API["API — FastAPI, máy cá nhân<br/>qua Cloudflare Tunnel<br/>api.jotly.io.vn"]
+    U -->|"cookie phiên + CSRF"| API["API — FastAPI, Render<br/>api.jotly.io.vn"]
     U -->|"presigned PUT/GET"| R2[("Kho ảnh<br/>Cloudflare R2")]
     U --- IDB[(IndexedDB<br/>bản nháp)]
     API -->|OIDC| G[Google]
@@ -350,7 +350,7 @@ flowchart LR
 | Web (`apps/web`)     | TypeScript 5.9, React 19, Vite 8, React Router 8 (data router, tải lười, loader tải trước), TanStack Query 5, `openapi-fetch` + kiểu sinh từ OpenAPI, Tailwind CSS 4 + shadcn/ui (Radix, CSS chép vào dự án — ADR 0003), Lucide, `date-fns(-tz)`, `browser-image-compression`, `heic-to`, `idb`; biểu đồ vẽ SVG/CSS |
 | API (`apps/api`)     | Python 3.12 (uv), FastAPI 0.143, Uvicorn, Pydantic v2 + pydantic-settings, PyMongo async (ADR 0001), Authlib (Google OIDC), slowapi, boto3 (S3), `smtplib`                                                                                                                                                          |
 | Kiểm thử, chất lượng | pytest + httpx trên MongoDB thật, Vitest + Testing Library, Playwright (máy tính + 360 px), ruff, oxlint, `tsc`                                                                                                                                                                                                     |
-| Hạ tầng              | Docker trên máy cá nhân + Cloudflare Tunnel · Cloudflare Pages (Direct Upload), DNS, R2 · MongoDB Atlas M0 (Singapore, cluster `cluster0.auszmkf`) · Backblaze B2 · GitHub Actions (CI + cron) · Gmail SMTP                                                                                                                                    |
+| Hạ tầng              | Render (API, Docker) · Cloudflare Pages (Direct Upload), DNS, R2 · MongoDB Atlas M0 (Singapore, cluster `cluster0.auszmkf`) · Backblaze B2 · GitHub Actions (CI + cron) · Gmail SMTP                                                                                                                                    |
 | Local                | Windows, uv, Docker Compose: MongoDB 8.0, MinIO (+ bucket ảnh và sao lưu), Mailpit                                                                                                                                                                                                                                  |
 
 ### 5.3. Cấu trúc repo
@@ -514,10 +514,10 @@ tại, magic bytes WebP/JPEG, dung lượng, thêm vào `photos` bằng khóa l�
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local      | `docker compose up -d`; API `:8000`, web `:5173`, Mailpit `:8025`, MinIO `:9001`; đăng nhập thử bằng `DEV_LOGIN=true`                                                              |
 | CI         | GitHub Actions `ci.yml`: ruff, pytest (MongoDB thật), kiểm tra lệch OpenAPI, oxlint, `tsc`, Vitest, build, e2e (MinIO + Mailpit)                                                   |
-| Production | Web: Cloudflare Pages, tải lên bản build `apps/web/dist` (`VITE_API_URL`). API: `docker-compose.prod.yml`, image `apps/api/Dockerfile` (gốc repo, user thường, chỉ uvicorn), cổng `127.0.0.1:8000` sau tunnel. Tác vụ: `jobs.yml` |
+| Production | Web: Cloudflare Pages, tải lên bản build `apps/web/dist` (`VITE_API_URL`). API: Render (`render.yaml`), image `apps/api/Dockerfile` (gốc repo, user thường, chỉ uvicorn). Tác vụ: `jobs.yml` |
 
-- **Triển khai:** merge vào `main` qua PR (CI phải xanh) → build lại API trên máy chạy production
-  (`docker compose -f docker-compose.prod.yml up -d --build`) và build web rồi tải `dist` lên Pages. Chưa tự động.
+- **Triển khai:** merge vào `main` qua PR (CI phải xanh) → Render deploy API theo `render.yaml`;
+  build web rồi tải `dist` lên Pages bằng tay.
 - **Đang chạy trên production (kiểm tra từ bên ngoài 22/12/2026):** API đã có bạn bè, sổ chung, thư và link tắt nhắc viết; web
   là bản cũ hơn, có `/social` và `/profile/letters` nhưng chưa có `/r/:token`, hướng dẫn cho người mới, biểu tượng app.
 - **Migration:** chạy **tay** bằng user `jotly_migrate` *trước* khi merge code cần nó; container không chạy migration.

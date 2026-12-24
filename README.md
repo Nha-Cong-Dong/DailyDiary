@@ -53,7 +53,7 @@ lịch tháng và Year in Pixels.
 ```mermaid
 flowchart LR
     U([Trình duyệt]) -->|HTTPS| FE["Web: React + Vite<br/>Cloudflare Pages"]
-    U -->|"cookie HttpOnly + CSRF"| API["API: FastAPI<br/>Docker + Cloudflare Tunnel"]
+    U -->|"cookie HttpOnly + CSRF"| API["API: FastAPI<br/>Docker trên Render"]
     U -.->|"presigned PUT / GET"| S3[("Kho ảnh<br/>Cloudflare R2")]
     API --> DB[("MongoDB Atlas")]
     API --> S3
@@ -190,14 +190,14 @@ Young Serif đã cắt còn ký tự tiếng Việt và Latin vào `src/assets/f
 | Thành phần | Dịch vụ | Địa chỉ |
 | --- | --- | --- |
 | Web | Cloudflare Pages (Direct Upload) | <https://jotly.io.vn> |
-| API | Docker ([`docker-compose.prod.yml`](docker-compose.prod.yml)) sau Cloudflare Tunnel | <https://api.jotly.io.vn> |
+| API | Docker trên Render ([`render.yaml`](render.yaml)) | <https://api.jotly.io.vn> |
 | Cơ sở dữ liệu | MongoDB Atlas (Singapore) | |
 | Kho ảnh | Cloudflare R2 | |
 | Sao lưu | Backblaze B2 | |
 | Tác vụ định kỳ | GitHub Actions ([`jobs.yml`](.github/workflows/jobs.yml)) | mỗi giờ |
 
-Quy trình phát hành: merge vào `main` qua PR (CI phải xanh), build lại API bằng
-`docker compose -f docker-compose.prod.yml up -d --build` trên máy chạy production, build web với
+Quy trình phát hành: merge vào `main` qua PR (CI phải xanh), Render deploy API
+theo `render.yaml`, build web với
 `VITE_API_URL=https://api.jotly.io.vn` rồi tải `apps/web/dist` lên Pages. Hướng dẫn dựng từ đầu, việc định kỳ và xử lý
 sự cố: [`docs/Deploy.md`](docs/Deploy.md).
 
@@ -212,7 +212,7 @@ DailyDiary/
 ├── docs/                     # đặc tả, kế hoạch, triển khai, việc tồn đọng, cây dự án, ADR
 ├── .github/workflows/        # CI và tác vụ định kỳ
 ├── docker-compose.yml        # dịch vụ nền ở local
-└── docker-compose.prod.yml   # API production
+└── docker-compose.prod.yml   # API trên máy cá nhân (dự phòng)
 ```
 
 Cây đầy đủ và quy ước đặt file: [`docs/Project_Structure.md`](docs/Project_Structure.md) (nguồn duy nhất).
