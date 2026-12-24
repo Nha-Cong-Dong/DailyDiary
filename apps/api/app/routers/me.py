@@ -23,7 +23,7 @@ async def read_me(request: Request, user: CurrentUser, s3: OptionalS3) -> MeOut:
 
 
 @router.patch("", response_model=MeOut)
-@limiter.limit(rate_limit("write"))
+@limiter.limit(rate_limit("profile"))
 async def update_me(request: Request, body: MeUpdate, user: CurrentUser, db: Db, s3: OptionalS3) -> MeOut:
     """Sửa tên, múi giờ (chỉ áp dụng cho các ngày sau đó), bộ icon, màu cờ tùy chỉnh,
     đổi hoặc gỡ ảnh đại diện, đánh dấu xong lần đầu."""

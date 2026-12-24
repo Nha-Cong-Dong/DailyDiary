@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input'
 import { LANGS, type Lang, useLanguage, useT } from '@/lib/i18n'
 import { useInstallWay } from '@/lib/install'
 import { tierLimits } from '@/lib/limits'
-import { useProfile, useUpdateProfile, useUploadAvatar } from '@/lib/profile'
+import { type MeUpdate, useProfile, useUpdateProfile, useUploadAvatar } from '@/lib/profile'
 import { SIGNED_OUT, useLogout } from '@/lib/session'
 import { cn } from '@/lib/utils'
 import { version } from '../../../package.json'
@@ -22,7 +22,9 @@ import { IconSetPicker } from './components/IconSetPicker'
 import { StorageUsage } from './components/StorageUsage'
 import { CustomFlagColors } from './components/CustomFlagColors'
 import { ReminderField } from './components/ReminderField'
+import { SaveError } from './components/SaveError'
 import { TimeZoneField } from './components/TimeZoneField'
+import { useIconSetChoice } from './useIconSetChoice'
 import { useDataSummary, useDeleteAccount, useWipeJournal } from './useJournalData'
 
 // Dòng bấm được trong thẻ trên điện thoại (B10 .j-row): cao 56 px, đổi nền khi chạm, viền focus thụt vào trong.
@@ -115,6 +117,7 @@ type ProfileSettingsProps = {
 export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeedback }: ProfileSettingsProps) {
   const profile = useProfile()
   const save = useUpdateProfile()
+  const iconSet = useIconSetChoice()
   const logout = useLogout()
   const navigate = useNavigate()
   const avatar = useUploadAvatar()
@@ -142,6 +145,14 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
   const maxName = tierLimits().profile.display_name_max
   const dirty = name.trim() !== profile.displayName
   const avatarSrc = profile.avatarUrl
+
+  /** Lỗi của lần lưu gần nhất, chỉ khi lần đó sửa trường `field`. */
+  const failed = (field: keyof MeUpdate) => (save.variables && field in save.variables ? save.error : null)
+
+  function saveTimeZone(tz: string) {
+    setTimeZone(tz)
+    save.mutate({ timezone: tz }, { onError: () => setTimeZone(profile.timeZone) })
+  }
 
   function saveName(onDone?: () => void) {
     const trimmed = name.trim()
@@ -173,7 +184,7 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
     name: name || profile.displayName,
     src: avatarSrc,
     busy: avatar.isPending,
-    uploadError: avatar.isError ? t('profile:avatar.uploadError') : null,
+    uploadError: avatar.isError ? t('profile:avatar.uploadError') : failed('avatar_url') ? t('profile:avatar.removeError') : null,
     onPick: (file: File) => avatar.mutate(file),
     onRemove: () => {
       avatar.reset()
@@ -303,24 +314,28 @@ export function ProfileSettings({ sharing, shareCount = 0, onClearShares, onFeed
           {/* Điện thoại: các bộ xếp một hàng, vuốt ngang (B10 .j-hs .j-sets). */}
           <IconSetPicker
             labelledBy={`${ids}-set`}
-            value={profile.iconSetId}
-            onChange={(iconSetId) => save.mutate({ icon_set_id: iconSetId })}
+            value={iconSet.value}
+            onChange={iconSet.pick}
             className="sm:pt-1.5 max-sm:flex max-sm:gap-3 max-sm:overflow-x-auto max-sm:scroll-quiet max-sm:px-4 max-sm:pt-3.5 max-sm:pb-2.5 max-sm:[&>button]:w-[176px] max-sm:[&>button]:flex-none"
           />
+          {iconSet.error ? (
+            <div className="max-sm:px-4 max-sm:pb-3.5">
+              <SaveError error={iconSet.error} message={t('profile:iconSet.saveError')} onRetry={iconSet.retry} />
+            </div>
+          ) : null}
         </div>
         <CustomFlagColors />
-        <div className="max-sm:px-4 max-sm:pt-3.5 max-sm:pb-4">
+        <div className="flex flex-col gap-3 max-sm:px-4 max-sm:pt-3.5 max-sm:pb-4">
           <TimeZoneField
             value={timeZone}
             saved={initialTimeZone}
-            onChange={(tz) => {
-              setTimeZone(tz)
-              save.mutate({ timezone: tz })
-            }}
+            onChange={saveTimeZone}
           />
+          <SaveError error={failed('timezone')} onRetry={() => saveTimeZone(save.variables!.timezone!)} />
         </div>
-        <div className="max-sm:px-4 max-sm:pt-3.5 max-sm:pb-4">
+        <div className="flex flex-col gap-3 max-sm:px-4 max-sm:pt-3.5 max-sm:pb-4">
           <ReminderField value={profile.reminderHour} onChange={(h) => save.mutate({ reminder_hour: h })} />
+          <SaveError error={failed('reminder_hour')} onRetry={() => save.mutate(save.variables!)} />
         </div>
         <StorageUsage />
       </Section>

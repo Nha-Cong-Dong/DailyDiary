@@ -184,6 +184,22 @@ async def test_avatar_upload_url_has_its_own_stricter_rate_limit(alice):
         limiter.reset()
 
 
+async def test_patch_me_burst_is_limited_only_briefly(alice):
+    """Đổi bộ icon liên tục (12 bộ) không được khóa hồ sơ cả phút: chặn dồn dập, chờ vài giây là hết."""
+    burst, per_minute = parse_many(rate_limit("profile"))
+    limiter.enabled = True
+    limiter.reset()
+    try:
+        for _ in range(burst.amount):
+            assert (await alice.patch("/me", json={"icon_set_id": "sakura"})).status_code == 200
+        r = await alice.patch("/me", json={"icon_set_id": "moon"})
+        assert r.status_code == 429 and r.json()["error"]["code"] == "RATE_LIMITED"
+        assert int(r.headers["Retry-After"]) == burst.get_expiry() < per_minute.get_expiry()
+        assert (await alice.get("/me")).json()["icon_set_id"] == "sakura"
+    finally:
+        limiter.reset()
+
+
 async def test_reminder_hour_set_and_turn_off(alice, bob, db):
     assert (await alice.get("/me")).json()["reminder_hour"] is None
     r = await alice.patch("/me", json={"reminder_hour": 21})
