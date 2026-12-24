@@ -9,6 +9,7 @@ import { useCopyLink } from '@/features/share/useCopyLink'
 import { useT } from '@/lib/i18n'
 import { INSTALL_URL, isDesktop, isWindows, openedInApp, useInstallWay, useStandalone } from '@/lib/install'
 import { cn } from '@/lib/utils'
+import { DesktopDownloads, PhoneQr } from './DesktopDownloads'
 import { AppIcon, InstallButton } from './InstallButton'
 import { InstallSteps } from './InstallSteps'
 
@@ -32,14 +33,7 @@ export function InstallPage() {
             <InstallHere desktop={desktop} />
           </div>
           {desktop ? (
-            <figure className="flex w-full max-w-[300px] flex-col items-center gap-4 justify-self-center rounded-lg edge bg-card p-6 text-center shadow-md">
-              {/* Nền trắng ở cả hai chế độ sáng tối để máy ảnh đọc được. */}
-              <img src="/qr-tai.svg" alt={t('install:page.qrAlt')} width={232} height={232} className="rounded-md bg-white" />
-              <figcaption className="flex flex-col gap-0.5">
-                <span className="text-body font-semibold">{t('install:page.qr')}</span>
-                <span className="text-label font-normal text-ink-soft">{INSTALL_URL.replace('https://', '')}</span>
-              </figcaption>
-            </figure>
+            <PhoneQr className="justify-self-center" />
           ) : null}
         </div>
         <dl className="flex max-w-[65ch] flex-col gap-6">
@@ -93,8 +87,10 @@ function InstallHere({ desktop }: { desktop: boolean }) {
     <>
       {way === 'ios' ? (
         <InstallSteps way="ios" />
+      ) : desktop ? (
+        <DesktopDownloads primary />
       ) : (
-        <InstallButton way={way} label={t(desktop ? 'install:page.installDesktop' : 'install:install')} className="h-[52px] px-7" />
+        <InstallButton way={way} label={t('install:install')} className="h-[52px] px-7" />
       )}
       {desktop && isWindows() ? <p className="max-w-[52ch] text-body text-ink-soft">{t('install:page.windows')}</p> : null}
       <Link to="/today" className="link-underline text-body font-medium">

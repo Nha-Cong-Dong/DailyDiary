@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { BottomSheet } from '@/components/diary/BottomSheet'
 import { LogoMark } from '@/components/layout/Logo'
 import { Button } from '@/components/ui/button'
@@ -17,7 +17,7 @@ export function AppIcon({ className }: { className?: string }) {
 }
 
 /** Nút cài: mở hộp cài của trình duyệt, hoặc bảng chỉ cách thêm bằng tay khi trình duyệt không cho. */
-export function InstallButton({ way, label, className, onDone }: { way: Exclude<InstallWay, null>; label: string; className?: string; onDone?: () => void }) {
+export function InstallButton({ way, label, className, onDone }: { way: Exclude<InstallWay, null>; label: ReactNode; className?: string; onDone?: () => void }) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const steps = way === 'prompt' ? null : way

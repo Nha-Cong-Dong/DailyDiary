@@ -32,11 +32,11 @@ export default {
   shareTitle: 'Giới thiệu Jotly cho bạn bè',
   shareHint: 'Gửi link tải cho điện thoại và máy tính',
   shareButton: 'Gửi link',
+  get: { over: 'Cài cho', computer: 'máy tính', storeOver: 'Tải từ', storeSoon: 'Sắp có trên' },
   page: {
     metaTitle: 'Tải Jotly cho điện thoại và máy tính',
     title: 'Tải Jotly',
     lead: 'Nhật ký mỗi ngày một trang. Mở bằng một chạm, mất mạng vẫn viết được trang hôm nay.',
-    installDesktop: 'Cài lên máy tính này',
     windows: 'Trên Windows, Jotly có cửa sổ riêng và nằm trong menu Start như mọi ứng dụng khác.',
     browser: 'Dùng ngay trên trình duyệt',
     here: 'Bạn đang mở Jotly bằng app đã cài.',

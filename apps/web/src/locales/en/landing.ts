@@ -8,7 +8,7 @@ const en: Shape<typeof vi> = {
   header: {
     nav: 'Main navigation',
     home: 'Jotly, home',
-    links: { oneTap: 'One tap', lookBack: 'Look back', privacy: 'Privacy' },
+    links: { oneTap: 'One tap', lookBack: 'Look back', privacy: 'Privacy', download: 'Download' },
     start: 'Start writing',
   },
   date: {
@@ -120,6 +120,10 @@ const en: Shape<typeof vi> = {
     deleteTitle: 'Delete anytime.',
     deleteText: 'Delete single pages or all of your data.',
     readPolicy: 'Read the privacy policy',
+  },
+  download: {
+    title: 'Open Jotly like any other app',
+    text: 'On Windows, Jotly gets its own window and sits in the Start menu. On your phone, scan this code to put Jotly on your home screen. Both are free.',
   },
   cta: {
     title: "How's today going?",

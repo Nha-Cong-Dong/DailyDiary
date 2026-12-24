@@ -5,7 +5,7 @@ export default {
   header: {
     nav: 'Điều hướng chính',
     home: 'Jotly, trang chủ',
-    links: { oneTap: 'Một chạm', lookBack: 'Nhìn lại', privacy: 'Riêng tư' },
+    links: { oneTap: 'Một chạm', lookBack: 'Nhìn lại', privacy: 'Riêng tư', download: 'Tải về' },
     start: 'Bắt đầu viết',
   },
   date: {
@@ -114,6 +114,10 @@ export default {
     deleteTitle: 'Xóa bất cứ lúc nào.',
     deleteText: 'Xóa từng trang hoặc toàn bộ dữ liệu.',
     readPolicy: 'Đọc chính sách quyền riêng tư',
+  },
+  download: {
+    title: 'Mở Jotly như một ứng dụng',
+    text: 'Trên Windows, Jotly có cửa sổ riêng và nằm trong menu Start. Trên điện thoại, quét mã này để đặt Jotly lên màn hình chính. Cả hai đều miễn phí.',
   },
   cta: {
     title: 'Hôm nay của bạn thế nào?',
