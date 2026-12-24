@@ -3,7 +3,7 @@
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
 | **Vai trò**      | Nguồn chuẩn **duy nhất** cho cấu trúc thư mục. Tài liệu và skill khác chỉ link tới đây. |
-| **Phiên bản**    | 60 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
+| **Phiên bản**    | 61 (24/12/2026), xem [Lịch sử thay đổi](#lịch-sử-thay-đổi)                      |
 | **Liên quan**    | Mô hình dữ liệu: `Project_Specs.md` mục 5.4 · Kế hoạch: `MVP_Plan.md` · Quyết định: `adr/` |
 
 ## Quy tắc dùng cây này
@@ -51,6 +51,7 @@ dailydiary/
 │   ├── Project_Structure.md          # FILE NÀY
 │   ├── MVP_Plan.md                   # kế hoạch theo bước, các quyết định Q1..Qn
 │   ├── Deploy.md                     # hướng dẫn triển khai production từng bước, việc định kỳ, sự cố thường gặp
+│   ├── LAW.md                        # yêu cầu Google Play và luật dữ liệu Việt Nam: việc cần làm, nguồn, điểm chưa kiểm chứng
 │   ├── Roadmap.md                    # định hướng: bối cảnh, lộ trình, kiếm tiền, rủi ro, ý tưởng, nhật ký quyết định
 │   ├── Backlog.md                    # việc tồn đọng sau bản 1.0 (danh sách duy nhất)
 │   ├── Social_Plan.md                # kế hoạch tính năng xã hội: bạn bè, sổ chung, chuỗi (ADR 0007)
@@ -388,3 +389,4 @@ Thay đổi về **hình dạng** (không chỉ thêm file):
 | 58 | 24/12/2026 | Mở app khi mất mạng + báo bản mới (ADR 0009): `src/sw.js`, `lib/{offline,pendingDrafts,appUpdate}.ts`, `features/entry/OfflineToday.tsx`, `components/HeldDraftNotice.tsx` (+ test), `features/auth/useNeedsNetwork.ts`, `components/layout/UpdatePrompt.tsx`; không thêm thư mục |
 | 59 | 24/12/2026 | Lời mời cài (ADR 0009): thêm thư mục `features/install/`, `lib/install.ts`, `locales/*/install.ts`; phiên bản app 0.2.0 lấy từ `package.json`, hiện ở Hồ sơ |
 | 60 | 24/12/2026 | Sửa trang trắng sau khi đăng bản mới: thêm `apps/web/public/assets/404.html`, file build chuyển sang `dist/assets/v2/` |
+| 61 | 24/12/2026 | Thêm `docs/LAW.md`: yêu cầu của Google Play và luật dữ liệu, an ninh mạng, mạng xã hội Việt Nam |
