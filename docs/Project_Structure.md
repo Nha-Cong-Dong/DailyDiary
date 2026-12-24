@@ -151,7 +151,7 @@ dailydiary/
             │   │                     # entries.ts: GET/PUT/DELETE /entries + khôi phục; useDay.ts (dayQuery); uploadPhoto.ts
             │   │                     # (nén + PUT presigned, có tiến độ); useRecentDays.ts (7 ngày qua, chuỗi, trang gần nhất), useFrequentSubIcons.ts
             │   │                     # (sub icon hay dùng); useAutosave.ts (tự lưu + nháp + xung đột, components/ConflictDialog.tsx);
-            │   │                     # OfflineToday.tsx (trang hôm nay khi mất mạng), components/HeldDraftNotice.tsx (bài ngoại tuyến chưa gửi được), DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: phóng vào từng chỗ, làm xám phần còn lại); components/ vì ≥ 6 component
+            │   │                     # OfflineToday.tsx (trang hôm nay khi mất mạng), components/HeldDraftNotice.tsx (bài ngoại tuyến chưa gửi được), DayClock.tsx (dải 24 giờ), WeekStrip.tsx (7 ngày qua + chuỗi, dưới hàng chấm điểm), GuideTour.tsx + tour.ts (hướng dẫn cho người mới: máy tính phóng vào từng chỗ, điện thoại chỉ dời vùng sáng; làm xám phần còn lại); components/ vì ≥ 6 component
             │   ├── install/          # cài lên màn hình chính (ADR 0009): thẻ mời ở Hôm nay, nút cài + bảng chỉ cách thêm bằng tay
             │   ├── timeline/         # dòng thời gian theo tháng: danh sách, nhịp điểm, lịch, thống kê tháng, hôm nay chưa viết +
             │   │                     # chấm điểm nhanh, bản điện thoại (thiết kế B8, B10);

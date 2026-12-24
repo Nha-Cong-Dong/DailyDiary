@@ -1,5 +1,5 @@
 import { UserPlus, X } from 'lucide-react'
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { PixelCell } from '@/components/diary/PixelCell'
 import { ScoreIcon } from '@/components/diary/ScoreIcon'
@@ -11,10 +11,15 @@ import { useT } from '@/lib/i18n'
 import { DUR, EASE_MOVE, prefersReducedMotion } from '@/lib/motion'
 import { useProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
-import { aimCamera, GAP, type Box, type TourStep } from '../tour'
+import { aimCamera, aimPhone, around, GAP, type Box, type TourStep } from '../tour'
 
 const CARD_W = 360
 const RADIUS = 18
+/** Điện thoại: vùng sáng đi xa, chậm hơn để mắt theo kịp. */
+const PHONE_TRAVEL = 500
+
+/** Cùng mốc `md` với thanh tab dưới (AppNav). */
+const isPhone = () => !(window.matchMedia?.('(min-width: 768px)').matches ?? true)
 
 /** Phần tử đang hiện: mục điều hướng có hai bản (thanh trên máy tính, thanh dưới điện thoại). */
 function visibleTarget(step: TourStep): HTMLElement | null {
@@ -50,7 +55,7 @@ function release(surface: HTMLElement) {
     if (surface.style.transform) return // vừa được phóng lại
     surface.style.transition = ''
     surface.style.transformOrigin = ''
-  }, DUR.morph)
+  }, PHONE_TRAVEL)
 }
 
 /** Cả màn trừ một lỗ bo góc. clip-path cũng cắt vùng nhận chạm, nên phần trong lỗ bấm được. */
@@ -110,8 +115,8 @@ type GuideTourProps = {
 }
 
 /**
- * Hướng dẫn lần đầu: phóng vào từng chỗ, phần còn lại chuyển xám và tối đi. Người dùng tự chấm điểm thật ở bước đầu cho
- * dễ nhớ. Phóng bằng transform trên vùng chứa chỗ đó; lỗ sáng chạy cùng thời lượng và đường cong nên luôn khớp.
+ * Hướng dẫn lần đầu: máy tính phóng vào từng chỗ, điện thoại giữ đúng cỡ và chỉ dời vùng sáng; phần còn lại chuyển xám
+ * và tối đi. Người dùng tự chấm điểm thật ở bước đầu cho dễ nhớ. Phóng và dời bằng transform trên vùng chứa chỗ đó; lỗ sáng chạy cùng thời lượng và đường cong nên luôn khớp.
  */
 export function GuideTour({ steps, step, waiting, onStep, onClose }: GuideTourProps) {
   const t = useT()
@@ -119,6 +124,8 @@ export function GuideTour({ steps, step, waiting, onStep, onClose }: GuideTourPr
   const card = useRef<HTMLDivElement>(null)
   const zoomed = useRef<HTMLElement | null>(null)
   const [hole, setHole] = useState<Box | null>(null)
+  /** Điện thoại, đang chỉ vào thanh tab: mục thứ mấy. */
+  const [tab, setTab] = useState<number | null>(null)
   const index = steps.indexOf(step)
   const last = index === steps.length - 1
   // Thẻ chào không tính là một bước.
@@ -153,19 +160,40 @@ export function GuideTour({ steps, step, waiting, onStep, onClose }: GuideTourPr
   useLayoutEffect(() => {
     const target = visibleTarget(step)
     const surface = target && surfaceOf(target)
-    holdSurface(surface)
     const aim = () => {
-      if (!target || !surface) return setHole(null)
+      const phone = isPhone()
+      const item = phone && surface?.matches('nav') ? target?.closest('li') : null
+      setTab(item?.parentElement ? Array.from(item.parentElement.children).indexOf(item) + 1 : null)
+      if (!target || !surface) {
+        holdSurface(null)
+        return setHole(null)
+      }
+      const boxes = restingBoxes(surface, target)
+      // Thanh tab luôn ở trên màn: trang đứng yên, chỉ vùng sáng đi xuống.
+      if (item) return setHole(around(boxes.target))
+      holdSurface(surface)
       const reduced = prefersReducedMotion()
-      const cam = aimCamera({
-        ...restingBoxes(surface, target),
-        anchor: surface.matches('main') ? 'page' : surface.matches('header') ? 'top' : 'bottom',
-        view: { w: document.documentElement.clientWidth, h: window.innerHeight },
-        cardH: card.current?.offsetHeight ?? 0,
-        zoom: !reduced,
-      })
+      const cardH = card.current?.offsetHeight ?? 0
+      const cam = phone
+        ? {
+            scale: 1,
+            tx: 0,
+            ...aimPhone({
+              target: boxes.target,
+              viewH: window.innerHeight,
+              cardH,
+              tabsH: visibleTarget('pixels')?.closest('nav')?.offsetHeight ?? 0,
+            }),
+          }
+        : aimCamera({
+            ...boxes,
+            anchor: surface.matches('main') ? 'page' : 'top',
+            view: { w: document.documentElement.clientWidth, h: window.innerHeight },
+            cardH,
+            zoom: !reduced,
+          })
       surface.style.transformOrigin = '0 0'
-      surface.style.transition = reduced ? 'none' : `transform ${DUR.morph}ms ${EASE_MOVE}`
+      surface.style.transition = reduced ? 'none' : `transform ${phone ? PHONE_TRAVEL : DUR.morph}ms ${EASE_MOVE}`
       surface.style.transform = `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.scale})`
       setHole(cam.hole)
     }
@@ -196,17 +224,22 @@ export function GuideTour({ steps, step, waiting, onStep, onClose }: GuideTourPr
 
   const vw = document.documentElement.clientWidth
   const vh = window.innerHeight
+  const phone = isPhone()
   const width = Math.min(CARD_W, vw - 32)
   const place = !hole
     ? { top: '50%', translate: '0 -50%' }
-    : vh - hole.y - hole.h >= hole.y
+    : (phone ? !tab : vh - hole.y - hole.h >= hole.y)
       ? { top: hole.y + hole.h + GAP }
       : { bottom: vh - hole.y + GAP }
   const left = Math.max(16, Math.min((hole ? hole.x + hole.w / 2 : vw / 2) - width / 2, vw - width - 16))
+  const where = !phone || !hole ? null : tab ? t('entry:tour.whereTab', { n: tab }) : t('entry:tour.whereToday')
   const travel = 'duration-(--dur-morph) ease-(--ease-move) motion-reduce:transition-none'
 
   return createPortal(
-    <div className="pointer-events-none fixed inset-0 z-[70]">
+    <div
+      className="pointer-events-none fixed inset-0 z-[70]"
+      style={phone ? ({ '--dur-morph': `${PHONE_TRAVEL}ms` } as CSSProperties) : undefined}
+    >
       <div
         aria-hidden="true"
         className={cn(
@@ -229,19 +262,34 @@ export function GuideTour({ steps, step, waiting, onStep, onClose }: GuideTourPr
           ref={card}
           role="dialog"
           aria-labelledby={`${id}-title`}
-          aria-describedby={`${id}-text`}
+          aria-describedby={where ? `${id}-where ${id}-text` : `${id}-text`}
           tabIndex={-1}
           className={cn(
             'pointer-events-auto flex animate-rise flex-col gap-2.5 rounded-[20px] border-[1.5px] border-stroke bg-card p-4 text-ink shadow-md outline-none',
-            hole && '[animation-delay:120ms]',
+            hole && (phone ? '[animation-delay:320ms]' : '[animation-delay:120ms]'),
           )}
         >
+          {/* Mũi nhọn chỉ xuống đúng tab, không ra tới góc bo của thẻ. */}
+          {tab && hole ? (
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-[9px] size-4 rotate-45 border-r-[1.5px] border-b-[1.5px] border-stroke bg-card"
+              style={{ left: Math.max(20, Math.min(hole.x + hole.w / 2 - left - 8, width - 36)) }}
+            />
+          ) : null}
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-1 flex-col gap-3 pt-1.5">
               <Preview step={step} />
-              <h2 id={`${id}-title`} className="text-lg leading-[26px] font-semibold text-balance">
-                {t(`entry:tour.${step}.title`)}
-              </h2>
+              <div className="flex flex-col gap-1">
+                {where ? (
+                  <p id={`${id}-where`} className="text-label font-normal text-ink-soft">
+                    {where}
+                  </p>
+                ) : null}
+                <h2 id={`${id}-title`} className="text-lg leading-[26px] font-semibold text-balance">
+                  {t(`entry:tour.${step}.title`)}
+                </h2>
+              </div>
             </div>
             <Button variant="ghost" size="icon" className="-mt-1 -mr-1 shrink-0" aria-label={t('entry:tour.skip')} onClick={onClose}>
               <X aria-hidden="true" />
